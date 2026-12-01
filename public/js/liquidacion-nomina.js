@@ -1077,23 +1077,62 @@ const formatearFechaPrestamo = fecha => {
     </tr>
 `).join('');
 
-    const novedadesHTML = novedades.map(novedad => `
+    const novedadesHTML = novedades.map(novedad => {
+
+    const esHoraExtra = [
+        'DEVENGADO_HORAS_EXTRA',
+        'PENDIENTE_DE_CALCULO',
+        'NO_APLICA_ETAPA_LECTIVA'
+    ].includes(novedad.tratamiento) &&
+    Boolean(novedad.codigo_hora);
+
+    let detalleConcepto = '-';
+
+    if (esHoraExtra) {
+        detalleConcepto = `
+            <strong>${novedad.codigo_hora}</strong>
+            ${novedad.nombre_concepto_hora || ''}
+            <br>
+            <small>
+                Horas: ${Number(novedad.horas_liquidadas || novedad.cantidad_horas || 0)}
+                |
+                Factor: ${novedad.factor_pago
+                    ? Number(novedad.factor_pago).toFixed(4)
+                    : '-'}
+            </small>
+        `;
+    }
+
+    let tratamientoTexto = 'Deducción';
+
+    if (novedad.tratamiento === 'PENDIENTE_DE_CALCULO') {
+        tratamientoTexto = 'Pendiente de cálculo';
+    } else if (novedad.tratamiento === 'NO_DESCONTAR_SOLICITUD') {
+        tratamientoTexto = 'No genera descuento';
+    } else if (novedad.tratamiento === 'DEVENGADO') {
+        tratamientoTexto = 'Devengado';
+    } else if (novedad.tratamiento === 'DEVENGADO_HORAS_EXTRA') {
+        tratamientoTexto = 'Devengado - Horas extra/recargo';
+    } else if (novedad.tratamiento === 'NO_APLICA_ETAPA_LECTIVA') {
+        tratamientoTexto = 'No aplica en etapa lectiva';
+    }
+
+    const valorNovedad = novedad.valor_devengado ??
+        novedad.valor;
+
+    return `
         <tr>
-            <td>${novedad.tipo}</td>
+            <td>${novedad.tipo || '-'}</td>
             <td>${novedad.fecha_inicio || '-'}</td>
             <td>${novedad.fecha_fin || '-'}</td>
-            <td>${novedad.tratamiento === 'PENDIENTE_DE_CALCULO'
-                ? 'Pendiente de cálculo'
-                : novedad.tratamiento === 'NO_DESCONTAR_SOLICITUD'
-                    ? 'No genera descuento'
-                    : novedad.tratamiento === 'DEVENGADO'
-                        ? 'Devengado'
-                        : 'Deducción'}</td>
-            <td>${novedad.valor !== null
-                ? moneda(novedad.valor)
+            <td>${detalleConcepto}</td>
+            <td>${tratamientoTexto}</td>
+            <td>${valorNovedad !== null && valorNovedad !== undefined
+                ? moneda(valorNovedad)
                 : 'Por determinar'}</td>
         </tr>
-    `).join('');
+    `;
+}).join('');
 
     const totalDevengados = Number(
         calculo.total_devengados ?? calculo.total_devengado_base ?? 0
@@ -1102,6 +1141,17 @@ const formatearFechaPrestamo = fecha => {
     const totalDeduccionesBase = Number(
     calculo.total_deducciones || 0
 );
+
+// Descuento por permisos no remunerados.
+const descuentoPermisosNoRemunerados = novedades
+    .filter(novedad =>
+        novedad.tipo_permiso === 'NO_REMUNERADO'
+    )
+    .reduce((total, novedad) => {
+        return total + Number(
+            novedad.valor_descuento ?? novedad.valor ?? 0
+        );
+    }, 0);
 
 let totalDeducciones = totalDeduccionesBase;
 
@@ -1188,211 +1238,294 @@ document.getElementById('resumenFecha').textContent =
     `${data.periodo.inicio} al ${data.periodo.fin}`;
 
 
-    panel.innerHTML = `
-        <h3>Preliquidación de nómina</h3>
+    
+panel.innerHTML = `
+    <div class="liq-encabezado">
+        <div>
+            <span class="liq-etiqueta">DOCUMENTO DE LIQUIDACIÓN</span>
+            <h2>Preliquidación de nómina</h2>
+            <p>Revisión de conceptos, novedades y descuentos del colaborador.</p>
+        </div>
+        <div class="liq-estado">
+            <i class="fas fa-circle-check"></i>
+            En revisión
+        </div>
+    </div>
 
-        <p>
-            <strong>Colaborador:</strong>
-            ${data.empleado.nombre}
-        </p>
+    <div class="liq-datos-colaborador">
+        <div class="liq-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <div class="liq-datos-principales">
+            <span>COLABORADOR</span>
+            <strong>${data.empleado.nombre}</strong>
+            <small>Documento: ${data.empleado.numero_documento}</small>
+        </div>
+        <div class="liq-datos-secundarios">
+            <div>
+                <span>PERÍODO</span>
+                <strong>${data.periodo.inicio} al ${data.periodo.fin}</strong>
+            </div>
+            <div>
+                <span>VINCULACIÓN</span>
+                <strong>${data.contrato.tipo_vinculacion}</strong>
+            </div>
+        </div>
+    </div>
 
-        <p>
-            <strong>Documento:</strong>
-            ${data.empleado.numero_documento}
-        </p>
+    <div class="liq-seccion">
+        <div class="liq-titulo-seccion">
+            <div class="liq-icono devengado">
+                <i class="fas fa-arrow-trend-up"></i>
+            </div>
+            <div>
+                <h4>Devengados</h4>
+                <p>Valores que se generan a favor del colaborador.</p>
+            </div>
+        </div>
 
-        <p>
-            <strong>Período:</strong>
-            ${data.periodo.inicio} al ${data.periodo.fin}
-        </p>
+        <div class="liq-tarjetas-valores">
+            <div class="liq-valor-card">
+                <span>Salario del período</span>
+                <strong>${moneda(calculo.salario_periodo)}</strong>
+                <small><i class="fas fa-wallet"></i> Salario base</small>
+            </div>
 
-        <p>
-            <strong>Vinculación:</strong>
-            ${data.contrato.tipo_vinculacion}
-        </p>
+            <div class="liq-valor-card">
+                <span>Auxilio de transporte</span>
+                <strong>${moneda(calculo.auxilio_transporte)}</strong>
+                <small><i class="fas fa-bus"></i> Auxilio del período</small>
+            </div>
 
-        <hr>
+            <div class="liq-valor-card destacado-verde">
+                <span>Otros devengados</span>
+                <strong>${moneda(calculo.otros_devengados)}</strong>
+                <small><i class="fas fa-plus-circle"></i> Variables, extras y recargos</small>
+            </div>
+        </div>
 
-        <h4>Devengados</h4>
+        <div class="liq-total-fila devengado-total">
+            <span>Total devengado</span>
+            <strong>${moneda(totalDevengados)}</strong>
+        </div>
+    </div>
 
-        <table class="table">
-            <tbody>
-                <tr>
-                    <td>Salario del período</td>
-                    <td class="text-end">${moneda(calculo.salario_periodo)}</td>
-                </tr>
-                <tr>
-                    <td>Auxilio de transporte</td>
-                    <td class="text-end">${moneda(calculo.auxilio_transporte)}</td>
-                </tr>
-                <tr>
-                    <td>Otros ingresos variables</td>
-                    <td class="text-end">${moneda(calculo.otros_devengados)}</td>
-                </tr>
-                <tr>
-                    <th>Total devengado</th>
-                    <th class="text-end">${moneda(totalDevengados)}</th>
-                </tr>
-            </tbody>
-        </table>
+    ${etapas.length ? `
+        <div class="liq-seccion">
+            <div class="liq-titulo-seccion">
+                <div class="liq-icono etapa">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h4>Distribución de etapas SENA</h4>
+                    <p>Detalle de los días y valores correspondientes a cada etapa.</p>
+                </div>
+            </div>
 
-        ${etapas.length ? `
-            <h4>Distribución de etapas SENA</h4>
-            <div class="table-responsive">
-                <table class="table">
+            <div class="table-responsive liq-tabla-contenedor">
+                <table class="table liq-tabla">
                     <thead>
                         <tr>
                             <th>Etapa</th>
-<th>Fechas</th>
-<th>Días</th>
-<th>Porcentaje</th>
-<th>Salario</th>
-<th>Auxilio de transporte</th>
+                            <th>Fechas</th>
+                            <th>Días</th>
+                            <th>Porcentaje</th>
+                            <th>Salario</th>
+                            <th>Auxilio de transporte</th>
                         </tr>
                     </thead>
                     <tbody>${etapasHTML}</tbody>
                 </table>
             </div>
-        ` : ''}
+        </div>
+    ` : ''}
 
-        <hr>
-
-        <h4>Novedades del período</h4>
+    <div class="liq-seccion">
+        <div class="liq-titulo-seccion">
+            <div class="liq-icono novedades">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div>
+                <h4>Novedades del período</h4>
+                <p>Eventos aprobados que intervienen en esta liquidación.</p>
+            </div>
+        </div>
 
         ${novedades.length ? `
-            <div class="table-responsive">
-                <table class="table">
+            <div class="table-responsive liq-tabla-contenedor">
+                <table class="table liq-tabla">
                     <thead>
                         <tr>
                             <th>Concepto</th>
                             <th>Inicio</th>
                             <th>Fin</th>
+                            <th>Detalle</th>
                             <th>Tratamiento</th>
-                            <th>Valor</th>
+                            <th class="text-end">Valor</th>
                         </tr>
                     </thead>
                     <tbody>${novedadesHTML}</tbody>
                 </table>
             </div>
         ` : `
-            <p>No hay novedades aprobadas para este período.</p>
+            <div class="liq-vacio">
+                <div><i class="fas fa-calendar-check"></i></div>
+                <strong>No hay novedades registradas</strong>
+                <span>No se encontraron novedades aprobadas para este período.</span>
+            </div>
         `}
-
-        <hr>
-
-        <h4>Deducciones</h4>
-
-<table class="table">
-    <tbody>
-        ${descuentoSalud > 0 || descuentoPension > 0 ? `
-            <tr>
-                <td>
-                    Salud (${porcentajeSalud}%)
-                </td>
-                <td class="text-end">
-                    ${moneda(descuentoSalud)}
-                </td>
-            </tr>
-
-            <tr>
-                <td>
-                    Pensión (${porcentajePension}%)
-                </td>
-                <td class="text-end">
-                    ${moneda(descuentoPension)}
-                </td>
-            </tr>
-        ` : ''}
-
-        <tr>
-            <td>Otras deducciones y anticipos</td>
-            <td class="text-end">
-                ${moneda(
-                    totalDeducciones -
-                    descuentoSalud -
-                    descuentoPension
-                )}
-            </td>
-        </tr>
-
-        <tr>
-    <td>Descuento de préstamos</td>
-    <td class="text-end" id="valorDescuentoPrestamos">
-        ${moneda(0)}
-    </td>
-</tr>
-
-<tr>
-    <th>Total deducciones</th>
-    <th class="text-end" id="totalDeduccionesPreliquidacion">
-        ${moneda(totalDeducciones)}
-    </th>
-</tr>
-    </tbody>
-</table>
-<hr>
-
-<h4>Préstamos activos del colaborador</h4>
-
-<div class="card p-3 mb-3">
-    <label for="descuentoPrestamosInput">
-        Descuento de préstamos para esta quincena
-    </label>
-
-    <input
-    type="text"
-    id="descuentoPrestamosInput"
-    class="form-control"
-    inputmode="numeric"
-    autocomplete="off"
-    min="0"
-    max="${saldoTotalPrestamos}"
-    placeholder="$ 0"
-    value=""
->
-
-    <small class="text-muted">
-        El descuento no puede superar el saldo total pendiente.
-    </small>
-</div>
-
-${prestamosEmpleado.length > 0 ? `
-    <p>
-        <strong>Saldo total pendiente:</strong>
-        ${moneda(saldoTotalPrestamos)}
-    </p>
-
-    <div class="table-responsive">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Fecha del préstamo</th>
-<th>Valor inicial</th>
-<th>Saldo pendiente</th>
-<th>Descuento quincenal</th>
-<th>Nuevo saldo</th>
-                </tr>
-            </thead>
-            <tbody id="tablaDistribucionPrestamos">
-    ${prestamosEmpleado.map(prestamo => `
-        <tr>
-            <td>${formatearFechaPrestamo(prestamo.fecha_prestamo)}</td>
-            <td>${moneda(
-                Number(prestamo.valor_prestamo || 0) +
-                Number(prestamo.valor_interes || 0)
-            )}</td>
-            <td>${moneda(prestamo.saldo_pendiente)}</td>
-            <td>$ 0</td>
-            <td>${moneda(prestamo.saldo_pendiente)}</td>
-        </tr>
-    `).join('')}
-</tbody>
-        </table>
     </div>
-` : `
-    <p>No tiene préstamos activos con saldo pendiente.</p>
-`}
-    `;
+
+    <div class="liq-seccion">
+        <div class="liq-titulo-seccion">
+            <div class="liq-icono deduccion">
+                <i class="fas fa-arrow-trend-down"></i>
+            </div>
+            <div>
+                <h4>Deducciones</h4>
+                <p>Descuentos aplicados al colaborador durante el período.</p>
+            </div>
+        </div>
+
+        <div class="liq-deducciones">
+            ${descuentoSalud > 0 ? `
+                <div class="liq-deduccion-fila">
+                    <div>
+                        <span>Salud</span>
+                        <small>Aporte del trabajador (${porcentajeSalud}%)</small>
+                    </div>
+                    <strong>${moneda(descuentoSalud)}</strong>
+                </div>
+            ` : ''}
+
+            ${descuentoPension > 0 ? `
+                <div class="liq-deduccion-fila">
+                    <div>
+                        <span>Pensión</span>
+                        <small>Aporte del trabajador (${porcentajePension}%)</small>
+                    </div>
+                    <strong>${moneda(descuentoPension)}</strong>
+                </div>
+            ` : ''}
+
+            ${descuentoPermisosNoRemunerados > 0 ? `
+                <div class="liq-deduccion-fila">
+                    <div>
+                        <span>Permisos no remunerados</span>
+                        <small>Descuento por tiempo no remunerado</small>
+                    </div>
+                    <strong>${moneda(descuentoPermisosNoRemunerados)}</strong>
+                </div>
+            ` : ''}
+
+            <div class="liq-deduccion-fila">
+                <div>
+                    <span>Otras deducciones y anticipos</span>
+                    <small>Otros descuentos incluidos en la liquidación</small>
+                </div>
+                <strong>
+                    ${moneda(
+                        totalDeducciones -
+                        descuentoSalud -
+                        descuentoPension -
+                        descuentoPermisosNoRemunerados
+                    )}
+                </strong>
+            </div>
+
+            <div class="liq-deduccion-fila">
+                <div>
+                    <span>Descuento de préstamos</span>
+                    <small>Valor que se simula para esta quincena</small>
+                </div>
+                <strong id="valorDescuentoPrestamos">${moneda(0)}</strong>
+            </div>
+        </div>
+
+        <div class="liq-total-fila deduccion-total">
+            <span>Total deducciones</span>
+            <strong id="totalDeduccionesPreliquidacion">${moneda(totalDeducciones)}</strong>
+        </div>
+    </div>
+
+    <div class="liq-seccion liq-seccion-prestamos">
+        <div class="liq-titulo-seccion">
+            <div class="liq-icono prestamo">
+                <i class="fas fa-hand-holding-dollar"></i>
+            </div>
+            <div>
+                <h4>Préstamos activos</h4>
+                <p>Administra cuánto deseas descontar en esta quincena.</p>
+            </div>
+        </div>
+
+        <div class="liq-prestamo-resumen">
+            <div>
+                <span>Saldo total pendiente</span>
+                <strong>${moneda(saldoTotalPrestamos)}</strong>
+            </div>
+            <div class="liq-campo-descuento">
+                <label for="descuentoPrestamosInput">Descuento para esta quincena</label>
+                <input
+                    type="text"
+                    id="descuentoPrestamosInput"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    min="0"
+                    max="${saldoTotalPrestamos}"
+                    placeholder="$ 0"
+                    value=""
+                >
+                <small>El descuento no puede superar el saldo pendiente.</small>
+            </div>
+        </div>
+
+        ${prestamosEmpleado.length > 0 ? `
+            <div class="table-responsive liq-tabla-contenedor">
+                <table class="table liq-tabla">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Valor inicial</th>
+                            <th>Saldo pendiente</th>
+                            <th>Descuento quincenal</th>
+                            <th>Nuevo saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaDistribucionPrestamos">
+                        ${prestamosEmpleado.map(prestamo => `
+                            <tr>
+                                <td>${formatearFechaPrestamo(prestamo.fecha_prestamo)}</td>
+                                <td>${moneda(
+                                    Number(prestamo.valor_prestamo || 0) +
+                                    Number(prestamo.valor_interes || 0)
+                                )}</td>
+                                <td>${moneda(prestamo.saldo_pendiente)}</td>
+                                <td>${moneda(0)}</td>
+                                <td>${moneda(prestamo.saldo_pendiente)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        ` : `
+            <div class="liq-vacio">
+                <div><i class="fas fa-circle-check"></i></div>
+                <strong>Sin préstamos pendientes</strong>
+                <span>El colaborador no tiene préstamos activos con saldo pendiente.</span>
+            </div>
+        `}
+    </div>
+
+    <div class="liq-neto-final">
+        <div>
+            <span>VALOR NETO ESTIMADO A PAGAR</span>
+            <small>Devengados menos deducciones y descuentos simulados.</small>
+        </div>
+        <strong id="liqNetoVisual">${moneda(netoPagar)}</strong>
+    </div>
+`;
+
 
     // =============================================
 // SIMULACIÓN DE DESCUENTOS DE PRÉSTAMOS
@@ -1478,6 +1611,12 @@ let valor = Number(digitos || 0);
         // Actualizar deducciones y neto.
         totalDeducciones = totalDeduccionesBase + valor;
         netoPagar = netoPagarBase - valor;
+
+        const netoVisual = document.getElementById('liqNetoVisual');
+
+if (netoVisual) {
+    netoVisual.textContent = moneda(netoPagar);
+}
 
         // Actualizar el desglose de deducciones.
 document.getElementById('valorDescuentoPrestamos').textContent =

@@ -679,3 +679,564 @@
         grid-template-columns: 1fr 1fr;
     }
 }
+
+/* =====================================================
+   DISEÑO PREMIUM - PRELIQUIDACIÓN DE NÓMINA
+===================================================== */
+
+#resultadoPreliquidacion {
+    color: #334155;
+    font-family: 'Averia Libre', sans-serif;
+}
+
+/* ENCABEZADO */
+
+.liq-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.liq-etiqueta {
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.liq-encabezado h2 {
+    color: #172554;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 7px 0;
+}
+
+.liq-encabezado p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.liq-estado {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 30px;
+    background: #ecfdf5;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* DATOS DEL COLABORADOR */
+
+.liq-datos-colaborador {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px;
+    margin-bottom: 28px;
+    background: linear-gradient(110deg, #f1f6ff, #ffffff);
+    border: 1px solid #dce8fa;
+    border-radius: 15px;
+}
+
+.liq-avatar {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: #dbeafe;
+    color: #2563eb;
+    font-size: 23px;
+}
+
+.liq-datos-principales {
+    flex: 1;
+    min-width: 180px;
+}
+
+.liq-datos-principales span,
+.liq-datos-secundarios span {
+    display: block;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .7px;
+}
+
+.liq-datos-principales strong {
+    display: block;
+    color: #172554;
+    font-size: 16px;
+    margin: 4px 0;
+}
+
+.liq-datos-principales small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.liq-datos-secundarios {
+    display: flex;
+    gap: 30px;
+    padding-left: 25px;
+    border-left: 1px solid #dbe5f1;
+}
+
+.liq-datos-secundarios strong {
+    display: block;
+    color: #172554;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+/* SECCIONES */
+
+.liq-seccion {
+    margin-bottom: 28px;
+}
+
+.liq-titulo-seccion {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 17px;
+}
+
+.liq-titulo-seccion h4 {
+    color: #172554;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+
+.liq-titulo-seccion p {
+    color: #94a3b8;
+    font-size: 11px;
+    margin: 0;
+}
+
+.liq-icono {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    font-size: 17px;
+}
+
+.liq-icono.devengado {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.liq-icono.etapa {
+    color: #7c3aed;
+    background: #ede9fe;
+}
+
+.liq-icono.novedades {
+    color: #2563eb;
+    background: #dbeafe;
+}
+
+.liq-icono.deduccion {
+    color: #dc2626;
+    background: #fee2e2;
+}
+
+.liq-icono.prestamo {
+    color: #c2410c;
+    background: #ffedd5;
+}
+
+/* TARJETAS DE VALORES */
+
+.liq-tarjetas-valores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.liq-valor-card {
+    position: relative;
+    overflow: hidden;
+    padding: 19px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.liq-valor-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 20px rgba(15, 23, 42, .07);
+}
+
+.liq-valor-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #2563eb;
+}
+
+.liq-valor-card.destacado-verde::before {
+    background: #16a34a;
+}
+
+.liq-valor-card span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.liq-valor-card strong {
+    display: block;
+    color: #172554;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 13px 0;
+}
+
+.liq-valor-card small {
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.liq-valor-card small i {
+    margin-right: 5px;
+}
+
+/* TOTALES */
+
+.liq-total-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px 20px;
+    margin-top: 14px;
+    border-radius: 11px;
+}
+
+.liq-total-fila span {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.liq-total-fila strong {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.devengado-total {
+    background: #ecfdf5;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.deduccion-total {
+    background: #fff1f2;
+    color: #be123c;
+    border: 1px solid #fecdd3;
+}
+
+/* TABLAS */
+
+.liq-tabla-contenedor {
+    overflow-x: auto;
+    border: 1px solid #e5eaf1;
+    border-radius: 13px;
+    background: white;
+}
+
+#resultadoPreliquidacion table.liq-tabla {
+    width: 100%;
+    min-width: 650px;
+    margin: 0;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+#resultadoPreliquidacion .liq-tabla thead th {
+    padding: 15px 13px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+#resultadoPreliquidacion .liq-tabla tbody td {
+    padding: 14px 13px;
+    color: #475569;
+    border-bottom: 1px solid #edf1f5;
+}
+
+#resultadoPreliquidacion .liq-tabla tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+#resultadoPreliquidacion .liq-tabla tbody tr:hover {
+    background: #f8fafc;
+}
+
+#resultadoPreliquidacion .liq-tabla .text-end {
+    text-align: right !important;
+    white-space: nowrap;
+    font-weight: 700;
+}
+
+/* NOVEDADES VACÍAS */
+
+.liq-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 27px 15px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 13px;
+    background: #f8fafc;
+}
+
+.liq-vacio > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    margin-bottom: 10px;
+    border-radius: 50%;
+    background: #e0f2fe;
+    color: #0284c7;
+    font-size: 17px;
+}
+
+.liq-vacio strong {
+    color: #334155;
+    font-size: 13px;
+}
+
+.liq-vacio span {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+/* DEDUCCIONES */
+
+.liq-deducciones {
+    overflow: hidden;
+    border: 1px solid #e5eaf1;
+    border-radius: 13px;
+}
+
+.liq-deduccion-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 18px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.liq-deduccion-fila:last-child {
+    border-bottom: 0;
+}
+
+.liq-deduccion-fila span,
+.liq-deduccion-fila small {
+    display: block;
+}
+
+.liq-deduccion-fila span {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.liq-deduccion-fila small {
+    color: #94a3b8;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.liq-deduccion-fila > strong {
+    color: #334155;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* PRÉSTAMOS */
+
+.liq-seccion-prestamos {
+    padding: 21px;
+    border: 1px solid #e5eaf1;
+    border-radius: 15px;
+    background: #fbfdff;
+}
+
+.liq-prestamo-resumen {
+    display: grid;
+    grid-template-columns: minmax(180px, .8fr) minmax(250px, 1.5fr);
+    gap: 18px;
+    align-items: center;
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 12px;
+}
+
+.liq-prestamo-resumen > div:first-child span {
+    display: block;
+    color: #9a3412;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.liq-prestamo-resumen > div:first-child strong {
+    display: block;
+    color: #c2410c;
+    font-size: 23px;
+    margin-top: 8px;
+}
+
+.liq-campo-descuento label {
+    display: block;
+    color: #7c2d12;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.liq-campo-descuento input {
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 14px;
+    border: 1px solid #fdba74;
+    border-radius: 9px;
+    background: white;
+    color: #9a3412;
+    font-size: 18px;
+    font-weight: 700;
+    outline: none;
+}
+
+.liq-campo-descuento input:focus {
+    border-color: #ea580c;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, .12);
+}
+
+.liq-campo-descuento small {
+    display: block;
+    color: #9a3412;
+    font-size: 10px;
+    margin-top: 7px;
+}
+
+/* NETO FINAL */
+
+.liq-neto-final {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #064e3b, #15803d);
+    color: white;
+    box-shadow: 0 8px 20px rgba(21, 128, 61, .18);
+}
+
+.liq-neto-final span,
+.liq-neto-final small {
+    display: block;
+}
+
+.liq-neto-final span {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.liq-neto-final small {
+    color: #bbf7d0;
+    font-size: 10px;
+    margin-top: 7px;
+}
+
+.liq-neto-final strong {
+    font-size: 27px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 900px) {
+    .liq-datos-colaborador {
+        flex-wrap: wrap;
+    }
+
+    .liq-datos-secundarios {
+        width: 100%;
+        padding: 15px 0 0;
+        border-left: 0;
+        border-top: 1px solid #dbe5f1;
+    }
+}
+
+@media(max-width: 650px) {
+    .liq-encabezado {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .liq-tarjetas-valores {
+        grid-template-columns: 1fr;
+    }
+
+    .liq-prestamo-resumen {
+        grid-template-columns: 1fr;
+    }
+
+    .liq-neto-final {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .liq-neto-final strong {
+        font-size: 24px;
+    }
+
+    .liq-datos-secundarios {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .liq-datos-principales {
+        min-width: 0;
+    }
+}
+

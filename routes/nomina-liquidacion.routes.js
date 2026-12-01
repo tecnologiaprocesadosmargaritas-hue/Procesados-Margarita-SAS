@@ -403,9 +403,8 @@ const vinculacion = contrato.tipo_vinculacion;
         DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
         DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fecha_fin
     FROM nomina_salario_minimo
-    WHERE fecha_inicio <= ?
-      AND (fecha_fin IS NULL OR fecha_fin >= ?)
-      AND activo = 1
+WHERE fecha_inicio <= ?
+  AND (fecha_fin IS NULL OR fecha_fin >= ?)
     ORDER BY fecha_inicio DESC, id DESC
 `, [fin, inicio]);
 
@@ -416,9 +415,8 @@ const vinculacion = contrato.tipo_vinculacion;
         DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
         DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fecha_fin
     FROM nomina_auxilio_transporte
-    WHERE fecha_inicio <= ?
-      AND (fecha_fin IS NULL OR fecha_fin >= ?)
-      AND activo = 1
+WHERE fecha_inicio <= ?
+  AND (fecha_fin IS NULL OR fecha_fin >= ?)
     ORDER BY fecha_inicio DESC, id DESC
 `, [fin, inicio]);
 
@@ -467,6 +465,7 @@ const vinculacion = contrato.tipo_vinculacion;
             let salarioMensual = 0;
 let salarioPeriodo = 0;
 let auxilioPeriodo = 0;
+let auxilioProductivoPeriodo = 0;
 let ingresoBaseCotizacionProductiva = 0;
 let detalleEtapas = [];
 
@@ -551,6 +550,10 @@ if (
 
     auxilioPeriodo += auxilioTramo;
 }
+
+if (tramo.etapa === 'productiva') {
+    auxilioProductivoPeriodo += auxilioTramo;
+}
         detalleEtapas.push({
             etapa: tramo.etapa,
             desde: tramo.desde,
@@ -614,6 +617,9 @@ const [novedadesAprobadas] = await db.query(`
         n.motivo,
         n.observacion,
         n.estado,
+        p.tipo_permiso,
+DATE_FORMAT(p.fecha_permiso, '%Y-%m-%d') AS fecha_permiso,
+p.cantidad_horas AS horas_permiso,
 
         t.nombre AS tipo_novedad,
         t.codigo,
@@ -629,6 +635,9 @@ const [novedadesAprobadas] = await db.query(`
     LEFT JOIN nomina_novedades_ausencias a
         ON a.novedad_id = n.id
 
+        LEFT JOIN nomina_novedades_permisos p
+    ON p.novedad_id = n.id
+
     WHERE n.empleado_id = ?
       AND n.estado = 'APROBADA'
       AND n.fecha_inicio <= ?
@@ -637,15 +646,181 @@ const [novedadesAprobadas] = await db.query(`
     ORDER BY n.fecha_inicio ASC, n.id ASC
 `, [empleado_id, fin, inicio]);
 
+// =============================================
+// CONFIGURACIÓN DE HORAS EXTRAS Y RECARGOS
+// =============================================
+
+const [tiposHorasExtra] = await db.query(`
+    SELECT
+        codigo,
+        nombre,
+        factor_pago,
+        DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
+        DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fecha_fin
+    FROM nomina_tipos_horas_extra
+    WHERE fecha_inicio <= ?
+  AND (fecha_fin IS NULL OR fecha_fin >= ?)
+    ORDER BY fecha_inicio DESC, id DESC
+`, [fin, inicio]);
+
+const [tiposRecargos] = await db.query(`
+    SELECT
+        codigo,
+        nombre,
+        factor_pago,
+        DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
+        DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fecha_fin
+    FROM nomina_tipos_recargos
+WHERE fecha_inicio <= ?
+  AND (fecha_fin IS NULL OR fecha_fin >= ?)
+    ORDER BY fecha_inicio DESC, id DESC
+`, [fin, inicio]);
+
+const codigosHoras = new Set([
+    ...tiposHorasExtra.map(x => String(x.codigo).toUpperCase()),
+    ...tiposRecargos.map(x => String(x.codigo).toUpperCase())
+]);
+
+const obtenerConfiguracionHora = (codigo, fecha) => {
+    const configuraciones = [
+        ...tiposHorasExtra,
+        ...tiposRecargos
+    ];
+
+    return configuraciones.find(x =>
+        String(x.codigo).toUpperCase() === codigo &&
+        String(x.fecha_inicio).substring(0, 10) <= fecha &&
+        (
+            !x.fecha_fin ||
+            String(x.fecha_fin).substring(0, 10) >= fecha
+        )
+    );
+};
+
 let otrosDevengados = 0;
 let deduccionesNovedades = 0;
+
+let diasAusenciaInjustificadaProductiva = 0;
+const fechasAusenciaInjustificada = new Set();
+const fechasIncapacidad = new Set();
+
+const detalleAusencias = [];
 const detalleNovedades = [];
 const novedadesPendientesCalculo = [];
+// =============================================
+// DÍAS DE NOVEDAD QUE COINCIDEN CON ETAPA PRODUCTIVA
+// =============================================
+
+const contarDiasProductivos = (fechaInicio, fechaFin) => {
+    if (vinculacion !== 'Aprendiz Sena') {
+        return 0;
+    }
+
+    const inicioNovedad = String(fechaInicio).substring(0, 10);
+    const finNovedad = String(fechaFin || fechaInicio).substring(0, 10);
+
+    const fechasProductivas = new Set();
+
+    for (const tramo of tramos) {
+        if (tramo.etapa !== 'productiva') continue;
+
+        const desde = new Date(`${tramo.desde}T00:00:00Z`);
+        const hasta = new Date(`${tramo.hasta}T00:00:00Z`);
+
+        for (
+            let fecha = new Date(desde);
+            fecha <= hasta;
+            fecha.setUTCDate(fecha.getUTCDate() + 1)
+        ) {
+            fechasProductivas.add(
+                fecha.toISOString().substring(0, 10)
+            );
+        }
+    }
+
+    let cantidad = 0;
+
+    const desdeNovedad = new Date(`${inicioNovedad}T00:00:00Z`);
+    const hastaNovedad = new Date(`${finNovedad}T00:00:00Z`);
+
+    for (
+        let fecha = new Date(desdeNovedad);
+        fecha <= hastaNovedad;
+        fecha.setUTCDate(fecha.getUTCDate() + 1)
+    ) {
+        const clave = fecha.toISOString().substring(0, 10);
+
+        if (fechasProductivas.has(clave)) {
+            cantidad++;
+        }
+    }
+
+    return cantidad;
+};
+
+// =============================================
+// CONFIGURACIÓN DE HORAS DIARIAS
+// Para calcular permisos no remunerados.
+// =============================================
+
+let jornadaDiaria = 0;
+
+const tienePermisoNoRemunerado = novedadesAprobadas.some(
+    n =>
+        String(n.codigo || '').toUpperCase() === 'PERMISO' &&
+        n.tipo_permiso === 'NO_REMUNERADO'
+);
+
+const tieneHorasExtraRecargos = novedadesAprobadas.some(n => {
+    const coincidencia = String(n.motivo || '')
+        .match(/\[([A-Z0-9_]+)\]/i);
+
+    const codigoHora = coincidencia
+        ? coincidencia[1].toUpperCase()
+        : '';
+
+    return codigosHoras.has(codigoHora);
+});
+
+if (tienePermisoNoRemunerado || tieneHorasExtraRecargos) {
+
+    const [parametrosJornada] = await db.query(`
+        SELECT
+            valor,
+            DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
+            DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fecha_fin
+        FROM nomina_parametros
+WHERE codigo = 'JORNADA_MAXIMA_DIARIA'
+  AND fecha_inicio <= ?
+  AND (fecha_fin IS NULL OR fecha_fin >= ?)
+
+ORDER BY fecha_inicio DESC, id DESC
+    `, [fin, inicio]);
+
+    const parametroJornada = parametrosJornada.find(p =>
+        p.fecha_inicio <= inicio &&
+        (!p.fecha_fin || p.fecha_fin >= fin)
+    );
+
+    if (!parametroJornada) {
+        return res.status(400).json({
+            ok: false,
+            mensaje: 'No existe una jornada diaria configurada para todo el período.'
+        });
+    }
+
+    jornadaDiaria = Number(parametroJornada.valor);
+
+    if (!Number.isFinite(jornadaDiaria) || jornadaDiaria <= 0) {
+        return res.status(400).json({
+            ok: false,
+            mensaje: 'La jornada diaria configurada no es válida.'
+        });
+    }
+}
 
 for (const novedad of novedadesAprobadas) {
 
-    // Extraer el valor guardado en observacion:
-    // Ejemplo: Valor: $150000
     const coincidencia = String(novedad.observacion || '')
         .match(/Valor:\s*\$?\s*([\d.,]+)/i);
 
@@ -658,35 +833,302 @@ for (const novedad of novedadesAprobadas) {
 
     let tratamiento = 'PENDIENTE_DE_CALCULO';
 
-    // INGRESO VARIABLE
-    if (codigo === 'INGRESO_VARIABLE') {
+    // =============================================
+    // VALIDAR SI LA NOVEDAD APLICA EN ETAPA PRODUCTIVA
+    // =============================================
 
-        if (valor !== null && Number.isFinite(valor)) {
-            otrosDevengados += valor;
-            tratamiento = 'DEVENGADO';
+    let diasProductivosNovedad = null;
+
+    if (vinculacion === 'Aprendiz Sena') {
+
+        diasProductivosNovedad = contarDiasProductivos(
+            novedad.fecha_inicio,
+            novedad.fecha_fin
+        );
+
+        if (diasProductivosNovedad === 0) {
+            tratamiento = 'NO_APLICA_ETAPA_LECTIVA';
+        }
+    }
+
+    // =============================================
+    // PROCESAR NOVEDADES APLICABLES
+    // =============================================
+
+    if (tratamiento !== 'NO_APLICA_ETAPA_LECTIVA') {
+
+        // AUSENCIA JUSTIFICADA
+        if (
+            codigo === 'ASISTENCIA' &&
+            novedad.tipo_ausencia === 'JUSTIFICADA'
+        ) {
+            tratamiento = 'SIN_DESCUENTO_JUSTIFICADA';
         }
 
-    // DESCUENTO AUTORIZADO
-// Es una autorización del empleado para descuentos de préstamos.
-// No afecta directamente la liquidación.
-} else if (codigo === 'DESCUENTO_AUTORIZADO') {
+        // AUSENCIA INJUSTIFICADA
+else if (
+    codigo === 'ASISTENCIA' &&
+    novedad.tipo_ausencia === 'INJUSTIFICADA'
+) {
+    const fechaInicio = String(novedad.fecha_inicio).substring(0, 10);
+const fechaFin = String(
+    novedad.fecha_fin || novedad.fecha_inicio
+).substring(0, 10);
 
+// Limitar las fechas al período de liquidación.
+const fechaDesde = fechaInicio < inicio ? inicio : fechaInicio;
+const fechaHasta = fechaFin > fin ? fin : fechaFin;
+
+const desde = new Date(`${fechaDesde}T00:00:00Z`);
+const hasta = new Date(`${fechaHasta}T00:00:00Z`);
+
+    let diasNuevos = 0;
+
+    for (
+        let fecha = new Date(desde);
+        fecha <= hasta;
+        fecha.setUTCDate(fecha.getUTCDate() + 1)
+    ) {
+        const clave = fecha.toISOString().substring(0, 10);
+
+        // Para aprendices, solo contar fechas productivas.
+        const aplicaFecha =
+            vinculacion !== 'Aprendiz Sena' ||
+            contarDiasProductivos(clave, clave) > 0;
+
+        if (
+            aplicaFecha &&
+            !fechasAusenciaInjustificada.has(clave)
+        ) {
+            fechasAusenciaInjustificada.add(clave);
+            diasNuevos++;
+        }
+    }
+
+    if (diasNuevos > 0) {
+        diasAusenciaInjustificadaProductiva =
+            fechasAusenciaInjustificada.size;
+
+        detalleAusencias.push({
+            id: novedad.id,
+            tipo: 'INJUSTIFICADA',
+            dias_registrados: Number(novedad.cantidad_dias || 0),
+            dias_aplicables: diasNuevos,
+            fecha_inicio: novedad.fecha_inicio,
+            fecha_fin: novedad.fecha_fin
+        });
+
+        tratamiento = 'DESCUENTO_AUSENCIA';
+    } else {
+        tratamiento = 'SIN_DIAS_APLICABLES';
+    }
+}
+
+// =============================================
+// INCAPACIDAD: DESCUENTA SOLO AUXILIO
+// =============================================
+else if (codigo === 'INCAPACIDAD') {
+
+    const fechaInicio = String(novedad.fecha_inicio).substring(0, 10);
+    const fechaFin = String(
+        novedad.fecha_fin || novedad.fecha_inicio
+    ).substring(0, 10);
+
+    // Limitar las fechas al período de liquidación.
+    const fechaDesde = fechaInicio < inicio ? inicio : fechaInicio;
+    const fechaHasta = fechaFin > fin ? fin : fechaFin;
+
+    const desde = new Date(`${fechaDesde}T00:00:00Z`);
+    const hasta = new Date(`${fechaHasta}T00:00:00Z`);
+
+    let diasIncapacidadAplicables = 0;
+
+    for (
+        let fecha = new Date(desde);
+        fecha <= hasta;
+        fecha.setUTCDate(fecha.getUTCDate() + 1)
+    ) {
+        const clave = fecha.toISOString().substring(0, 10);
+
+        // Para aprendices, solo cuentan los días productivos.
+        const aplicaFecha =
+            vinculacion !== 'Aprendiz Sena' ||
+            contarDiasProductivos(clave, clave) > 0;
+
+        if (aplicaFecha && !fechasIncapacidad.has(clave)) {
+            fechasIncapacidad.add(clave);
+            diasIncapacidadAplicables++;
+        }
+    }
+
+    if (diasIncapacidadAplicables > 0) {
+        tratamiento = 'DESCUENTO_SOLO_AUXILIO';
+    } else {
+        tratamiento = 'SIN_DIAS_APLICABLES';
+    }
+
+    novedad.dias_incapacidad_aplicables = diasIncapacidadAplicables;
+}
+
+// =============================================
+// HORAS EXTRAS Y RECARGOS
+// =============================================
+
+const coincidenciaHora = String(novedad.motivo || '')
+    .match(/\[([A-Z0-9_]+)\]/i);
+
+const codigoHora = coincidenciaHora
+    ? coincidenciaHora[1].toUpperCase()
+    : '';
+
+if (codigosHoras.has(codigoHora)) {
+
+    const fechaTrabajo = String(novedad.fecha_inicio)
+        .substring(0, 10);
+
+    const horas = Number(novedad.cantidad_horas || 0);
+
+    const configuracionHora = obtenerConfiguracionHora(
+        codigoHora,
+        fechaTrabajo
+    );
+
+    if (
+        !configuracionHora ||
+        !Number.isFinite(horas) ||
+        horas <= 0
+    ) {
+        tratamiento = 'PENDIENTE_DE_CALCULO';
+
+    } else if (
+        vinculacion === 'Aprendiz Sena' &&
+        contarDiasProductivos(fechaTrabajo, fechaTrabajo) === 0
+    ) {
+        tratamiento = 'NO_APLICA_ETAPA_LECTIVA';
+
+    } else if (!Number.isFinite(jornadaDiaria) || jornadaDiaria <= 0) {
+        tratamiento = 'PENDIENTE_DE_CALCULO';
+
+    } else {
+
+        const factor = Number(configuracionHora.factor_pago);
+
+        if (!Number.isFinite(factor) || factor <= 0) {
+
+            tratamiento = 'PENDIENTE_DE_CALCULO';
+
+        } else {
+
+            const valorHoraOrdinaria = minimo / (30 * jornadaDiaria);
+
+            const valorLiquidado = Math.round(
+                valorHoraOrdinaria * horas * factor
+            );
+
+            otrosDevengados += valorLiquidado;
+
+            novedad.codigo_hora = codigoHora;
+            novedad.nombre_concepto_hora = configuracionHora.nombre;
+            novedad.factor_pago = factor;
+            novedad.horas_liquidadas = horas;
+            novedad.valor_devengado = valorLiquidado;
+
+            tratamiento = 'DEVENGADO_HORAS_EXTRA';
+        }
+    }
+}
+
+        // INGRESO VARIABLE
+        else if (codigo === 'INGRESO_VARIABLE') {
+
+            if (valor !== null && Number.isFinite(valor)) {
+                otrosDevengados += valor;
+                tratamiento = 'DEVENGADO';
+            }
+        }
+
+        // DESCUENTO AUTORIZADO
+        else if (codigo === 'DESCUENTO_AUTORIZADO') {
+            tratamiento = 'INFORMATIVO';
+        }
+
+// Solo es un registro informativo.
+// No afecta la liquidación.
+else if (codigo === 'ANTICIPO_SALARIO') {
     tratamiento = 'INFORMATIVO';
+}
 
-    // ANTICIPO DE SALARIO
-    } else if (codigo === 'ANTICIPO_SALARIO') {
-
-        if (valor !== null && Number.isFinite(valor)) {
-            deduccionesNovedades += valor;
-            tratamiento = 'DEDUCCION';
+        // SOLICITUD DE PRÉSTAMO
+        else if (codigo === 'SOLICITUD_PRESTAMO') {
+            tratamiento = 'NO_DESCONTAR_SOLICITUD';
         }
 
-    // SOLICITUD DE PRÉSTAMO:
-    // No se descuenta por el simple hecho de solicitarlo.
-    } else if (codigo === 'SOLICITUD_PRESTAMO') {
+        // =============================================
+// PERMISOS
+// Solo descuenta los permisos NO REMUNERADOS.
+// =============================================
 
-        tratamiento = 'NO_DESCONTAR_SOLICITUD';
+else if (codigo === 'PERMISO') {
 
+    if (novedad.tipo_permiso === 'NO_REMUNERADO') {
+
+        const horasPermiso = Number(novedad.horas_permiso || 0);
+
+        const fechaPermiso = String(
+            novedad.fecha_permiso || ''
+        ).substring(0, 10);
+
+        if (
+            !Number.isFinite(horasPermiso) ||
+            horasPermiso <= 0 ||
+            !fechaPermiso
+        ) {
+            tratamiento = 'PENDIENTE_DE_CALCULO';
+
+        } else {
+
+            // Los aprendices solamente tienen descuento
+            // cuando el permiso corresponde a etapa productiva.
+            const aplicaEtapa =
+                vinculacion !== 'Aprendiz Sena' ||
+                contarDiasProductivos(fechaPermiso, fechaPermiso) > 0;
+
+            if (!aplicaEtapa) {
+
+                tratamiento = 'NO_APLICA_ETAPA_LECTIVA';
+
+            } else {
+
+                const porcentajeSalario =
+                    vinculacion === 'Aprendiz Sena' ? 1 : 1;
+
+                const valorHora =
+                    (minimo * porcentajeSalario) /
+                    (30 * jornadaDiaria);
+
+                const descuentoPermiso = Math.round(
+                    valorHora * horasPermiso
+                );
+
+                deduccionesNovedades += descuentoPermiso;
+
+                novedad.valor_descuento = descuentoPermiso;
+
+                tratamiento = 'DESCUENTO_PERMISO_NO_REMUNERADO';
+            }
+        }
+
+    } else if (
+        ['REMUNERADO', 'COMPENSATORIO'].includes(
+            novedad.tipo_permiso
+        )
+    ) {
+        tratamiento = 'SIN_DESCUENTO_PERMISO';
+
+    } else {
+        tratamiento = 'PENDIENTE_DE_CALCULO';
+    }
+}
     }
 
     const detalle = {
@@ -698,9 +1140,18 @@ for (const novedad of novedadesAprobadas) {
         fecha_fin: novedad.fecha_fin,
         cantidad_dias: novedad.cantidad_dias,
         cantidad_horas: novedad.cantidad_horas,
+        dias_productivos_aplicables: diasProductivosNovedad,
         motivo: novedad.motivo,
         observacion: novedad.observacion,
-        valor: valor,
+        tipo_permiso: novedad.tipo_permiso || null,
+horas_permiso: novedad.horas_permiso || 0,
+valor_descuento: novedad.valor_descuento || 0,
+codigo_hora: novedad.codigo_hora || null,
+nombre_concepto_hora: novedad.nombre_concepto_hora || null,
+factor_pago: novedad.factor_pago || null,
+horas_liquidadas: novedad.horas_liquidadas || 0,
+valor_devengado: novedad.valor_devengado || 0,
+        valor,
         tratamiento
     };
 
@@ -709,6 +1160,57 @@ for (const novedad of novedadesAprobadas) {
     if (tratamiento === 'PENDIENTE_DE_CALCULO') {
         novedadesPendientesCalculo.push(detalle);
     }
+}
+
+// =============================================
+// DESCUENTOS POR AUSENCIAS INJUSTIFICADAS
+// =============================================
+
+let descuentoSalarioAusencias = 0;
+let descuentoAuxilioAusencias = 0;
+
+if (
+    diasAusenciaInjustificadaProductiva > 0 ||
+    fechasIncapacidad.size > 0
+) {
+
+    const valorDiaSalario = minimo / 30;
+    const valorDiaAuxilio = valorAuxilio / 30;
+
+    // Descuento proporcional del salario.
+    descuentoSalarioAusencias = Math.round(
+        valorDiaSalario * diasAusenciaInjustificadaProductiva
+    );
+
+    // Descuento de auxilio por ausencias injustificadas
+// e incapacidades, sin duplicar fechas.
+const fechasDescuentoAuxilio = new Set([
+    ...fechasAusenciaInjustificada,
+    ...fechasIncapacidad
+]);
+
+const diasDescuentoAuxilio = fechasDescuentoAuxilio.size;
+
+const auxilioBaseParaDescuento =
+    vinculacion === 'Aprendiz Sena'
+        ? auxilioProductivoPeriodo
+        : auxilioPeriodo;
+
+descuentoAuxilioAusencias = Math.min(
+    Math.max(0, Math.round(auxilioBaseParaDescuento)),
+    Math.round(valorDiaAuxilio * diasDescuentoAuxilio)
+);
+
+    // Aplicar los descuentos a los valores del período.
+    salarioPeriodo = Math.max(
+        0,
+        salarioPeriodo - descuentoSalarioAusencias
+    );
+
+    auxilioPeriodo = Math.max(
+        0,
+        auxilioPeriodo - descuentoAuxilioAusencias
+    );
 }
 
 // =============================================
@@ -747,7 +1249,7 @@ if (tieneBaseSeguridadSocial) {
         )
           AND fecha_inicio <= ?
           AND (fecha_fin IS NULL OR fecha_fin >= ?)
-          AND activo = 1
+
         ORDER BY fecha_inicio DESC, id DESC
     `, [fin, inicio]);
 
