@@ -1,121 +1,165 @@
-// ============================================
-// 🔒 MIDDLEWARE AUTENTICACIÓN Y ROLES
-// ============================================
 
-// 🔐 PROTEGER (LOGIN)
-const proteger = (req, res, next) => {
+ // ============================================
+ // 🔒 MIDDLEWARE AUTENTICACIÓN Y ROLES
+ // ============================================
 
-    console.log("===== SESIÓN =====");
-    console.log(req.session);
-    console.log("UsuarioID:", req.session.usuarioID);
-    console.log("URL:", req.originalUrl);
+ // 🔐 PROTEGER (LOGIN)
+ const proteger = (req, res, next) => {
 
-    if (!req.session.usuarioID) {
+     if (!req.session || !req.session.usuarioID) {
 
-        if (req.originalUrl.startsWith('/api')) {
-            return res.status(401).json({
-                success: false,
-                message: "No autenticado"
-            });
-        }
+         if (req.originalUrl.startsWith('/api')) {
+             return res.status(401).json({
+                 success: false,
+                 ok: false,
+                 message: "No autenticado",
+                 mensaje: "No autenticado"
+             });
+         }
 
-        return res.redirect('/login');
-    }
+         return res.redirect('/login');
+     }
 
-    next();
-};
+     next();
+ };
 
-// ============================================
-// 🔒 CONTROL DE ROLES (GENÉRICO)
-// ============================================
-const soloRol = (rolesPermitidos) => {
+ // ============================================
+ // 🔒 CONTROL DE ROLES (GENÉRICO)
+ // ============================================
+ const soloRol = (rolesPermitidos) => {
 
-    return (req, res, next) => {
+     return (req, res, next) => {
 
-        const rol = (req.session.rol || "").toLowerCase().trim();
+         if (!req.session || !req.session.usuarioID) {
 
-        const permitido = rolesPermitidos.some(r => rol === r.toLowerCase());
+             if (req.originalUrl.startsWith('/api')) {
+                 return res.status(401).json({
+                     success: false,
+                     ok: false,
+                     message: "No autenticado",
+                     mensaje: "No autenticado"
+                 });
+             }
 
-        if (!permitido) {
+             return res.redirect('/login');
+         }
 
-            if (req.originalUrl.startsWith('/api')) {
-                return res.status(403).json({
-                    success: false,
-                    message: "No autorizado"
-                });
-            }
+         const rol = (req.session.rol || "").toLowerCase().trim();
 
-            return res.redirect('/dashboard');
-        }
+         const permitido = rolesPermitidos.some(r => rol === r.toLowerCase().trim());
 
-        next();
-    };
-};
+         if (!permitido) {
 
-// ============================================
-// 🔒 ROLES ESPECÍFICOS
-// ============================================
+             if (req.originalUrl.startsWith('/api')) {
+                 return res.status(403).json({
+                     success: false,
+                     ok: false,
+                     message: "No autorizado",
+                     mensaje: "No autorizado"
+                 });
+             }
 
-const soloSuperAdmin = soloRol(['superadmin']);
+             return res.redirect('/dashboard');
+         }
 
-const soloAdmin = soloRol(['administrador']);
+         next();
+     };
+ };
 
-// Permitir acceso a SuperAdmin y Administrador
-const soloAdminGeneral = soloRol(['superadmin', 'administrador']);
+ // ============================================
+ // 🔒 ROLES ESPECÍFICOS
+ // ============================================
 
-const soloAuxiliar = soloRol(['auxiliar']);
+ const soloSuperAdmin = soloRol(['superadmin']);
 
-// ============================================
-// VALIDAR LECTURA OBLIGATORIA DE DOCUMENTOS
-// ============================================
+ const soloAdmin = soloRol(['admin', 'administrador']);
 
-const verificarDocumentosPendientes = async (req, res, next) => {
+ // Permitir acceso a SuperAdmin y Administrador
+ const soloAdminGeneral = soloRol(['superadmin', 'admin', 'administrador']);
 
-    try {
+ const soloAuxiliar = soloRol(['auxiliar']);
 
-        const db = req.app.get('db');
-        const empleadoID = req.session.empleadoID;
+ // ============================================
+ // VALIDAR LECTURA OBLIGATORIA DE DOCUMENTOS
+ // ============================================
 
-        const [documentos] = await db.query(`
-            SELECT COUNT(*) AS pendientes
-            FROM documentos_lectura d
-            INNER JOIN versiones_documentos v
-                ON d.version_actual_id = v.id
-            LEFT JOIN aceptaciones_documentos a
-                ON a.version_id = v.id
-                AND a.empleado_id = ?
-            WHERE d.estado = 'ACTIVO'
-                AND v.estado = 'VIGENTE'
-                AND a.id IS NULL
-        `, [empleadoID]);
+ const verificarDocumentosPendientes = async (req, res, next) => {
 
-        if (documentos[0].pendientes > 0) {
-            return res.redirect('/documentos-lectura');
-        }
+     try {
 
-        next();
+         if (!req.session || !req.session.usuarioID) {
 
-    } catch (error) {
+             if (req.originalUrl.startsWith('/api')) {
+                 return res.status(401).json({
+                     success: false,
+                     ok: false,
+                     message: "No autenticado",
+                     mensaje: "No autenticado"
+                 });
+             }
 
-        console.error('ERROR VALIDANDO DOCUMENTOS PENDIENTES:', error);
+             return res.redirect('/login');
+         }
 
-        return res.status(500).send(
-            'No se pudo verificar la lectura de los documentos obligatorios.'
-        );
+         const db = req.app.get('db');
+         const empleadoID = Number(req.session.empleadoID);
 
-    }
-};
+         if (!Number.isInteger(empleadoID) || empleadoID <= 0) {
 
-// ============================================
-// EXPORTAR
-// ============================================
+             if (req.originalUrl.startsWith('/api')) {
+                 return res.status(403).json({
+                     success: false,
+                     ok: false,
+                     message: "Empleado no identificado",
+                     mensaje: "Empleado no identificado"
+                 });
+             }
 
-module.exports = {
-    proteger,
-    verificarDocumentosPendientes,
-    soloRol,
-    soloSuperAdmin,
-    soloAdmin,
-    soloAdminGeneral,
-    soloAuxiliar
-};
+             return res.status(403).send(
+                 'No se pudo identificar al empleado de la sesión.'
+             );
+         }
+
+         const [documentos] = await db.query(`
+             SELECT COUNT(*) AS pendientes
+             FROM documentos_lectura d
+             INNER JOIN versiones_documentos v
+                 ON d.version_actual_id = v.id
+             LEFT JOIN aceptaciones_documentos a
+                 ON a.version_id = v.id
+                 AND a.empleado_id = ?
+             WHERE d.estado = 'ACTIVO'
+                 AND v.estado = 'VIGENTE'
+                 AND a.id IS NULL
+         `, [empleadoID]);
+
+         if (documentos[0].pendientes > 0) {
+             return res.redirect('/documentos-lectura');
+         }
+
+         next();
+
+     } catch (error) {
+
+         console.error('ERROR VALIDANDO DOCUMENTOS PENDIENTES:', error);
+
+         return res.status(500).send(
+             'No se pudo verificar la lectura de los documentos obligatorios.'
+         );
+
+     }
+ };
+
+ // ============================================
+ // EXPORTAR
+ // ============================================
+
+ module.exports = {
+     proteger,
+     verificarDocumentosPendientes,
+     soloRol,
+     soloSuperAdmin,
+     soloAdmin,
+     soloAdminGeneral,
+     soloAuxiliar
+ };

@@ -16,7 +16,7 @@
 
 // ============================================================
 
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 // ============================================================
 
@@ -2263,23 +2263,9 @@ function verificarArchivosTransformin() {
 
     let disponibles = true;
 
-    console.log(
-
-        '[Transformín] Verificando archivos corporativos...'
-
-    );
-
     for (const archivo of archivos) {
 
-        if (fs.existsSync(archivo.ruta)) {
-
-            console.log(
-
-                `[Transformín] Disponible: ${archivo.nombre}`
-
-            );
-
-        } else {
+        if (!fs.existsSync(archivo.ruta)) {
 
             disponibles = false;
 
@@ -2304,12 +2290,6 @@ function verificarArchivosTransformin() {
 // ============================================================
 
 async function iniciarServiciosTransformin() {
-
-    console.log(
-
-        '[Transformín] Inicializando servicios internos...'
-
-    );
 
     const archivosDisponibles =
 
@@ -2337,13 +2317,7 @@ async function iniciarServiciosTransformin() {
 
         console.log(
 
-            '[Transformín] Envíos automáticos desactivados.'
-
-        );
-
-        console.log(
-
-            '[Transformín] Modo de pruebas habilitado.'
+            '[Transformín] Cronograma disponible | Envíos automáticos desactivados.'
 
         );
 
@@ -2461,13 +2435,7 @@ async function iniciarServiciosTransformin() {
 
         console.log(
 
-            '[Transformín] Programador de cumpleaños inicializado.'
-
-        );
-
-        console.log(
-
-            '[Transformín] Zona horaria: America/Bogota.'
+            '[Transformín] Cronograma disponible | Programador de cumpleaños iniciado.'
 
         );
 
@@ -2871,12 +2839,6 @@ servidor = app.listen(PORT, async () => {
 
     console.log(
 
-        '[Cronograma] Ruta /cronograma-transformin disponible.'
-
-    );
-
-    console.log(
-
         `[Correo] ${process.env.EMAIL_USER || 'No configurado'}`
 
     );
@@ -2958,8 +2920,3 @@ servidor.on('error', error => {
    PROCESADOS MARGARITA S.A.S.
 
 ============================================================ */
-
-
-
-
-0

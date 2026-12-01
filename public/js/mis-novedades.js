@@ -1,4 +1,3 @@
-
 /* ============================================================
    MIS NOVEDADES - USUARIO NORMAL
    ============================================================ */
@@ -149,6 +148,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (DOM.btnGuardar) {
             DOM.btnGuardar.addEventListener('click', guardarNovedad);
         }
+
+        DOM.inputSoporte?.addEventListener('change', actualizarSoporte);
+        document.getElementById('btnQuitarSoporte')?.addEventListener('click', () => {
+            DOM.inputSoporte.value = '';
+            actualizarSoporte();
+        });
 
         // EVENTO PARA ABRIR EL HISTORIAL
         // Compatible con Admin y Auxiliar
@@ -547,6 +552,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function cargarTiposRegistro() {
         if (!DOM.selectTipo) return;
+        DOM.selectTipo.innerHTML = '<option value="">Cargando tipos...</option>';
 
         try {
             // FIX #8: credentials
@@ -564,7 +570,7 @@ document.addEventListener('DOMContentLoaded', () => {
             DOM.selectTipo.innerHTML =
                 `<option value="">Selecciona un tipo de novedad</option>`;
 
-            data.tipos.forEach(t => {
+            data.tipos.filter(t => Number(t.permite_empleado) === 1 && ['AUSENCIA','INCAPACIDAD','PERMISO','HORAS_EXTRA','ANTICIPO_SALARIO','SOLICITUD_PRESTAMO'].includes(t.codigo)).forEach(t => {
                 const opt = document.createElement('option');
 
                 opt.value = t.id;
@@ -595,7 +601,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // FIX #17: limpiar soporte al cambiar tipo
         if (DOM.inputSoporte) DOM.inputSoporte.value = '';
         if (DOM.previsualizacionSoporte) {
-            DOM.previsualizacionSoporte.style.display = 'none';
+            DOM.previsualizacionSoporte.style.setProperty('display', 'none', 'important');
         }
 
         if (!opt || !opt.value) {
@@ -662,7 +668,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label">Tipo de incapacidad *</label>
-                        <select id="tipoIncapacidad" class="form-select"><option value="ENFERMEDAD_GENERAL">Enfermedad general</option><option value="ACCIDENTE_TRABAJO">Accidente de trabajo</option></select>
+                        <select id="tipoIncapacidad" class="form-select"><option value="ENFERMEDAD_GENERAL">Enfermedad general</option><option value="ACCIDENTE_TRABAJO">Accidente de trabajo</option><option value="ACCIDENTE_ORIGEN_COMUN">Accidente de origen común</option></select>
                     </div>
                     <div class="col-md-3"><label class="form-label">Fecha inicio *</label><input type="date" id="fechaInicioIncapacidad" class="form-control"></div>
                     <div class="col-md-3"><label class="form-label">Fecha fin *</label><input type="date" id="fechaFinIncapacidad" class="form-control"></div>
@@ -804,14 +810,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     sel.innerHTML = '<option value="">Selecciona...</option>';
 
-                    (dataHE.data || []).forEach(t => {
+                    (dataHE.data || []).filter(t => ['HED','HEN','HEDF','HENF'].includes(t.codigo)).forEach(t => {
                         const o = document.createElement('option');
                         o.value = t.codigo || t.nombre;
                         o.textContent = `${t.nombre} (Hora extra)`;
                         sel.appendChild(o);
                     });
 
-                    (dataRec.data || []).forEach(t => {
+                    (dataRec.data || []).filter(t => ['RN','RDF','RNDF'].includes(t.codigo)).forEach(t => {
                         const o = document.createElement('option');
                         o.value = t.codigo || t.nombre;
                         o.textContent = `${t.nombre} (Recargo)`;
@@ -874,9 +880,6 @@ document.addEventListener('DOMContentLoaded', () => {
         ) {
             const esAnticipo = nombre.includes('anticipo');
 
-            if (esAnticipo && DOM.avisoAprobacion) {
-                DOM.avisoAprobacion.style.display = 'none';
-            }
 
             DOM.campos.innerHTML = `
                 <div class="row g-3">
@@ -899,11 +902,106 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        if (DOM.btnGuardar) DOM.btnGuardar.disabled = true;
         DOM.campos.innerHTML = `
             <div class="alert alert-info">
                 Formulario pendiente de configurar.
             </div>
         `;
+    }
+
+    function actualizarSoporte() {
+        const archivo = DOM.inputSoporte?.files?.[0];
+        if (DOM.previsualizacionSoporte) {
+            DOM.previsualizacionSoporte.style.setProperty('display', archivo ? 'flex' : 'none', 'important');
+        }
+        if (!archivo) return;
+        const nombre = document.getElementById('soporteNombreArchivo');
+        const tamano = document.getElementById('soporteTamanoArchivo');
+        if (nombre) nombre.textContent = archivo.name;
+        if (tamano) tamano.textContent = (archivo.size / 1048576).toFixed(2) + ' MB';
+    }
+
+    function limpiarFormularioNovedad() {
+        if (DOM.selectTipo) DOM.selectTipo.value = '';
+        seleccionarTipoNovedad();
+    }
+
+    async function guardarNovedad() {
+        if (_guardando) return;
+        const opt = DOM.selectTipo?.selectedOptions[0];
+        if (!opt?.value) return;
+        const valor = id => document.getElementById(id)?.value.trim() || '';
+        const datos = { tipo_novedad_id: Number(opt.value) };
+        let endpoint;
+        _guardando = true;
+        DOM.btnGuardar.disabled = true;
+        DOM.selectTipo.disabled = true;
+        if (DOM.divError) DOM.divError.style.display = 'none';
+        try {
+            switch (opt.dataset.codigo) {
+                case 'AUSENCIA':
+                    endpoint = 'ausencia';
+                    Object.assign(datos, { tipo_ausencia: valor('tipoAusencia'), fecha_inicio: valor('fechaInicioAusencia'), fecha_fin: valor('fechaFinAusencia'), cantidad_dias: Number(valor('cantidadDiasAusencia')), motivo: valor('motivoAusencia') });
+                    if (!datos.motivo) throw new Error('Ingresa el motivo.');
+                    break;
+                case 'INCAPACIDAD':
+                    endpoint = 'incapacidad';
+                    Object.assign(datos, { tipo_incapacidad: valor('tipoIncapacidad'), fecha_inicio: valor('fechaInicioIncapacidad'), fecha_fin: valor('fechaFinIncapacidad'), cantidad_dias: Number(valor('cantidadDiasIncapacidad')), observacion: valor('observacionIncapacidad') });
+                    break;
+                case 'PERMISO':
+                    endpoint = 'permiso';
+                    Object.assign(datos, { tipo_permiso: valor('tipoPermiso'), fecha_permiso: valor('fechaPermiso'), hora_inicio: valor('horaInicioPermiso'), hora_fin: valor('horaFinPermiso'), cantidad_horas: Number(valor('cantidadHorasPermiso')), motivo: valor('motivoPermiso') });
+                    if (!datos.motivo) throw new Error('Ingresa el motivo.');
+                    break;
+                case 'HORAS_EXTRA':
+                    endpoint = 'horas-extra';
+                    Object.assign(datos, { tipo_hora: valor('tipoHora'), fecha_trabajo: valor('fechaTrabajo'), hora_inicio: valor('horaInicioExtra'), hora_fin: valor('horaFinExtra'), cantidad_horas: Number(valor('horasExtraCalculadas')), observacion: valor('observacionExtra') });
+                    if (!['HED','HEN','HEDF','HENF','RN','RDF','RNDF'].includes(datos.tipo_hora)) throw new Error('Selecciona un tipo de hora válido.');
+                    break;
+                case 'ANTICIPO_SALARIO':
+                case 'SOLICITUD_PRESTAMO':
+                    endpoint = 'prestamo';
+                    Object.assign(datos, { monto: Number(valor('montoPrestamo')), cuotas: opt.dataset.codigo === 'ANTICIPO_SALARIO' ? 1 : Number(valor('cuotasPrestamo')), observacion: valor('observacionPrestamo') });
+                    if (!Number.isFinite(datos.monto) || datos.monto <= 0 || datos.monto > 9999999999.99 || !Number.isInteger(datos.cuotas) || datos.cuotas < 1) throw new Error('Verifica el monto y las cuotas.');
+                    break;
+                default: throw new Error('Tipo de novedad no autorizado.');
+            }
+            if ('cantidad_dias' in datos && (!datos.fecha_inicio || !datos.fecha_fin || datos.cantidad_dias <= 0)) throw new Error('Verifica las fechas.');
+            if ('cantidad_horas' in datos && (!(datos.fecha_permiso || datos.fecha_trabajo) || !datos.hora_inicio || !datos.hora_fin || datos.cantidad_horas <= 0)) throw new Error('Verifica la fecha y las horas.');
+            const archivo = DOM.inputSoporte?.files?.[0];
+            const requiere = ['1','true'].includes(opt.dataset.requiereSoporte);
+            if (requiere && !archivo) throw new Error('Adjunta el soporte obligatorio.');
+            if (archivo && (!/\.(pdf|jpe?g|png)$/i.test(archivo.name) || archivo.size > 10 * 1048576)) throw new Error('Adjunta un PDF, JPG o PNG de máximo 10 MB.');
+            const opciones = { method: 'POST', credentials: 'include' };
+            if (['ausencia','incapacidad'].includes(endpoint)) {
+                const form = new FormData();
+                Object.entries(datos).forEach(([k,v]) => form.append(k,v));
+                if (archivo) form.append('soporte', archivo);
+                opciones.body = form;
+            } else {
+                if (requiere) throw new Error('La ruta no admite soportes. Contacta al administrador.');
+                opciones.headers = { 'Content-Type': 'application/json' };
+                opciones.body = JSON.stringify(datos);
+            }
+            const res = await fetch(`/api/nomina/novedades/${endpoint}`, opciones);
+            const resultado = await res.json();
+            if (!res.ok || !resultado.success) throw new Error(resultado.message || resultado.mensaje || 'No se pudo registrar la solicitud.');
+            bootstrap.Modal.getOrCreateInstance(DOM.modalRegistrar).hide();
+            limpiarFormularioNovedad();
+            mostrarToast('Solicitud registrada correctamente.', 'success');
+            await cargarNovedades();
+        } catch (error) {
+            if (DOM.divError) {
+                DOM.divError.textContent = error.message;
+                DOM.divError.style.display = 'block';
+            }
+            mostrarToast(error.message, 'error');
+        } finally {
+            _guardando = false;
+            DOM.selectTipo.disabled = false;
+            DOM.btnGuardar.disabled = !DOM.selectTipo?.value;
+        }
     }
 
     // FIX #18: helper que resetea el campo si la fecha es inválida
@@ -977,7 +1075,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
         if (elTipo) elTipo.textContent = "Cargando...";
         if (elCont) elCont.innerHTML = `<div class="col-12 text-center py-4"><i class="fas fa-spinner fa-spin fa-2x text-success"></i></div>`;
-        if (elBtn)  elBtn.style.display = 'none';
+        if (elBtn) { elBtn.style.display = 'none'; elBtn.textContent = 'Ver soporte'; elBtn.removeAttribute('href'); }
         modal.show();
 
         try {
@@ -994,7 +1092,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? n.cantidad_dias + ' días'
                 : (n.cantidad_horas != null && n.cantidad_horas !== '')
                     ? n.cantidad_horas + ' horas'
-                    : 'N/A';
+                    : obtenerCantidad(n);
 
             if (elCont) elCont.innerHTML = `
                 <div class="col-md-6">
@@ -1120,6 +1218,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 t: 'Rechazada',
                 i: 'fa-circle-xmark'
             },
+            PROCESADA: { c: 'procesada', t: 'Procesada', i: 'fa-circle-check' },
+            EN_HISTORIAL: { c: 'en-historial', t: 'En historial', i: 'fa-archive' },
             ANULADA: {
                 c: 'anulada',
                 t: 'Anulada',
@@ -1127,7 +1227,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        const cfg = map[estado] || map.PENDIENTE;
+        const cfg = map[String(estado || '').toUpperCase()] || { c: 'anulada', t: 'Desconocido', i: 'fa-question-circle' };
 
         return `<span class="novedad-estado ${cfg.c}"><i class="fas ${cfg.i}"></i> ${cfg.t}</span>`;
     }
@@ -1154,6 +1254,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return n.cantidad_horas + ' hrs';
         }
 
+        if (n.monto != null && n.monto !== '') return Number(n.monto).toLocaleString('es-CO', { style: 'currency', currency: 'COP' });
         return '-';
     }
 

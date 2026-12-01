@@ -1,7 +1,7 @@
 
 'use strict';
 
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const mysql = require('mysql2/promise');
 

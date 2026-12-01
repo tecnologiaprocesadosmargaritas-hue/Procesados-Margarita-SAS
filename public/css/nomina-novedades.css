@@ -1,4 +1,3 @@
-
 /* ==========================================================================
    PROCESADOS MARGARITA ERP
    MÓDULO DE NÓMINA - NOVEDADES (DISEÑO PREMIUM)
@@ -1715,4 +1714,90 @@
 
     color: #0d6efd;
 
+}
+
+/* ========================================================================== 
+   COMPATIBILIDAD CON LOS COMPONENTES EXISTENTES DE NOVEDADES
+   ========================================================================== */
+.novedad-estado.procesada {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+.novedad-estado.en-historial {
+    background: #f1f5f9;
+    color: #475569;
+}
+.btn-novedad-primary:disabled,
+.btn-novedad-secondary:disabled,
+.novedad-accion-btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+.novedades-header-actions,
+.novedades-panel-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.novedades-paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    border-top: 1px solid #edf1f5;
+    color: #64748b;
+    font-size: 13px;
+}
+.novedades-skeleton {
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+}
+.novedades-skeleton .skeleton-row {
+    height: 42px;
+    border-radius: 10px;
+    background: #f1f5f9;
+}
+#modalHistorialNovedades #historialTablaWrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+#modalRegistrarNovedad .zona-drag-drop {
+    padding: 20px;
+    border: 2px dashed #d7dee7;
+    border-radius: 12px;
+    background: #f8fafc;
+    text-align: center;
+    cursor: pointer;
+}
+#modalRegistrarNovedad .zona-drag-drop:hover,
+#modalRegistrarNovedad .zona-drag-drop:focus-visible,
+#modalRegistrarNovedad .zona-drag-drop.arrastrando {
+    border-color: #16a34a;
+    background: #f0fdf4;
+}
+#previsualizacionSoporte > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+#previsualizacionSoporte .btn-close {
+    flex-shrink: 0;
+}
+#camposNovedad .list-group {
+    max-height: 200px;
+    overflow-y: auto;
+}
+@media (max-width: 480px) {
+    .alerta-novedades {
+        left: 12px;
+        right: 12px;
+        min-width: 0;
+        max-width: none;
+    }
 }

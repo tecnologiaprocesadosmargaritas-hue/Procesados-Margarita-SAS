@@ -5,12 +5,26 @@
 const API_URL = '/api/gastos-diarios';
 
 let idGastoAEliminar = null;
-let dbSimulada = []; 
-let modoSimulacion = false; 
+let consultaActual = 0;
+let importandoExcel = false;
+
+function fechaHoy() {
+    return new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+
+function escaparHTML(valor) {
+    return String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+}
+
+async function respuestaJSON(response) {
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.mensaje || data.message || 'Error del servidor');
+    return data;
+}
 
 // Inicialización cuando el DOM está listo
 document.addEventListener('DOMContentLoaded', () => {
-    const hoy = new Date().toISOString().split('T')[0];
+    const hoy = fechaHoy();
     
     // Setear fechas por defecto
     document.getElementById('fechaGasto').value = hoy;
@@ -78,7 +92,7 @@ function mostrarNotificacion(mensaje, tipo = 'success') {
             <div class="d-flex">
                 <div class="toast-body fs-6 fw-medium d-flex align-items-center gap-2">
                     <i class="fas ${iconos[tipo]} fs-5"></i>
-                    ${mensaje}
+                    ${escaparHTML(mensaje)}
                 </div>
                 <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
@@ -99,6 +113,7 @@ function mostrarNotificacion(mensaje, tipo = 'success') {
 // LÓGICA PRINCIPAL: CARGAR GASTOS
 // =====================================================================
 async function cargarGastos(fecha) {
+    const consulta = ++consultaActual;
     const tbody = document.getElementById('cuerpo-tabla');
     const totalIngresosEl = document.getElementById('total-ingresos');
     const totalEgresosEl = document.getElementById('total-egresos');
@@ -116,22 +131,16 @@ async function cargarGastos(fecha) {
     saldoEl.textContent = '$0.00';
 
     try {
-        if (modoSimulacion) throw new Error('Modo simulación activo');
-
-        const response = await fetch(`${API_URL}?fecha=${fecha}`);
-        if (!response.ok) throw new Error('Error del servidor');
-        
-        const data = await response.json();
-        renderizarTabla(data.data || []);
-
+        const response = await fetch(`${API_URL}?fecha=${encodeURIComponent(fecha)}`);
+        const data = await respuestaJSON(response);
+        if (consulta !== consultaActual) return;
+        if (!Array.isArray(data.data)) throw new Error('Respuesta de gastos inválida');
+        renderizarTabla(data.data);
     } catch (error) {
-        if (!modoSimulacion) {
-            console.warn('⚠️ Backend no detectado. Entrando en modo simulación.');
-            modoSimulacion = true;
-        }
-        
-        const gastosFiltrados = dbSimulada.filter(g => g.fecha_registro === fecha);
-        renderizarTabla(gastosFiltrados);
+        if (consulta !== consultaActual) return;
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-5">No se pudieron consultar los movimientos.</td></tr>';
+        totalIngresosEl.textContent = totalEgresosEl.textContent = saldoEl.textContent = '—';
+        mostrarNotificacion(error.message, 'error');
     }
 }
 
@@ -178,9 +187,9 @@ function renderizarTabla(gastos) {
         let vinculoBadge = `<span class="badge badge-soft-secondary rounded-pill px-3 py-2">Ninguno</span>`;
         if (gasto.origen === 'NOVEDAD' || gasto.novedad_id) {
             const etiquetaNovedad = gasto.novedad_id ? `Novedad #${gasto.novedad_id}` : 'Novedad';
-            vinculoBadge = `<span class="badge bg-primary text-white rounded-pill px-3 py-2"><i class="fas fa-file-alt me-1"></i>${etiquetaNovedad}</span>`;
+            vinculoBadge = `<span class="badge bg-primary text-white rounded-pill px-3 py-2"><i class="fas fa-file-alt me-1"></i>${escaparHTML(etiquetaNovedad)}</span>`;
         } else if (gasto.prestamo_id) {
-            vinculoBadge = `<span class="badge badge-soft-warning rounded-pill px-3 py-2"><i class="fas fa-link me-1"></i>Préstamo #${gasto.prestamo_id}</span>`;
+            vinculoBadge = `<span class="badge badge-soft-warning rounded-pill px-3 py-2"><i class="fas fa-link me-1"></i>Préstamo #${escaparHTML(gasto.prestamo_id)}</span>`;
         }
 
         const fechaFormateada = gasto.fecha_registro 
@@ -191,15 +200,15 @@ function renderizarTabla(gastos) {
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td class="fw-medium">${fechaFormateada}</td>
+            <td class="fw-medium">${escaparHTML(fechaFormateada)}</td>
             <td>${tipoBadge}</td>
-            <td><span class="badge bg-light text-dark border fw-bold">${gasto.codigo_gasto}</span></td>
-            <td class="text-start">${gasto.nombre_gasto}</td>
-            <td>${gasto.categoria || '<span class="text-muted small">—</span>'}</td>
+            <td><span class="badge bg-light text-dark border fw-bold">${escaparHTML(gasto.codigo_gasto)}</span></td>
+            <td class="text-start">${escaparHTML(gasto.nombre_gasto)}</td>
+            <td>${gasto.categoria ? escaparHTML(gasto.categoria) : '<span class="text-muted small">—</span>'}</td>
             <td>${vinculoBadge}</td>
-            <td class="text-end fw-bold ${claseMonto}">$${monto.toFixed(2)}</td>
+            <td class="text-end fw-bold ${claseMonto}">${tipo === 'INGRESO' ? '+' : '-'}$${monto.toFixed(2)}</td>
             <td>
-                <button class="btn btn-outline-danger btn-sm btn-action-delete" onclick="abrirModalEliminar(${gasto.id})" title="Eliminar gasto">
+                <button class="btn btn-outline-danger btn-sm btn-action-delete" onclick="abrirModalEliminar(${Number(gasto.id)})" ${gasto.prestamo_id || gasto.novedad_id || gasto.origen === 'NOVEDAD' ? 'disabled' : ''} title="Eliminar gasto">
                     <i class="fas fa-trash-alt"></i>
                 </button>
             </td>
@@ -224,7 +233,7 @@ async function registrarGasto(evento) {
     const textoOriginal = btnSubmit.innerHTML;
 
     const montoInput = document.getElementById('montoGasto').value;
-    if (parseFloat(montoInput) <= 0) {
+    if (!Number.isFinite(Number(montoInput)) || Number(montoInput) <= 0 || Number(montoInput) > 99999999.99) {
         mostrarNotificacion('El monto debe ser mayor a cero.', 'warning');
         return;
     }
@@ -238,36 +247,32 @@ async function registrarGasto(evento) {
         fecha_registro: document.getElementById('fechaGasto').value,
         prestamo_id: document.getElementById('vincularPrestamo').value || null,
         origen: 'MANUAL',
-        novedad_id: null,
-        id: Date.now()
+        novedad_id: null
     };
 
     try {
         btnSubmit.disabled = true;
         btnSubmit.innerHTML = `<i class="fas fa-spinner fa-spin me-2"></i>Guardando...`;
 
-        if (!modoSimulacion) {
-            const response = await fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(nuevoGasto)
-            });
-            if (!response.ok) throw new Error('Error al guardar');
-        } else {
-            await new Promise(resolve => setTimeout(resolve, 500));
-            dbSimulada.push(nuevoGasto);
-        }
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(nuevoGasto)
+        });
+        await respuestaJSON(response);
 
         mostrarNotificacion('Gasto registrado exitosamente.', 'success');
         
         document.getElementById('form-gasto').reset();
         document.getElementById('fechaGasto').value = nuevoGasto.fecha_registro;
         
+        document.getElementById('filtroFecha').value = nuevoGasto.fecha_registro;
         cargarGastos(nuevoGasto.fecha_registro);
+        cargarPrestamosAprobados();
 
     } catch (error) {
         console.error(error);
-        mostrarNotificacion('Error al intentar guardar el gasto.', 'error');
+        mostrarNotificacion(error.message || 'Error al intentar guardar el gasto.', 'error');
     } finally {
         btnSubmit.disabled = false;
         btnSubmit.innerHTML = textoOriginal;
@@ -279,7 +284,7 @@ async function registrarGasto(evento) {
 // =====================================================================
 function abrirModalEliminar(id) {
     idGastoAEliminar = id;
-    const modal = new bootstrap.Modal(document.getElementById('modalEliminar'));
+    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEliminar'));
     modal.show();
 }
 
@@ -293,12 +298,8 @@ async function confirmarEliminacion() {
         btnConfirm.disabled = true;
         btnConfirm.innerHTML = `<i class="fas fa-spinner fa-spin me-1"></i>Eliminando...`;
 
-        if (!modoSimulacion) {
-            const response = await fetch(`${API_URL}/${idGastoAEliminar}`, { method: 'DELETE' });
-            if (!response.ok) throw new Error('Error al eliminar');
-        } else {
-            dbSimulada = dbSimulada.filter(g => g.id !== idGastoAEliminar);
-        }
+        const response = await fetch(`${API_URL}/${idGastoAEliminar}`, { method: 'DELETE' });
+        await respuestaJSON(response);
 
         const modal = bootstrap.Modal.getInstance(document.getElementById('modalEliminar'));
         modal.hide();
@@ -308,7 +309,7 @@ async function confirmarEliminacion() {
 
     } catch (error) {
         console.error(error);
-        mostrarNotificacion('No se pudo eliminar el gasto.', 'error');
+        mostrarNotificacion(error.message || 'No se pudo eliminar el gasto.', 'error');
     } finally {
         btnConfirm.disabled = false;
         btnConfirm.innerHTML = textoOriginal;
@@ -329,7 +330,7 @@ function filtrarPorFecha() {
 }
 
 function volverAHoy() {
-    const hoy = new Date().toISOString().split('T')[0];
+    const hoy = fechaHoy();
     document.getElementById('filtroFecha').value = hoy;
     cargarGastos(hoy);
 }
@@ -357,6 +358,7 @@ async function exportarCSV() {
             throw new Error('Error al generar el archivo');
         }
 
+        if (!(response.headers.get('content-type') || '').includes('csv')) throw new Error('Respuesta de exportación inválida');
         const blob = await response.blob();
         
         const url = window.URL.createObjectURL(blob);
@@ -382,6 +384,7 @@ async function exportarCSV() {
 // =====================================================================
 async function procesarExcel(evento) {
     evento.preventDefault();
+    if (importandoExcel) return;
 
     const inputFile = document.getElementById('archivoExcel');
     const archivo = inputFile?.files[0];
@@ -398,7 +401,14 @@ async function procesarExcel(evento) {
     if (progressBar) progressBar.style.width = '15%';
     if (mensajeDiv) mensajeDiv.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Leyendo archivo...';
 
+    if (importandoExcel) return;
+    importandoExcel = true;
     const reader = new FileReader();
+    reader.onerror = () => {
+        importandoExcel = false;
+        progressContainer?.classList.add('d-none');
+        mostrarNotificacion('No se pudo leer el archivo.', 'error');
+    };
 
     reader.onload = async (e) => {
         try {
@@ -406,7 +416,7 @@ async function procesarExcel(evento) {
             const workbook = XLSX.read(data, { type: 'array' });
             const firstSheetName = workbook.SheetNames[0];
             const worksheet = workbook.Sheets[firstSheetName];
-            const jsonData = XLSX.utils.sheet_to_json(worksheet);
+            const jsonData = normalizarExcel(XLSX.utils.sheet_to_json(worksheet), workbook);
 
             if (progressBar) progressBar.style.width = '60%';
             if (mensajeDiv) mensajeDiv.innerHTML = `<i class="fas fa-spinner fa-spin me-1"></i> ${jsonData.length} registros encontrados. Enviando...`;
@@ -417,14 +427,14 @@ async function procesarExcel(evento) {
                 body: JSON.stringify({ gastos: jsonData })
             });
 
-            if (!response.ok) throw new Error('Error al importar');
+            await respuestaJSON(response);
 
             if (progressBar) {
                 progressBar.style.width = '100%';
                 progressBar.classList.remove('progress-bar-animated');
                 progressBar.classList.add('bg-success');
             }
-            if (mensajeDiv) mensajeDiv.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> "${archivo.name}" importado.`;
+            if (mensajeDiv) mensajeDiv.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> "${escaparHTML(archivo.name)}" importado.`;
             mostrarNotificacion('Datos importados con éxito.', 'success');
 
             cargarGastos(document.getElementById('filtroFecha').value);
@@ -432,8 +442,9 @@ async function procesarExcel(evento) {
             console.error(error);
             if (progressBar) progressBar.classList.add('bg-danger');
             if (mensajeDiv) mensajeDiv.innerHTML = `<i class="fas fa-times-circle text-danger me-1"></i> Error al procesar.`;
-            mostrarNotificacion('Error al importar el Excel.', 'error');
+            mostrarNotificacion(error.message || 'Error al importar el Excel.', 'error');
         } finally {
+            importandoExcel = false;
             if (inputFile) inputFile.value = '';
             const labelNombre = document.getElementById('nombre-archivo-excel');
             if (labelNombre) labelNombre.textContent = 'Haz clic o arrastra tu Excel aquí';
@@ -457,6 +468,7 @@ async function procesarExcel(evento) {
 // =====================================================================
 async function procesarExcelModal(evento) {
     evento.preventDefault();
+    if (importandoExcel) return;
     
     const inputFile = document.getElementById('archivoExcelModal');
     const archivo = inputFile.files[0];
@@ -473,7 +485,14 @@ async function procesarExcelModal(evento) {
     progressBar.style.width = '10%';
     mensajeDiv.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Leyendo archivo...';
 
+    if (importandoExcel) return;
+    importandoExcel = true;
     const reader = new FileReader();
+    reader.onerror = () => {
+        importandoExcel = false;
+        progressContainer?.classList.add('d-none');
+        mostrarNotificacion('No se pudo leer el archivo.', 'error');
+    };
     
     reader.onload = async (e) => {
         try {
@@ -481,7 +500,7 @@ async function procesarExcelModal(evento) {
             const workbook = XLSX.read(data, { type: 'array' });
             const firstSheetName = workbook.SheetNames[0];
             const worksheet = workbook.Sheets[firstSheetName];
-            const jsonData = XLSX.utils.sheet_to_json(worksheet);
+            const jsonData = normalizarExcel(XLSX.utils.sheet_to_json(worksheet), workbook);
             
             progressBar.style.width = '50%';
             mensajeDiv.innerHTML = `<i class="fas fa-spinner fa-spin me-1"></i> ${jsonData.length} registros encontrados. Enviando...`;
@@ -492,12 +511,12 @@ async function procesarExcelModal(evento) {
                 body: JSON.stringify({ gastos: jsonData })
             });
 
-            if (!response.ok) throw new Error('Error al importar');
+            await respuestaJSON(response);
 
             progressBar.style.width = '100%';
             progressBar.classList.remove('progress-bar-animated');
             progressBar.classList.add('bg-success');
-            mensajeDiv.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> "${archivo.name}" importado.`;
+            mensajeDiv.innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> "${escaparHTML(archivo.name)}" importado.`;
             mostrarNotificacion('Datos importados con éxito.', 'success');
             
             cargarGastos(document.getElementById('filtroFecha').value);
@@ -511,8 +530,9 @@ async function procesarExcelModal(evento) {
             console.error(error);
             progressBar.classList.add('bg-danger');
             mensajeDiv.innerHTML = `<i class="fas fa-times-circle text-danger me-1"></i> Error al procesar.`;
-            mostrarNotificacion('Error al importar el Excel.', 'error');
+            mostrarNotificacion(error.message || 'Error al importar el Excel.', 'error');
         } finally {
+            importandoExcel = false;
             inputFile.value = '';
             setTimeout(() => {
                 progressContainer.classList.add('d-none');
@@ -540,7 +560,7 @@ async function cargarPrestamosAprobados() {
         
         if (!response.ok) throw new Error('Error al cargar préstamos');
         
-        const data = await response.json();
+        const data = await respuestaJSON(response);
 
         if (data.ok && data.data && data.data.length > 0) {
             data.data.forEach(p => {
@@ -559,17 +579,27 @@ async function cargarPrestamosAprobados() {
     } catch (error) {
         console.warn('No se pudieron cargar los préstamos del backend:', error);
         
-        // Fallback: Simulación
-        const prestamosFalsos = [
-            { id: 1, nombre: 'Juan Pérez', monto: 50.00 },
-            { id: 2, nombre: 'María Gómez', monto: 120.00 }
-        ];
-
-        prestamosFalsos.forEach(p => {
-            const option = document.createElement('option');
-            option.value = p.id;
-            option.textContent = `Préstamo #${p.id} - ${p.nombre} ($${p.monto.toFixed(2)})`;
-            select.appendChild(option);
-        });
+        const option = document.createElement('option');
+        option.disabled = true;
+        option.textContent = '-- No se pudieron consultar los préstamos --';
+        select.appendChild(option);
     }
+}
+// Normalizar fechas de Excel al formato requerido por el backend.
+function normalizarExcel(filas, workbook) {
+    if (!filas.length) throw new Error('El archivo no contiene movimientos.');
+    return filas.map((fila, i) => {
+        let fecha = fila.fecha_registro ?? fila.Fecha ?? fila.fecha;
+        if (typeof fecha === 'number') {
+            const d = XLSX.SSF.parse_date_code(fecha, { date1904: !!workbook.Workbook?.WBProps?.date1904 });
+            fecha = d ? `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}` : '';
+        }
+        if (typeof fecha === 'string') {
+            fecha = fecha.trim();
+            const partes = fecha.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+            if (partes) fecha = `${partes[3]}-${partes[2].padStart(2, '0')}-${partes[1].padStart(2, '0')}`;
+        }
+        if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) throw new Error(`Registro ${i + 1}: fecha inválida.`);
+        return { ...fila, fecha_registro: fecha };
+    });
 }

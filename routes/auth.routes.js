@@ -5,7 +5,7 @@ const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const { proteger } = require('../middlewares/auth');
 
@@ -51,7 +51,6 @@ const transporter = nodemailer.createTransport({
 });
 
 transporter.verify()
-    .then(() => console.log('SMTP Hostinger conectado (auth.routes)'))
     .catch(err => console.error('SMTP error (auth.routes):', err.message));
 
 // ============================================
@@ -194,13 +193,7 @@ router.post('/api/login', async (req, res) => {
         req.session.rolID = user.rol_id;
         req.session.rol = user.rol;
 
-        console.log("===== SESSION =====");
-        console.log({
-            usuarioID: req.session.usuarioID,
-            empleadoID: req.session.empleadoID,
-            rolID: req.session.rolID,
-            rol: req.session.rol
-        });
+        console.log(`[Auth] Sesión iniciada | Rol: ${req.session.rol}`);
 
         // =========================================
         // CAMBIO PASSWORD OBLIGATORIO
@@ -578,8 +571,6 @@ router.post('/api/cambiar-password', proteger, async (req, res) => {
 // ============================================
 
 const limpiarSesionCompleta = (req, res) => {
-    console.log('Destruyendo sesión en backend...');
-
     res.setHeader(
         'Cache-Control',
         'no-store, no-cache, must-revalidate, private'
@@ -594,7 +585,7 @@ const limpiarSesionCompleta = (req, res) => {
             });
         }
 
-        console.log('Sesión eliminada de memoria del servidor.');
+        console.log('[Auth] Sesión cerrada.');
 
         res.clearCookie('connect.sid', { path: '/' });
 

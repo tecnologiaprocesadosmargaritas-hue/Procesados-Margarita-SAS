@@ -764,3 +764,30 @@
     }
 
 }
+
+/* =========================================
+   19. ESTADOS DE CONTROLES Y TOTALES
+   ========================================= */
+.gastos-dashboard .btn-gastos-primary:disabled,
+.gastos-dashboard .btn-header-action:disabled,
+.gastos-dashboard .btn-eliminar-gasto:disabled,
+.gastos-dashboard .btn-action-delete:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.gastos-dashboard .btn-gastos-primary:disabled:hover {
+    background: linear-gradient(135deg, var(--gastos-primary), #f43f5e);
+}
+
+.gastos-dashboard .resumen-valor {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.gastos-dashboard #nombre-archivo-excel {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}

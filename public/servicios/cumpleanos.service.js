@@ -2379,9 +2379,6 @@ function iniciarProgramador() {
             name: 'transformin-cumpleanos'
         }
     );
-    console.log(
-        '[Transformín] Programador de cumpleaños iniciado.'
-    );
     if (!enviosHabilitados()) {
         console.log(
             '[Transformín] Envíos reales deshabilitados.'

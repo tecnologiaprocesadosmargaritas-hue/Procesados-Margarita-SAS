@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await res.json();
                 if (data.success && data.usuario) {
                     const rol = String(data.usuario.rol || '').toUpperCase();
-                    estadoHist.esAdmin = rol.includes('ADMIN') || rol.includes('SUPER');
+                    estadoHist.esAdmin = ['ADMIN', 'ADMINISTRADOR', 'SUPERADMIN'].includes(rol.trim());
                 }
             }
         } catch (e) {
@@ -189,6 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function cargarHistorial() {
         if (estadoHist.cargando) return;
         estadoHist.cargando = true;
+        estadoHist.registros = [];
 
         const params = construirParametros();
 
@@ -201,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const res  = await fetch(`${API.listar}?${params.toString()}`, { cache: 'no-store' });
             const data = await res.json();
 
-            if (!data.success) throw new Error(data.message || 'Error al consultar historial');
+            if (!res.ok || !data.success) throw new Error(data.message || 'Error al consultar historial');
 
             const registros = data.novedades || data.data || [];
             estadoHist.registros = registros;
@@ -238,11 +239,11 @@ document.addEventListener('DOMContentLoaded', () => {
         DOM.tabla.innerHTML = '';
 
         registros.forEach(h => {
-            const estado     = String(h.estado || h.estado_nuevo || 'PENDIENTE').toUpperCase();
+            const estado     = String(h.estado || h.estado_nuevo || 'EN_HISTORIAL').toUpperCase();
             const estadoAnt  = h.estado_anterior || '-';
             
             const idNovedad  = h.id; 
-            const idHist     = h.id_historial;
+            const idHist     = h.id; // ID de la novedad requerido por la API
 
             const categoria = (h.categoria || '').toUpperCase();
             const tipoNom   = (h.tipo_novedad || '').toLowerCase();
@@ -286,7 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <td>${crearBadgeEstado(estado)}</td>
                 <td>
                     <div style="font-size:12px;color:#64748b;">
-                        ${formatearFechaHora(h.fecha_registro || h.fecha_archivado || h.created_at)}
+                        ${formatearFechaHora(h.fecha_registro || h.fecha_archivado || h.created_at || h.fecha_creacion)}
                     </div>
                     ${estadoAnt !== '-' ? `<small style="color:#94a3b8;">Antes: ${escaparHTML(estadoAnt)}</small>` : ''}
                 </td>
@@ -302,13 +303,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         </button>
                         
                         <!-- BOTÓN RESTAURAR -->
-                        <button type="button"
+                        ${estadoHist.esAdmin ? `<button type="button"
                                 class="novedad-accion-btn btn-restaurar-historial"
                                 data-hist-accion="restaurar"
                                 data-id="${idHist}"
                                 title="Restaurar novedad">
                             <i class="fas fa-rotate-left"></i>
-                        </button>
+                        </button>` : ''}
                         
                         <!-- BOTÓN ELIMINAR (Solo si es admin) -->
                         ${botonEliminar}
@@ -328,7 +329,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const accion = btn.dataset.histAccion;
         const id     = btn.dataset.id;
-        if (!id) return;
+        if (!/^\d+$/.test(id || '') || Number(id) <= 0) return;
+        if (accion !== 'ver' && !estadoHist.esAdmin) return;
 
         switch (accion) {
             case 'ver':       verDetalle(id);       break;
@@ -351,7 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const res  = await fetch(API.verDetalle(id));
             const data = await res.json();
 
-            if (!data.success) throw new Error(data.message || 'No se pudo obtener el detalle');
+            if (!res.ok || !data.success) throw new Error(data.message || 'No se pudo obtener el detalle');
 
             const n = data.novedad || data.data || data || {};
 
@@ -397,7 +399,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function restaurar(id) {
         confirmar(
-            '¿Restaurar esta novedad? Volverá al listado principal en estado PENDIENTE.',
+            '¿Restaurar esta novedad? Volverá al listado principal con su estado anterior.',
             async () => {
                 try {
                     const res = await fetch(API.restaurar(id), {
@@ -406,11 +408,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                     const data = await res.json();
 
-                    if (!data.success) throw new Error(data.message || 'Error al restaurar');
+                    if (!res.ok || !data.success) throw new Error(data.message || 'Error al restaurar');
 
                     toast('✅ ' + (data.message || 'Novedad restaurada correctamente'), 'success');
                     await cargarHistorial();
                     if (typeof recargarMain === 'function') await recargarMain();
+                    else document.getElementById('btnRefrescarNovedades')?.click();
 
                 } catch (error) {
                     toast(error.message, 'error');
@@ -456,10 +459,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                     const data = await res.json();
 
-                    if (!data.success) throw new Error(data.message || 'Error al eliminar');
+                    if (!res.ok || !data.success) throw new Error(data.message || 'Error al eliminar');
 
                     toast('🗑️ ' + (data.message || 'Registro eliminado permanentemente'), 'success');
                     await cargarHistorial();
+                    if (typeof recargarMain === 'function') await recargarMain();
+                    else document.getElementById('btnRefrescarNovedades')?.click();
 
                 } catch (error) {
                     toast(error.message, 'error');
@@ -470,6 +475,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function toggleFechaFiltro() {
         const valor = DOM.tipoFecha?.value || '';
+        const contenedor = document.getElementById('historialFechaContainer');
+        if (contenedor) contenedor.style.display = valor ? 'flex' : 'none';
         [DOM.fechaDia, DOM.fechaMes, DOM.fechaAno, DOM.fechaRango].forEach(el => {
             if (el) el.style.display = 'none';
         });
@@ -484,45 +491,16 @@ document.addEventListener('DOMContentLoaded', () => {
          DOM.dia, DOM.mes, DOM.ano, DOM.desde, DOM.hasta]
             .forEach(el => { if (el) el.value = ''; });
 
-        [DOM.fechaDia, DOM.fechaMes, DOM.fechaAno, DOM.fechaRango]
-            .forEach(el => { if (el) el.style.display = 'none'; });
+        toggleFechaFiltro();
 
         cargarHistorial();
     }
 
     async function exportarCSV() {
-        try {
-            const params = construirParametros();
-            const url = `${API.exportar}?${params.toString()}`;
-
-            const res = await fetch(url);
-            if (!res.ok) throw new Error('No fue posible exportar el historial');
-
-            const contentType = res.headers.get('content-type') || '';
-            if (!contentType.includes('csv') && !contentType.includes('octet-stream') && !contentType.includes('text/plain')) {
-                const json = await res.json().catch(() => null);
-                if (json && !json.success) throw new Error(json.message || 'Error al exportar');
-            }
-
-            const blob = await res.blob();
-            const objectUrl = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = objectUrl;
-            link.download = `historial_novedades_${new Date().toLocaleDateString('sv-SE')}.csv`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(objectUrl);
-
-            toast('✅ Historial exportado', 'success');
-        } catch (error) {
-            if (!estadoHist.registros.length) {
-                toast('No hay registros para exportar', 'warning');
-                return;
-            }
-            console.warn('Fallback a exportación en memoria:', error);
-            exportarDesdeMemoria();
-        }
+        if (estadoHist.cargando) return toast('Espera a que termine la consulta', 'warning');
+        await cargarHistorial();
+        if (!estadoHist.registros.length) return toast('No hay registros para exportar', 'warning');
+        exportarDesdeMemoria();
     }
 
     function exportarDesdeMemoria() {
@@ -531,12 +509,16 @@ document.addEventListener('DOMContentLoaded', () => {
             h.id, h.empleado_nombre || '', h.numero_documento || '',
             h.tipo_novedad || '', h.fecha_inicio || '', h.fecha_fin || '',
             formatearCantidad(h), h.estado || '', h.estado_anterior || '',
-            h.fecha_registro || ''
+            h.fecha_registro || h.fecha_creacion || ''
         ]);
 
         let csv = '\uFEFF' + columnas.join(';') + '\n';
         filas.forEach(f => {
-            csv += f.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';') + '\n';
+            csv += f.map(c => {
+                let valor = String(c ?? '');
+                if (/^[\s]*[=+@-]|^[\t\r\n]/.test(valor)) valor = "'" + valor;
+                return `"${valor.replace(/"/g, '""')}"`;
+            }).join(';') + '\n';
         });
 
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -568,7 +550,8 @@ document.addEventListener('DOMContentLoaded', () => {
             APROBADA:   { c: 'aprobada',   t: 'Aprobada',   i: 'fa-circle-check' },
             RECHAZADA:  { c: 'rechazada',  t: 'Rechazada',  i: 'fa-circle-xmark' },
             ANULADA:    { c: 'anulada',    t: 'Anulada',    i: 'fa-ban' },
-            PROCESADA:  { c: 'procesada',  t: 'Procesada',  i: 'fa-check-double' }
+            PROCESADA:  { c: 'procesada',  t: 'Procesada',  i: 'fa-check-double' },
+            EN_HISTORIAL: { c: 'anulada', t: 'Archivada', i: 'fa-box-archive' }
         };
         const cfg = map[estado] || { c: 'anulada', t: escaparHTML(estado || '-'), i: 'fa-question' };
         return `<span class="novedad-estado ${cfg.c}"><i class="fas ${cfg.i}"></i> ${cfg.t}</span>`;
@@ -578,6 +561,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (h.cantidad_dias != null)  return h.cantidad_dias + ' días';
         if (h.cantidad_horas != null) return h.cantidad_horas + ' hrs';
         if (h.cantidad != null)       return String(h.cantidad);
+        if (h.monto != null) return Number(h.monto).toLocaleString('es-CO', { style: 'currency', currency: 'COP' });
         return '-';
     }
 
@@ -586,7 +570,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!f) return '-';
         const str = String(f);
         const d = new Date(str.length === 10 ? str + 'T00:00:00' : str);
-        if (isNaN(d.getTime())) return str;
+        if (isNaN(d.getTime())) return escaparHTML(str);
         return d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' }).replace('.', '');
     }
 
@@ -595,7 +579,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!f) return '-';
         const str = String(f);
         const d = new Date(str.length === 10 ? str + 'T00:00:00' : str);
-        if (isNaN(d.getTime())) return str;
+        if (isNaN(d.getTime())) return escaparHTML(str);
         return d.toLocaleString('es-CO', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', '').replace(',', ' ·');
     }
 

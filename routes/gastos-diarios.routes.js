@@ -1,7 +1,18 @@
-
 const express = require('express');
 const router = express.Router();
 const path = require('path');
+const { proteger, soloAdminGeneral } = require('../middlewares/auth');
+const { randomUUID } = require('crypto');
+
+router.use('/api/gastos-diarios', proteger, soloAdminGeneral);
+
+const fechaValida = fecha => {
+    if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return false;
+    const d = new Date(fecha + 'T00:00:00Z');
+    return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === fecha && fecha >= '1000-01-01';
+};
+const montoValido = monto => Number.isFinite(monto) && monto > 0 && monto <= 99999999.99 && Math.abs(monto * 100 - Math.round(monto * 100)) < 0.00001;
+const codigoAutomatico = () => 'GD-' + randomUUID();
 
 /* =========================================================
    PROCESADOS MARGARITA S.A.S.
@@ -16,7 +27,7 @@ router.get('/api/gastos-diarios', async (req, res) => {
     const db = req.app.get('db');
     const fecha = req.query.fecha;
 
-    if (!fecha) {
+    if (!fechaValida(fecha)) {
         return res.status(400).json({
             ok: false,
             mensaje: 'Debe proporcionar una fecha.'
@@ -97,12 +108,11 @@ router.post('/api/gastos-diarios', async (req, res) => {
     } = req.body;
 
     if (
-        !codigo_gasto ||
         !nombre_gasto ||
         monto === undefined ||
         monto === null ||
         monto === '' ||
-        !fecha_registro
+        !fechaValida(fecha_registro)
     ) {
         return res.status(400).json({
             ok: false,
@@ -112,25 +122,50 @@ router.post('/api/gastos-diarios', async (req, res) => {
 
     const montoNumerico = Number(monto);
 
-    if (!Number.isFinite(montoNumerico) || montoNumerico <= 0) {
+    if (!montoValido(montoNumerico)) {
         return res.status(400).json({
             ok: false,
             mensaje: 'El monto debe ser un número mayor que cero.'
         });
     }
 
-    const tipoFinal =
-        String(tipo || '').toUpperCase() === 'INGRESO'
-            ? 'INGRESO'
-            : 'EGRESO';
+    const tipoFinal = String(tipo || 'EGRESO').trim().toUpperCase();
 
+    if (!['INGRESO', 'EGRESO'].includes(tipoFinal) ||
+        typeof nombre_gasto !== 'string' || !nombre_gasto.trim() ||
+        nombre_gasto.length > 255 ||
+        (codigo_gasto && (typeof codigo_gasto !== 'string' || codigo_gasto.length > 50)) ||
+        (categoria && (typeof categoria !== 'string' || categoria.length > 60)) ||
+        novedad_id || (origen && origen !== 'MANUAL')) {
+        return res.status(400).json({ ok: false, mensaje: 'Datos del movimiento inválidos.' });
+    }
+
+    let connection;
     try {
-        const origenFinal =
-            origen || (novedad_id ? 'NOVEDAD' : 'MANUAL');
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+        const origenFinal = 'MANUAL';
+        const novedadFinal = null;
 
-        const novedadFinal = novedad_id || null;
+        if (prestamo_id) {
+            const id = Number(prestamo_id);
+            const [prestamos] = await connection.query(
+                'SELECT id, valor_prestamo, estado, DATE_FORMAT(fecha_prestamo, "%Y-%m-%d") AS fecha FROM nomina_prestamos WHERE id = ? FOR UPDATE', [id]
+            );
+            const prestamo = prestamos[0];
+            const [existentes] = await connection.query(
+                "SELECT id FROM gastos_diarios WHERE prestamo_id = ? AND tipo = 'EGRESO' LIMIT 1", [id]
+            );
+            if (!Number.isInteger(id) || id <= 0 || !prestamo ||
+                prestamo.estado !== 'ACTIVO' || tipoFinal !== 'EGRESO' ||
+                Number(prestamo.valor_prestamo) !== montoNumerico ||
+                prestamo.fecha !== fecha_registro || existentes.length) {
+                await connection.rollback();
+                return res.status(409).json({ ok: false, mensaje: 'Préstamo inválido o desembolso ya registrado.' });
+            }
+        }
 
-        const [result] = await db.query(`
+        const [result] = await connection.query(`
             INSERT INTO gastos_diarios
             (
                 codigo_gasto,
@@ -147,8 +182,8 @@ router.post('/api/gastos-diarios', async (req, res) => {
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
         `, [
-            codigo_gasto,
-            nombre_gasto,
+            (codigo_gasto || '').trim() || codigoAutomatico(),
+            nombre_gasto.trim(),
             tipoFinal,
             categoria || null,
             montoNumerico,
@@ -158,6 +193,7 @@ router.post('/api/gastos-diarios', async (req, res) => {
             novedadFinal
         ]);
 
+        await connection.commit();
         res.status(201).json({
             ok: true,
             mensaje: 'Movimiento registrado correctamente.',
@@ -165,6 +201,7 @@ router.post('/api/gastos-diarios', async (req, res) => {
         });
 
     } catch (error) {
+        if (connection) await connection.rollback();
         console.error(
             'Error al guardar movimiento:',
             error
@@ -174,6 +211,8 @@ router.post('/api/gastos-diarios', async (req, res) => {
             ok: false,
             mensaje: 'No se pudo guardar el movimiento.'
         });
+    } finally {
+        if (connection) connection.release();
     }
 });
 
@@ -194,14 +233,15 @@ router.delete('/api/gastos-diarios/:id', async (req, res) => {
 
     try {
         const [result] = await db.query(
-            'DELETE FROM gastos_diarios WHERE id = ?',
+            'DELETE FROM gastos_diarios WHERE id = ? AND prestamo_id IS NULL AND novedad_id IS NULL AND NOT EXISTS (SELECT 1 FROM nomina_novedades n WHERE n.gasto_diario_id = gastos_diarios.id)',
             [id]
         );
 
         if (result.affectedRows === 0) {
-            return res.status(404).json({
+            const [existentes] = await db.query('SELECT id FROM gastos_diarios WHERE id = ?', [id]);
+            return res.status(existentes.length ? 409 : 404).json({
                 ok: false,
-                mensaje: 'El movimiento no existe.'
+                mensaje: existentes.length ? 'No se puede eliminar un movimiento vinculado.' : 'El movimiento no existe.'
             });
         }
 
@@ -243,6 +283,7 @@ router.get(
                     ON p.empleado_id = e.id
                 WHERE p.estado = 'ACTIVO'
                   AND p.fecha_prestamo = CURDATE()
+                  AND NOT EXISTS (SELECT 1 FROM gastos_diarios g WHERE g.prestamo_id = p.id AND g.tipo = 'EGRESO')
                 ORDER BY p.id DESC
             `);
 
@@ -292,29 +333,30 @@ router.post('/api/gastos-diarios/importar', async (req, res) => {
                 g.tipo || g.Tipo || 'EGRESO'
             ).toUpperCase();
 
-            const tipoFinal =
-                tipoImport === 'INGRESO'
-                    ? 'INGRESO'
-                    : 'EGRESO';
+            const tipoFinal = tipoImport.trim();
+            if (!['INGRESO', 'EGRESO'].includes(tipoFinal) || g.prestamo_id || g.novedad_id) {
+                throw Object.assign(new Error('Tipo inválido o movimiento vinculado en Excel.'), { status: 400 });
+            }
 
             const montoImportado = Number(
                 g.monto ?? g.Monto ?? g.valor ?? 0
             );
 
             if (
-                !Number.isFinite(montoImportado) ||
-                montoImportado <= 0
+                !montoValido(montoImportado)
             ) {
-                throw new Error(
-                    'El archivo contiene un monto inválido.'
-                );
+                throw Object.assign(new Error('El archivo contiene un monto inválido.'), { status: 400 });
             }
 
+            const fecha = g.fecha_registro || g.Fecha || g.fecha;
+            if (!fechaValida(fecha)) {
+                throw Object.assign(new Error('La fecha de cada fila debe tener formato AAAA-MM-DD.'), { status: 400 });
+            }
             return [
                 g.codigo_gasto ||
                     g.Codigo ||
                     g.codigo ||
-                    'S/C',
+                    codigoAutomatico(),
 
                 g.nombre_gasto ||
                     g.Nombre ||
@@ -330,10 +372,7 @@ router.post('/api/gastos-diarios/importar', async (req, res) => {
 
                 montoImportado,
 
-                g.fecha_registro ||
-                    g.Fecha ||
-                    g.fecha ||
-                    new Date().toISOString().split('T')[0],
+                fecha,
 
                 g.prestamo_id || null,
 
@@ -399,9 +438,9 @@ router.post('/api/gastos-diarios/importar', async (req, res) => {
             error
         );
 
-        res.status(500).json({
+        res.status(error.status === 400 ? 400 : 500).json({
             ok: false,
-            mensaje: 'Error al insertar los datos en la base de datos.'
+            mensaje: error.status === 400 ? error.message : 'Error al insertar los datos en la base de datos.'
         });
 
     } finally {
@@ -419,7 +458,7 @@ router.get('/api/gastos-diarios/exportar', async (req, res) => {
     const db = req.app.get('db');
     const fecha = req.query.fecha;
 
-    if (!fecha) {
+    if (!fechaValida(fecha)) {
         return res.status(400).json({
             ok: false,
             mensaje: 'Debe proporcionar una fecha para exportar.'
@@ -449,6 +488,7 @@ router.get('/api/gastos-diarios/exportar', async (req, res) => {
         csv +=
             'ID,Codigo,Descripcion,Tipo,Categoria,Monto,Fecha,Origen,Prestamo_ID,Novedad_ID\n';
 
+        const seguroCSV = valor => /^[\s]*[=+@-]/.test(valor) || /^[\t\r\n]/.test(valor) ? "'" + valor : valor;
         rows.forEach(r => {
             const codigo = String(
                 r.codigo_gasto || ''
@@ -472,13 +512,13 @@ router.get('/api/gastos-diarios/exportar', async (req, res) => {
 
             csv +=
                 `${r.id},` +
-                `"${codigo}",` +
-                `"${nombre}",` +
-                `"${tipo}",` +
-                `"${categoria}",` +
+                `"${seguroCSV(codigo)}",` +
+                `"${seguroCSV(nombre)}",` +
+                `"${seguroCSV(tipo)}",` +
+                `"${seguroCSV(categoria)}",` +
                 `${r.monto},` +
                 `${r.fecha_registro},` +
-                `"${origen}",` +
+                `"${seguroCSV(origen)}",` +
                 `${r.prestamo_id || ''},` +
                 `${r.novedad_id || ''}\n`;
         });
@@ -512,7 +552,7 @@ router.get('/api/gastos-diarios/exportar', async (req, res) => {
 // 7. VISTA HTML
 // ============================================================
 
-router.get('/nomina/gastos-diarios', (req, res) => {
+router.get('/nomina/gastos-diarios', proteger, soloAdminGeneral, (req, res) => {
     if (!req.session || !req.session.usuarioID) {
         return res.redirect('/login');
     }

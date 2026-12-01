@@ -10,112 +10,121 @@
 
         // --- ASISTENCIA ---
         {
-            id: 1,
-            codigo: 'ASISTENCIA',
+            id: 2,
+            codigo: 'AUSENCIA',
             nombre: 'Ausencia',
             categoria: 'ASISTENCIA',
             descripcion: 'Ausencia justificada o injustificada.',
             permite_empleado: 1,
             requiere_soporte: 1,
             requiere_aprobacion: 1,
+            genera_gasto: 0,
             icono: 'fa-user-clock'
         },
 
         // --- DESCUENTOS ---
         {
-            id: 2,
-            codigo: 'DESCUENTOS',
+            id: 7,
+            codigo: 'DESCUENTO_AUTORIZADO',
             nombre: 'Descuento autorizado',
             categoria: 'DESCUENTOS',
             descripcion: 'Descuentos por libranzas, embargos o autorizaciones.',
-            permite_empleado: 1,
-            requiere_soporte: 1,
+            permite_empleado: 0,
+            requiere_soporte: 0,
             requiere_aprobacion: 1,
+            genera_gasto: 0,
             icono: 'fa-hand-holding-dollar'
         },
 
         // --- INGRESOS ---
         {
-            id: 3,
-            codigo: 'INGRESOS',
+            id: 6,
+            codigo: 'INGRESO_VARIABLE',
             nombre: 'Ingreso variable',
             categoria: 'INGRESOS',
             descripcion: 'Bonificaciones, comisiones o pagos adicionales.',
-            permite_empleado: 1,
+            permite_empleado: 0,
             requiere_soporte: 0,
-            requiere_aprobacion: 1,
+            requiere_aprobacion: 0,
+            genera_gasto: 0,
             icono: 'fa-arrow-trend-up'
         },
 
         // --- PRESTAMOS ---
         {
-            id: 4,
-            codigo: 'PRESTAMOS',
+            id: 8,
+            codigo: 'ANTICIPO_SALARIO',
             nombre: 'Anticipo de salario',
             categoria: 'PRESTAMOS',
             descripcion: 'Adelanto de nómina a empleados.',
             permite_empleado: 1,
             requiere_soporte: 0,
             requiere_aprobacion: 1,
+            genera_gasto: 0,
             icono: 'fa-money-bill-wave'
         },
         {
-            id: 5,
-            codigo: 'PRESTAMOS',
+            id: 9,
+            codigo: 'SOLICITUD_PRESTAMO',
             nombre: 'Solicitud de préstamo',
             categoria: 'PRESTAMOS',
             descripcion: 'Solicitud formal de préstamo a la empresa.',
             permite_empleado: 1,
-            requiere_soporte: 1,
+            requiere_soporte: 0,
             requiere_aprobacion: 1,
+            genera_gasto: 1,
             icono: 'fa-file-signature'
         },
 
         // --- SALUD ---
         {
-            id: 6,
-            codigo: 'SALUD',
+            id: 3,
+            codigo: 'INCAPACIDAD',
             nombre: 'Incapacidad',
             categoria: 'SALUD',
             descripcion: 'Incapacidad médica, ARL o licencia por enfermedad.',
             permite_empleado: 1,
             requiere_soporte: 1,
             requiere_aprobacion: 1,
+            genera_gasto: 0,
             icono: 'fa-briefcase-medical'
         },
 
         // --- TIEMPO ---
         {
-            id: 7,
-            codigo: 'TIEMPO',
+            id: 5,
+            codigo: 'HORAS_EXTRA',
             nombre: 'Horas extra y recargos',
             categoria: 'TIEMPO',
             descripcion: 'Horas adicionales, nocturnas, dominicales y festivos.',
             permite_empleado: 1,
             requiere_soporte: 0,
             requiere_aprobacion: 1,
+            genera_gasto: 0,
             icono: 'fa-clock'
         },
         {
-            id: 8,
-            codigo: 'TIEMPO',
+            id: 4,
+            codigo: 'LICENCIA',
             nombre: 'Licencia',
             categoria: 'TIEMPO',
             descripcion: 'Licencia de maternidad o paternidad.',
             permite_empleado: 0,
             requiere_soporte: 0,
-            requiere_aprobacion: 1,
+            requiere_aprobacion: 0,
+            genera_gasto: 0,
             icono: 'fa-baby'
         },
         {
-            id: 9,
-            codigo: 'TIEMPO',
+            id: 1,
+            codigo: 'PERMISO',
             nombre: 'Permiso',
             categoria: 'TIEMPO',
             descripcion: 'Permiso remunerado, no remunerado o compensatorio.',
             permite_empleado: 1,
             requiere_soporte: 0,
             requiere_aprobacion: 1,
+            genera_gasto: 0,
             icono: 'fa-calendar-check'
         }
 
@@ -149,7 +158,7 @@
         },
         {
             id: 3,
-            codigo: 'HEDD',
+            codigo: 'HEDF',
             nombre: 'Hora extra diurna dominical/festiva',
             tipo: 'HORA_EXTRA',
             porcentaje_recargo: 100,
@@ -157,7 +166,7 @@
         },
         {
             id: 4,
-            codigo: 'HEND',
+            codigo: 'HENF',
             nombre: 'Hora extra nocturna dominical/festiva',
             tipo: 'HORA_EXTRA',
             porcentaje_recargo: 150,
@@ -200,10 +209,7 @@
     const TIPOS_INCAPACIDAD_FALLBACK = Object.freeze([
         { codigo: 'ENFERMEDAD_GENERAL', nombre: 'Enfermedad general' },
         { codigo: 'ACCIDENTE_TRABAJO', nombre: 'Accidente de trabajo' },
-        { codigo: 'ENFERMEDAD_LABORAL', nombre: 'Enfermedad laboral' },
-        { codigo: 'ACCIDENTE_ORIGEN_COMUN', nombre: 'Accidente de origen común' },
-        { codigo: 'LICENCIA_MATERNIDAD', nombre: 'Licencia de maternidad' },
-        { codigo: 'LICENCIA_PATERNIDAD', nombre: 'Licencia de paternidad' }
+        { codigo: 'ACCIDENTE_ORIGEN_COMUN', nombre: 'Accidente de origen común' }
     ]);
 
 
@@ -276,6 +282,14 @@
             color: '#64748b'
         },
 
+        EN_HISTORIAL: {
+            codigo: 'EN_HISTORIAL',
+            etiqueta: 'En historial',
+            clase: 'en-historial',
+            icono: 'fa-box-archive',
+            color: '#64748b'
+        },
+
         PROCESADA: {
             codigo: 'PROCESADA',
             etiqueta: 'Procesada',
@@ -298,7 +312,7 @@
             return TIPOS_NOVEDAD_FALLBACK.find(t => String(t.id) === String(id)) || null;
         },
 
-        // Buscar tipo de novedad por código (ej. 'ASISTENCIA')
+        // Buscar tipo de novedad por código (ej. 'AUSENCIA')
         buscarPorCodigo(codigo) {
             return TIPOS_NOVEDAD_FALLBACK.find(t => t.codigo === codigo) || null;
         },

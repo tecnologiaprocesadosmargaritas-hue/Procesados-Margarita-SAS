@@ -120,8 +120,6 @@ body[data-pagina="cronograma-transformin"] {
     min-height: 100dvh;
     margin: 0 !important;
     padding: 0 !important;
-    background: var(--ct-fondo) !important;
-    background-image: none !important;
     color: var(--ct-texto);
     font-family: var(--ct-fuente) !important;
     font-size: 14px;
@@ -132,15 +130,6 @@ body[data-pagina="cronograma-transformin"] {
     -webkit-text-size-adjust: 100%;
 }
 
-/* Elimina el fondo de naturaleza aplicado por style1.css */
-body[data-pagina="cronograma-transformin"]::before {
-    content: none !important;
-    display: none !important;
-    background: none !important;
-    background-image: none !important;
-    filter: none !important;
-    transform: none !important;
-}
 
 /* Modelo de caja uniforme */
 body[data-pagina="cronograma-transformin"] *,
@@ -318,8 +307,7 @@ body[data-pagina="cronograma-transformin"] .cronograma-main {
         var(--ct-padding-vertical)
         var(--ct-padding-horizontal)
         36px;
-    background: var(--ct-fondo) !important;
-    background-image: none !important;
+    background: transparent !important;
 }
 
 /* Separación uniforme de las secciones */
@@ -18401,34 +18389,23 @@ body[data-pagina="cronograma-transformin"] .cronograma-footer {
 }
 
 /* ==========================================================
-   600. PROTECCIÓN DEFINITIVA DEL FONDO GENERAL
+   600. COMPATIBILIDAD DEL FONDO GENERAL
 
-   Corrige el fondo Fondo.webp generado por style1.css
+   Conserva el fondo Fondo.webp generado por style1.css
    mediante el pseudoelemento body::before.
 ========================================================== */
 body[data-pagina="cronograma-transformin"] {
     min-height: 100vh;
-    background: #f3f7f6 !important;
-    background-image: none !important;
     overflow-x: hidden;
 }
 
-body[data-pagina="cronograma-transformin"]::before {
-    content: none !important;
-    display: none !important;
-    background: none !important;
-    background-image: none !important;
-    filter: none !important;
-    transform: none !important;
-}
 
 /* ==========================================================
    601. FONDO DEL CONTENIDO PRINCIPAL
 ========================================================== */
 body[data-pagina="cronograma-transformin"] main {
     min-width: 0;
-    background: var(--ct-fondo,#f3f7f6);
-    background-image: none;
+    background: transparent;
 }
 
 /* ==========================================================

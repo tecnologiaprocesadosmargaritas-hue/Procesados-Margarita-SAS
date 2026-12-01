@@ -430,23 +430,23 @@
                                 </div>
 
                                 <div class="col-md-3">
-                                    <label class="form-label-gastos">Código <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control-gastos" id="codigoGasto" placeholder="Ej: G-001" required>
+                                    <label class="form-label-gastos">Código (Opcional)</label>
+                                    <input type="text" class="form-control-gastos" id="codigoGasto" maxlength="50" placeholder="Ej: G-001 (automático si se omite)">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label-gastos">Descripción <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control-gastos" id="nombreGasto" placeholder="Ej: Compra de insumos / Venta del día" required>
+                                    <input type="text" class="form-control-gastos" id="nombreGasto" maxlength="255" placeholder="Ej: Compra de insumos / Venta del día" required>
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label-gastos">Categoría</label>
-                                    <input type="text" class="form-control-gastos" id="categoriaGasto" placeholder="Ej: Comida, Ventas, Nómina">
+                                    <input type="text" class="form-control-gastos" id="categoriaGasto" maxlength="60" placeholder="Ej: Comida, Ventas, Nómina">
                                 </div>
 
                                 <div class="col-md-4">
                                     <label class="form-label-gastos">Monto ($) <span class="text-danger">*</span></label>
-                                    <input type="number" class="form-control-gastos" id="montoGasto" step="0.01" placeholder="0.00" required>
+                                    <input type="number" class="form-control-gastos" id="montoGasto" min="0.01" max="99999999.99" step="0.01" placeholder="0.00" required>
                                 </div>
 
                                 <div class="col-md-4">
@@ -459,7 +459,7 @@
                                     <select class="form-select-gastos" id="vincularPrestamo">
                                         <option value="">-- No vincular --</option>
                                     </select>
-                                    <div class="form-text small">Si el movimiento proviene de un préstamo, selecciónelo para evitar doble digitación.</div>
+                                    <div class="form-text small">Vincula únicamente el egreso del desembolso de un préstamo disponible, por su valor y fecha correspondientes.</div>
                                 </div>
                             </div>
                             

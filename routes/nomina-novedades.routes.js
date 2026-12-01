@@ -1,4 +1,3 @@
-
 // ============================================================
 // routes/nomina-novedades.routes.js
 // BACKEND - NÓMINA NOVEDADES
@@ -29,7 +28,7 @@ const upload = multer({
     storage,
     limits: { fileSize: 10 * 1024 * 1024 },
     fileFilter: (req, file, cb) => {
-        const permitidos = /jpeg|jpg|png|pdf|doc|docx/i;
+        const permitidos = /^\.(jpeg|jpg|png|pdf|doc|docx)$/i;
         if (permitidos.test(path.extname(file.originalname))) return cb(null, true);
         cb(new Error('Formato de archivo no permitido'));
     }
@@ -43,12 +42,12 @@ function getDB(req) {
 }
 
 function getRol(req) {
-    return String((req.session && req.session.rol) || '').toUpperCase();
+    return String((req.session && req.session.rol) || '').trim().toUpperCase();
 }
 
 function esAdmin(req) {
     const rol = getRol(req);
-    return rol.includes('ADMIN') || rol.includes('SUPER');
+    return ['ADMIN','ADMINISTRADOR','SUPERADMIN'].includes(rol);
 }
 
 function sesionValida(req) {
@@ -99,59 +98,85 @@ function normalizarBody(body) {
     };
 }
 
+// Validaciones y persistencia atómica de las tablas existentes.
+function errorNovedad(message, status = 400) {
+    return Object.assign(new Error(message), { status });
+}
+
 async function crearNovedad(req, data, soportes = []) {
     const db = getDB(req);
-
-    // Evitar insertar valores NULL en campos obligatorios.
-    if (!Number.isInteger(Number(data.empleado_id)) || Number(data.empleado_id) <= 0) {
-        const error = new Error('No se encontró un empleado asociado a la sesión.');
-        error.status = 400;
-        throw error;
-    }
-
-    const esNovedadFinanciera = ['/prestamo', '/descuento', '/ingreso'].includes(req.path);
-    if (!data.fecha_inicio && !esNovedadFinanciera) {
-        const error = new Error('La fecha de inicio es obligatoria para esta novedad.');
-        error.status = 400;
-        throw error;
-    }
-
-    let generaGasto = 0;
-    if (data.tipo_novedad_id) {
-        const [tipoRows] = await db.query(`SELECT genera_gasto FROM nomina_novedades_tipos WHERE id = ? LIMIT 1`, [data.tipo_novedad_id]);
-        if (tipoRows.length) generaGasto = Number(tipoRows[0].genera_gasto);
-    }
-
-    // Se conserva la columna cuotas en el INSERT.
-    const [result] = await db.query(`
-        INSERT INTO nomina_novedades
-        (empleado_id, tipo_novedad_id, fecha_inicio, fecha_fin,
-         hora_inicio, hora_fin, cantidad_dias, cantidad_horas,
-         motivo, observacion, monto, cuotas, genera_gasto, estado, usuario_creacion, fecha_creacion)
-        VALUES (?, ?, COALESCE(?, CURDATE()), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDIENTE', ?, NOW())
-    `, [
-        data.empleado_id, data.tipo_novedad_id, data.fecha_inicio, data.fecha_fin,
-        data.hora_inicio, data.hora_fin, data.cantidad_dias, data.cantidad_horas,
-        data.motivo, data.observacion, data.monto, data.cuotas, generaGasto, req.session.usuarioID
-    ]);
-
-    const novedadId = result.insertId;
-
-    for (const s of soportes) {
-        await db.query(`
-            INSERT INTO nomina_novedades_soportes
-            (novedad_id, nombre_archivo, ruta_archivo, tipo)
-            VALUES (?, ?, ?, ?)
-        `, [novedadId, s.originalname, `/uploads/novedades/${s.filename}`, s.mimetype]);
-    }
-
-    await db.query(`
-        INSERT INTO nomina_novedades_historial
-        (novedad_id, estado_anterior, estado_nuevo, usuario_id, fecha_registro)
-        VALUES (?, NULL, 'PENDIENTE', ?, NOW())
-    `, [novedadId, req.session.usuarioID]);
-
-    return novedadId;
+    let conn;
+    try {
+        conn = await db.getConnection();
+        await conn.beginTransaction();
+        const b = req.body || {};
+        const rutas = {
+            '/ausencia': ['AUSENCIA'], '/incapacidad': ['INCAPACIDAD'],
+            '/permiso': ['PERMISO'], '/licencia': ['LICENCIA'],
+            '/horas-extra': ['HORAS_EXTRA'], '/descuento': ['DESCUENTO_AUTORIZADO'],
+            '/ingreso': ['INGRESO_VARIABLE'], '/prestamo': ['ANTICIPO_SALARIO', 'SOLICITUD_PRESTAMO'],
+            '/vacaciones': ['VACACIONES']
+        };
+        const [tipos] = await conn.query('SELECT * FROM nomina_novedades_tipos WHERE id = ? AND activo = 1', [data.tipo_novedad_id]);
+        const tipo = tipos[0];
+        if (!tipo || !rutas[req.path]?.includes(tipo.codigo)) throw errorNovedad('Tipo de novedad no disponible para esta ruta');
+        if (!esAdmin(req) && !Number(tipo.permite_empleado)) throw errorNovedad('Tipo no autorizado para empleados', 403);
+        if (!Number.isInteger(Number(data.empleado_id)) || data.empleado_id <= 0) throw errorNovedad('Empleado obligatorio');
+        const [empleados] = await conn.query('SELECT id FROM empleados WHERE id = ? AND activo = \'SI\'', [data.empleado_id]);
+        if (!empleados.length) throw errorNovedad('Empleado no disponible');
+        if (['LICENCIA','INGRESO_VARIABLE'].includes(tipo.codigo) && getRol(req) !== 'SUPERADMIN') throw errorNovedad('Solo SuperAdmin puede registrar este tipo', 403);
+        if (Number(tipo.requiere_soporte) && !soportes.length) throw errorNovedad('El soporte es obligatorio');
+        const codigo = tipo.codigo;
+        const financiera = ['DESCUENTO_AUTORIZADO','INGRESO_VARIABLE','ANTICIPO_SALARIO','SOLICITUD_PRESTAMO'].includes(codigo);
+        const positiva = (v) => Number.isFinite(Number(v)) && Number(v) > 0;
+        const fechaValida = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0,10) === v;
+        if (!financiera && !fechaValida(data.fecha_inicio)) throw errorNovedad('Fecha de inicio inválida');
+        if (data.fecha_inicio && !fechaValida(data.fecha_inicio)) throw errorNovedad('Fecha inválida');
+        if (data.fecha_fin && (!fechaValida(data.fecha_fin) || data.fecha_fin < data.fecha_inicio)) throw errorNovedad('Fecha final inválida');
+        if (financiera && (!positiva(data.monto) || data.monto > 9999999999.99)) throw errorNovedad('Valor obligatorio y mayor que cero');
+        if (['AUSENCIA','INCAPACIDAD','LICENCIA','VACACIONES'].includes(codigo)) {
+            if (!data.fecha_fin) throw errorNovedad('Fecha final obligatoria');
+            data.cantidad_dias = (Date.parse(data.fecha_fin)-Date.parse(data.fecha_inicio))/86400000+1;
+        }
+        if (['PERMISO','HORAS_EXTRA'].includes(codigo)) {
+            const minutos = v => { const m = /^(\d{2}):(\d{2})(?::00)?$/.exec(v || ''); return m && +m[1]<24 && +m[2]<60 ? +m[1]*60 + +m[2] : NaN; };
+            const horas = (minutos(data.hora_fin)-minutos(data.hora_inicio))/60;
+            if (!positiva(horas)) throw errorNovedad('Horario inválido');
+            data.cantidad_horas = Math.round(horas*100)/100;
+        }
+        if (codigo === 'SOLICITUD_PRESTAMO' && (!Number.isInteger(data.cuotas) || data.cuotas < 1)) throw errorNovedad('Número de cuotas inválido');
+        if (codigo === 'ANTICIPO_SALARIO') data.cuotas = 1;
+        const estado = Number(tipo.requiere_aprobacion) ? 'PENDIENTE' : 'APROBADA';
+        const [result] = await conn.query(`INSERT INTO nomina_novedades
+            (empleado_id,tipo_novedad_id,fecha_inicio,fecha_fin,hora_inicio,hora_fin,cantidad_dias,cantidad_horas,motivo,observacion,monto,cuotas,genera_gasto,estado,usuario_creacion,fecha_creacion)
+            VALUES (?,?,COALESCE(?,CURDATE()),?,?,?,?,?,?,?,?,?,?,?,?,NOW())`,
+            [data.empleado_id,tipo.id,data.fecha_inicio,data.fecha_fin,data.hora_inicio,data.hora_fin,data.cantidad_dias,data.cantidad_horas,data.motivo,data.observacion,data.monto,data.cuotas,Number(tipo.genera_gasto || 0),estado,req.session.usuarioID]);
+        const id = result.insertId;
+        const base = [id,data.empleado_id];
+        const usuario = req.session.usuarioID;
+        const obs = b.observacion || null;
+        const motivo = b.motivo || null;
+        const elegir = (v, opciones) => { if (!opciones.includes(v)) throw errorNovedad('Subtipo inválido'); return v; };
+        const insertar = async (tabla, columnas, valores) => conn.query(`INSERT INTO ${tabla} (novedad_id,empleado_id,${columnas},usuario_id) VALUES (${[...base,...valores,usuario].map(()=>'?').join(',')})`, [...base,...valores,usuario]);
+        switch (codigo) {
+            case 'AUSENCIA': await insertar('nomina_novedades_ausencias','tipo_ausencia,fecha_inicio,fecha_fin,cantidad_dias,motivo,observacion',[elegir(b.tipo_ausencia,['JUSTIFICADA','INJUSTIFICADA']),data.fecha_inicio,data.fecha_fin,data.cantidad_dias,motivo,obs]); break;
+            case 'INCAPACIDAD': await insertar('nomina_novedades_incapacidades','tipo_incapacidad,fecha_inicio,fecha_fin,cantidad_dias,observacion',[elegir(b.tipo_incapacidad,['ENFERMEDAD_GENERAL','ACCIDENTE_TRABAJO','ACCIDENTE_ORIGEN_COMUN']),data.fecha_inicio,data.fecha_fin,data.cantidad_dias,obs]); break;
+            case 'PERMISO': await insertar('nomina_novedades_permisos','tipo_permiso,fecha_permiso,hora_inicio,hora_fin,cantidad_horas,motivo,observacion',[elegir(b.tipo_permiso,['REMUNERADO','NO_REMUNERADO','COMPENSATORIO']),data.fecha_inicio,data.hora_inicio,data.hora_fin,data.cantidad_horas,motivo,obs]); break;
+            case 'LICENCIA': if (!b.tipo_licencia || String(b.tipo_licencia).length>50) throw errorNovedad('Tipo de licencia obligatorio'); await insertar('nomina_novedades_licencias','tipo_licencia,fecha_inicio,fecha_fin,cantidad_dias,motivo,observacion',[b.tipo_licencia,data.fecha_inicio,data.fecha_fin,data.cantidad_dias,motivo,obs]); break;
+            case 'HORAS_EXTRA': await insertar('nomina_novedades_horas_extra','tipo_hora,fecha_trabajo,hora_inicio,hora_fin,cantidad_horas,observacion',[elegir(b.tipo_hora,['HED','HEN','HEDF','HENF','RN','RDF','RNDF']),data.fecha_inicio,data.hora_inicio,data.hora_fin,data.cantidad_horas,obs]); break;
+            case 'INGRESO_VARIABLE': if (!b.concepto) throw errorNovedad('Concepto obligatorio'); await insertar('nomina_novedades_ingresos_variables','concepto,valor,observacion',[b.concepto,data.monto,obs]); break;
+            case 'ANTICIPO_SALARIO': await insertar('nomina_novedades_anticipos_salario','valor_solicitado,motivo',[data.monto,motivo || obs]); break;
+            case 'SOLICITUD_PRESTAMO': await insertar('nomina_novedades_solicitudes_prestamo','valor_solicitado,numero_cuotas,valor_cuota,observacion',[data.monto,data.cuotas,(data.monto/data.cuotas).toFixed(2),obs]); break;
+        }
+        for (const soporte of soportes) await conn.query('INSERT INTO nomina_novedades_soportes (novedad_id,nombre_archivo,nombre_original,extension,tipo_mime,ruta_archivo,usuario_id) VALUES (?,?,?,?,?,?,?)',[id,soporte.filename,soporte.originalname,path.extname(soporte.originalname),soporte.mimetype,`/uploads/novedades/${soporte.filename}`,usuario]);
+        await conn.query('INSERT INTO nomina_novedades_historial (novedad_id,estado_anterior,estado_nuevo,usuario_id,fecha_registro) VALUES (?,NULL,?,?,NOW())',[id,estado,usuario]);
+        await conn.commit();
+        return id;
+    } catch (err) {
+        if (conn) await conn.rollback().catch(console.error);
+        for (const soporte of soportes) if (soporte.path) await fs.promises.unlink(soporte.path).catch(()=>{});
+        throw err;
+    } finally { if (conn) conn.release(); }
 }
 
 async function verificarPassword(db, userId, password) {
@@ -173,7 +198,7 @@ async function verificarPassword(db, userId, password) {
         }
     }
 
-    return String(hash) === String(password);
+    return false;
 }
 
 // ============================================================
@@ -257,7 +282,7 @@ router.get('/tipos', requiereSesion, async (req, res) => {
 
         res.json({
             success: true,
-            tipos: rows
+            tipos: rows.filter(t => esAdmin(req) ? (getRol(req) === 'SUPERADMIN' || !['LICENCIA','INGRESO_VARIABLE'].includes(t.codigo)) : Number(t.permite_empleado) === 1)
         });
 
     } catch (err) {
@@ -332,7 +357,7 @@ router.get('/historial', requiereSesion, async (req, res) => {
         }
 
         if (estado) {
-            sql += ` AND n.estado = ?`;
+            sql += ` AND (SELECT h.estado_anterior FROM nomina_novedades_historial h WHERE h.novedad_id=n.id AND h.estado_nuevo='EN_HISTORIAL' ORDER BY h.id DESC LIMIT 1) = ?`;
             params.push(estado);
         }
 
@@ -465,156 +490,62 @@ router.get('/historial/exportar', requiereSesion, async (req, res) => {
     }
 });
 
-router.put('/historial/:id/restaurar', requiereSesion, async (req, res) => {
+// Bloqueo y auditoría de cambios de estado.
+async function cambiarEstado(req, res, destino) {
+    let conn;
     try {
-        const db = getDB(req);
-
-        if (!esAdmin(req)) {
-            const [nov] = await db.query(
-                `SELECT empleado_id FROM nomina_novedades WHERE id = ?`,
-                [req.params.id]
-            );
-
-            if (
-                !nov.length ||
-                Number(nov[0].empleado_id) !== Number(req.session.empleadoID)
-            ) {
-                return res.status(403).json({
-                    success: false,
-                    message: 'No autorizado'
-                });
-            }
+        conn = await getDB(req).getConnection();
+        await conn.beginTransaction();
+        const id = Number(req.params.id);
+        const [rows] = await conn.query(`SELECT n.*, t.codigo FROM nomina_novedades n JOIN nomina_novedades_tipos t ON t.id=n.tipo_novedad_id WHERE n.id=? FOR UPDATE`, [id]);
+        const n = rows[0];
+        if (!n) throw errorNovedad('No encontrada', 404);
+        const [gastos] = await conn.query('SELECT id FROM gastos_diarios WHERE novedad_id=? FOR UPDATE',[id]);
+        const [prestamos] = await conn.query('SELECT prestamo_id FROM nomina_novedades_solicitudes_prestamo WHERE novedad_id=? FOR UPDATE',[id]);
+        const vinculado = n.gasto_diario_id || gastos.length || prestamos.some(p=>p.prestamo_id);
+        let estado = destino;
+        if (destino === 'RESTAURAR' || destino === 'ELIMINAR') {
+            if (n.estado !== 'EN_HISTORIAL') throw errorNovedad('Solo se permiten registros archivados',409);
+            const [hist] = await conn.query("SELECT estado_anterior FROM nomina_novedades_historial WHERE novedad_id=? AND estado_nuevo='EN_HISTORIAL' ORDER BY id DESC LIMIT 1",[id]);
+            estado = hist[0]?.estado_anterior;
+            if (!['PENDIENTE','RECHAZADA','APROBADA','ANULADA','PROCESADA'].includes(estado)) throw errorNovedad('No se conoce el estado anterior',409);
         }
+        if (destino === 'ELIMINAR') {
+            if (vinculado || !['PENDIENTE','RECHAZADA','ANULADA'].includes(estado)) throw errorNovedad('Registro protegido por trazabilidad',409);
+            if (!req.body?.password || !await verificarPassword(conn,req.session.usuarioID,req.body.password)) throw errorNovedad('Contraseña incorrecta',403);
+            const [soportes] = await conn.query('SELECT nombre_archivo FROM nomina_novedades_soportes WHERE novedad_id=?',[id]);
+            await conn.query('DELETE FROM nomina_novedades WHERE id=?',[id]);
+            await conn.commit();
+            for (const s of soportes) if (s.nombre_archivo === path.basename(s.nombre_archivo)) await fs.promises.unlink(path.join(__dirname,'..','uploads','novedades',s.nombre_archivo)).catch(()=>{});
+            return res.json({success:true,message:'Eliminado definitivamente'});
+        }
+        if (['APROBADA','RECHAZADA'].includes(destino) && (n.estado !== 'PENDIENTE' || vinculado)) throw errorNovedad('Solo se permiten novedades pendientes sin movimientos vinculados',409);
+        if (destino === 'APROBADA' && n.codigo === 'DESCUENTO_AUTORIZADO') throw errorNovedad('Pendiente de aceptación del empleado',409);
+        if (destino === 'EN_HISTORIAL' && (n.estado === 'EN_HISTORIAL' || n.estado === 'PENDIENTE')) throw errorNovedad('La novedad debe resolverse antes de archivarla',409);
+        const revision = ['APROBADA','RECHAZADA'].includes(destino);
+        const obs = req.body?.observacion || null;
+        if (revision) {
+            await conn.query('UPDATE nomina_novedades SET estado=?, usuario_revision=?, fecha_revision=NOW(), observacion_rechazo=? WHERE id=?',[estado,req.session.usuarioID,estado==='RECHAZADA'?obs:null,id]);
+            await conn.query('INSERT INTO nomina_novedades_aprobaciones (novedad_id,estado_anterior,estado_nuevo,observacion,usuario_id) VALUES (?,?,?,?,?)',[id,n.estado,estado,obs,req.session.usuarioID]);
+            if (n.codigo==='ANTICIPO_SALARIO') await conn.query('UPDATE nomina_novedades_anticipos_salario SET estado_solicitud=?,valor_aprobado=?,observacion_respuesta=?,usuario_respuesta=?,fecha_respuesta=NOW() WHERE novedad_id=?',[estado,estado==='APROBADA'?n.monto:null,obs,req.session.usuarioID,id]);
+            if (n.codigo==='SOLICITUD_PRESTAMO') await conn.query('UPDATE nomina_novedades_solicitudes_prestamo SET estado_solicitud=? WHERE novedad_id=?',[estado,id]);
+        } else await conn.query('UPDATE nomina_novedades SET estado=? WHERE id=?',[estado,id]);
+        await conn.query('INSERT INTO nomina_novedades_historial (novedad_id,estado_anterior,estado_nuevo,observacion,usuario_id) VALUES (?,?,?,?,?)',[id,n.estado,estado,destino==='RESTAURAR'?'Restaurada':obs,req.session.usuarioID]);
+        // La aprobación no constituye un desembolso efectivo.
+        await conn.commit();
+        res.json({success:true,gastoCreado:null});
+    } catch(err) {
+        if(conn) await conn.rollback().catch(console.error);
+        res.status(err.status || 500).json({success:false,message:err.message});
+    } finally { if(conn) conn.release(); }
+}
 
-        await db.query(
-            `UPDATE nomina_novedades
-             SET estado = 'PENDIENTE',
-                 observacion_rechazo = NULL
-             WHERE id = ?`,
-            [req.params.id]
-        );
-
-        await db.query(`
-            INSERT INTO nomina_novedades_historial
-            (
-                novedad_id,
-                estado_anterior,
-                estado_nuevo,
-                observacion,
-                usuario_id,
-                fecha_registro
-            )
-            VALUES (?, 'EN_HISTORIAL', 'PENDIENTE', 'Restaurada', ?, NOW())
-        `, [
-            req.params.id,
-            req.session.usuarioID
-        ]);
-
-        res.json({
-            success: true,
-            message: 'Restaurada'
-        });
-
-    } catch (err) {
-        res.status(500).json({
-            success: false,
-            message: err.message
-        });
-    }
+router.put('/historial/:id/restaurar', soloAdmin, async (req, res) => {
+    await cambiarEstado(req, res, 'RESTAURAR');
 });
 
-router.delete('/historial/:id', requiereSesion, async (req, res) => {
-    try {
-        const db = getDB(req);
-        const { password } = req.body;
-
-        if (!password) {
-            return res.status(400).json({
-                success: false,
-                message: 'Ingresa tu contraseña'
-            });
-        }
-
-        if (!esAdmin(req)) {
-            const [nov] = await db.query(
-                `SELECT empleado_id FROM nomina_novedades WHERE id = ?`,
-                [req.params.id]
-            );
-
-            if (
-                !nov.length ||
-                Number(nov[0].empleado_id) !== Number(req.session.empleadoID)
-            ) {
-                return res.status(403).json({
-                    success: false,
-                    message: 'No autorizado'
-                });
-            }
-        }
-
-        const passOk = await verificarPassword(
-            db,
-            req.session.usuarioID,
-            password
-        );
-
-        if (!passOk) {
-            return res.status(403).json({
-                success: false,
-                message: 'Contraseña incorrecta'
-            });
-        }
-
-        const [soportes] = await db.query(
-            `SELECT ruta_archivo
-             FROM nomina_novedades_soportes
-             WHERE novedad_id = ?`,
-            [req.params.id]
-        );
-
-        for (const s of soportes) {
-            const filePath = path.join(
-                __dirname,
-                '..',
-                s.ruta_archivo
-            );
-
-            if (fs.existsSync(filePath)) {
-                try {
-                    fs.unlinkSync(filePath);
-                } catch (e) {}
-            }
-        }
-
-        await db.query(
-            `DELETE FROM nomina_novedades_soportes
-             WHERE novedad_id = ?`,
-            [req.params.id]
-        );
-
-        await db.query(
-            `DELETE FROM nomina_novedades_historial
-             WHERE novedad_id = ?`,
-            [req.params.id]
-        );
-
-        await db.query(
-            `DELETE FROM nomina_novedades
-             WHERE id = ?`,
-            [req.params.id]
-        );
-
-        res.json({
-            success: true,
-            message: 'Eliminado definitivamente'
-        });
-
-    } catch (err) {
-        res.status(500).json({
-            success: false,
-            message: err.message
-        });
-    }
+router.delete('/historial/:id', soloAdmin, async (req, res) => {
+    await cambiarEstado(req, res, 'ELIMINAR');
 });
 
 // ============================================================
@@ -647,28 +578,24 @@ router.post('/cierre-periodo/validar', soloAdmin, async (req, res) => {
 });
 
 router.post('/cierre-periodo', soloAdmin, async (req, res) => {
+    let conn;
     try {
-        const db = getDB(req);
-
-        const [result] = await db.query(
-            `UPDATE nomina_novedades
-             SET estado = 'PROCESADA'
-             WHERE estado = 'APROBADA'
-               AND DATE_FORMAT(fecha_inicio, '%Y-%m') = ?`,
-            [req.body.periodo]
-        );
-
-        res.json({
-            success: true,
-            actualizadas: result.affectedRows
-        });
-
-    } catch (err) {
-        res.status(500).json({
-            success: false,
-            message: err.message
-        });
-    }
+        const periodo = req.body?.periodo;
+        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(periodo || '')) throw errorNovedad('Periodo inválido');
+        conn = await getDB(req).getConnection();
+        await conn.beginTransaction();
+        const [rows] = await conn.query(`SELECT n.id,n.estado,t.codigo FROM nomina_novedades n JOIN nomina_novedades_tipos t ON t.id=n.tipo_novedad_id WHERE DATE_FORMAT(n.fecha_inicio,'%Y-%m')=? AND n.estado IN ('PENDIENTE','APROBADA') FOR UPDATE`,[periodo]);
+        if (rows.some(n=>n.estado==='PENDIENTE' || ['ANTICIPO_SALARIO','SOLICITUD_PRESTAMO','DESCUENTO_AUTORIZADO'].includes(n.codigo))) throw errorNovedad('Existen novedades pendientes de resolución o procesamiento financiero',409);
+        for (const n of rows) {
+            await conn.query("UPDATE nomina_novedades SET estado='PROCESADA' WHERE id=?",[n.id]);
+            await conn.query("INSERT INTO nomina_novedades_historial (novedad_id,estado_anterior,estado_nuevo,usuario_id) VALUES (?,'APROBADA','PROCESADA',?)",[n.id,req.session.usuarioID]);
+        }
+        await conn.commit();
+        res.json({success:true,actualizadas:rows.length});
+    } catch(err) {
+        if(conn) await conn.rollback().catch(console.error);
+        res.status(err.status || 500).json({success:false,message:err.message});
+    } finally { if(conn) conn.release(); }
 });
 
 // ============================================================
@@ -678,8 +605,8 @@ router.post('/cierre-periodo', soloAdmin, async (req, res) => {
 function forzarEmpleadoPropio(req, data) {
     // Los usuarios normales solo pueden registrar novedades propias.
     // Los administradores pueden seleccionar otro empleado.
-    // Si no se selecciona ninguno, se usa el empleado de la sesión.
-    if (!esAdmin(req) || !data.empleado_id) {
+    // Los administradores deben seleccionar el empleado explícitamente.
+    if (!esAdmin(req)) {
         data.empleado_id = req.session.empleadoID || null;
     }
 
@@ -1079,121 +1006,7 @@ router.get('/:id', requiereSesion, async (req, res) => {
 // ------------------------------------------------------------
 
 router.patch('/:id/aprobar', soloAdmin, async (req, res) => {
-    const db = getDB(req);
-    const id = Number(req.params.id);
-
-    const conn = await db.getConnection();
-
-    try {
-        await conn.beginTransaction();
-
-        const [actual] = await conn.query(
-            `SELECT *
-             FROM nomina_novedades
-             WHERE id = ?
-             FOR UPDATE`,
-            [id]
-        );
-
-        if (!actual.length) {
-            throw new Error('No encontrada');
-        }
-
-        const novedad = actual[0];
-
-        await conn.query(
-            `UPDATE nomina_novedades
-             SET estado = 'APROBADA',
-                 usuario_revision = ?,
-                 fecha_revision = NOW()
-             WHERE id = ?`,
-            [
-                req.session.usuarioID,
-                id
-            ]
-        );
-
-        await conn.query(`
-            INSERT INTO nomina_novedades_historial
-            (
-                novedad_id,
-                estado_anterior,
-                estado_nuevo,
-                usuario_id,
-                fecha_registro
-            )
-            VALUES (?, ?, 'APROBADA', ?, NOW())
-        `, [
-            id,
-            novedad.estado,
-            req.session.usuarioID
-        ]);
-
-        // ----------------------------------------------------
-        // INTEGRACIÓN AUTOMÁTICA CON GASTOS DIARIOS
-        // ----------------------------------------------------
-
-        let gastoId = null;
-
-        if (
-            Number(novedad.genera_gasto) === 1 &&
-            Number(novedad.monto) > 0
-        ) {
-            const [gastoResult] = await conn.query(`
-                INSERT INTO gastos_diarios
-                (
-                    codigo_gasto,
-                    nombre_gasto,
-                    tipo,
-                    monto,
-                    fecha_registro,
-                    origen,
-                    novedad_id,
-                    created_at,
-                    updated_at
-                )
-                VALUES (
-                    ?, ?, 'EGRESO', ?, CURDATE(),
-                    'NOVEDAD', ?, NOW(), NOW()
-                )
-            `, [
-                'NOV-' + id,
-                novedad.motivo || 'Gasto por Novedad',
-                novedad.monto,
-                id
-            ]);
-
-            gastoId = gastoResult.insertId;
-
-            await conn.query(
-                `UPDATE nomina_novedades
-                 SET gasto_diario_id = ?
-                 WHERE id = ?`,
-                [
-                    gastoId,
-                    id
-                ]
-            );
-        }
-
-        await conn.commit();
-
-        res.json({
-            success: true,
-            gastoCreado: gastoId
-        });
-
-    } catch (err) {
-        await conn.rollback();
-
-        res.status(500).json({
-            success: false,
-            message: err.message
-        });
-
-    } finally {
-        conn.release();
-    }
+    await cambiarEstado(req, res, 'APROBADA');
 });
 
 // ------------------------------------------------------------
@@ -1201,66 +1014,7 @@ router.patch('/:id/aprobar', soloAdmin, async (req, res) => {
 // ------------------------------------------------------------
 
 router.patch('/:id/rechazar', soloAdmin, async (req, res) => {
-    try {
-        const db = getDB(req);
-        const { observacion } = req.body;
-
-        const [actual] = await db.query(
-            `SELECT estado
-             FROM nomina_novedades
-             WHERE id = ?`,
-            [req.params.id]
-        );
-
-        if (!actual.length) {
-            return res.status(404).json({
-                success: false,
-                message: 'No encontrada'
-            });
-        }
-
-        await db.query(
-            `UPDATE nomina_novedades
-             SET estado = 'RECHAZADA',
-                 observacion_rechazo = ?,
-                 usuario_revision = ?,
-                 fecha_revision = NOW()
-             WHERE id = ?`,
-            [
-                observacion || null,
-                req.session.usuarioID,
-                req.params.id
-            ]
-        );
-
-        await db.query(`
-            INSERT INTO nomina_novedades_historial
-            (
-                novedad_id,
-                estado_anterior,
-                estado_nuevo,
-                observacion,
-                usuario_id,
-                fecha_registro
-            )
-            VALUES (?, ?, 'RECHAZADA', ?, ?, NOW())
-        `, [
-            req.params.id,
-            actual[0].estado,
-            observacion || null,
-            req.session.usuarioID
-        ]);
-
-        res.json({
-            success: true
-        });
-
-    } catch (err) {
-        res.status(500).json({
-            success: false,
-            message: err.message
-        });
-    }
+    await cambiarEstado(req, res, 'RECHAZADA');
 });
 
 // ============================================================
@@ -1273,67 +1027,11 @@ router.patch('/:id/rechazar', soloAdmin, async (req, res) => {
 // ------------------------------------------------------------
 
 router.delete('/:id', soloAdmin, async (req, res) => {
-    try {
-        const db = getDB(req);
-
-        const [actual] = await db.query(
-            `SELECT estado
-             FROM nomina_novedades
-             WHERE id = ?`,
-            [req.params.id]
-        );
-
-        if (!actual.length) {
-            return res.status(404).json({
-                success: false,
-                message: 'No encontrada'
-            });
-        }
-
-        await db.query(
-            `UPDATE nomina_novedades
-             SET estado = 'EN_HISTORIAL'
-             WHERE id = ?`,
-            [req.params.id]
-        );
-
-        await db.query(`
-            INSERT INTO nomina_novedades_historial
-            (
-                novedad_id,
-                estado_anterior,
-                estado_nuevo,
-                usuario_id,
-                fecha_registro
-            )
-            VALUES (?, ?, 'EN_HISTORIAL', ?, NOW())
-        `, [
-            req.params.id,
-            actual[0].estado,
-            req.session.usuarioID
-        ]);
-
-        res.json({
-            success: true
-        });
-
-   } catch (err) {
-    console.error('ERROR AL ELIMINAR NOVEDAD:', {
-        novedadId: req.params.id,
-        mensaje: err.message,
-        codigo: err.code,
-        sqlMessage: err.sqlMessage
-    });
-
-    res.status(500).json({
-        success: false,
-        message: err.message
-    });
-}
+    await cambiarEstado(req, res, 'EN_HISTORIAL');
 });
 
 // ============================================================
 // EXPORTACIÓN DEL ROUTER
 // ============================================================
 
-module.exports = router;
+module.exports = router
