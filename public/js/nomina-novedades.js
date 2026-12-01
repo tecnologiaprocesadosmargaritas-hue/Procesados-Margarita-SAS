@@ -290,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const empleado = String(obtenerEmpleado(n)).toLowerCase();
                 const tipoNom = String(obtenerTipo(n)).toLowerCase();
                 const doc = String(n.numero_documento || '').toLowerCase();
-                if (!empleado.includes(texto) && !tipoNom.includes(texto) && !doc.includes(texto)) return false;
+                if (!empleado.includes(texto) && !tipoNom.includes(texto) && !String(doc).includes(texto)) return false;
             }
             if (tipo && obtenerTipo(n) !== tipo) return false;
             if (estado && obtenerEstado(n) !== estado) return false;
@@ -606,9 +606,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     html += `
                         <li style="margin-bottom: 12px; padding-left: 15px; position: relative;">
                             <div style="position: absolute; left: -6px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #16a34a; border: 2px solid #fff;"></div>
-                            <div style="font-weight: 700; font-size: 13px; color: #0f172a;">${h.estado_nuevo}</div>
+                            <div style="font-weight: 700; font-size: 13px; color: #0f172a;">${escaparHTML(h.estado_nuevo)}</div>
                             <div style="font-size: 12px; color: #64748b;">${formatearFechaHora(h.fecha_registro)}</div>
-                            ${h.observacion ? `<div style="font-size: 12px; color: #94a3b8; font-style: italic;">"${h.observacion}"</div>` : ''}
+                            ${h.observacion ? `<div style="font-size: 12px; color: #94a3b8; font-style: italic;">"${escaparHTML(h.observacion)}"</div>` : ''}
                         </li>
                     `;
                 });
@@ -620,6 +620,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (soportes.length > 0) {
                 const btnSoporte = document.getElementById('detalleBtnSoporte');
                 btnSoporte.href = soportes[0].ruta_archivo;
+                btnSoporte.textContent = 'Ver soporte';
+                btnSoporte.rel = 'noopener noreferrer';
                 btnSoporte.style.display = 'inline-flex';
                 if (soportes.length > 1) {
                     btnSoporte.textContent = `Ver soporte (1 de ${soportes.length})`;
@@ -652,6 +654,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function cargarTiposRegistro() {
         if (!registroTipoNovedad) return;
+        registroTipoNovedad.innerHTML = `<option value="">Selecciona un tipo de novedad</option>`;
         try {
             const res = await fetch('/api/nomina/novedades/tipos/', { credentials: 'include' });
             const data = await res.json();
@@ -678,6 +681,8 @@ document.addEventListener('DOMContentLoaded', () => {
     async function seleccionarTipoNovedad() {
         if (!registroTipoNovedad) return;
         const opt = registroTipoNovedad.selectedOptions[0];
+        if (soporteNovedad) soporteNovedad.value = '';
+        actualizarPrevisualizacion();
         
         if (!opt || !opt.value) {
             informacionTipoNovedad.style.display = 'none';
@@ -705,7 +710,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (generaGasto === 1) {
             avisoAprobacionNovedad.style.display = 'flex';
             avisoAprobacionNovedad.innerHTML = `<i class="fas fa-money-bill-transfer me-2"></i>
-                Esta novedad es de tipo financiero. Al ser aprobada, se registrará automáticamente en <strong>Gastos Diarios</strong>.`;
+                Esta novedad es de tipo financiero. La aprobación no implica un desembolso ni un registro automático en <strong>Gastos Diarios</strong>.`;
         } else if (Number(opt.dataset.requiereAprobacion)) {
             avisoAprobacionNovedad.style.display = 'flex';
             avisoAprobacionNovedad.innerHTML = `<i class="fas fa-info-circle me-2"></i>
@@ -753,12 +758,18 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (codigo === 'SALUD' || nombreLower.includes('incapacidad')) {
+        if (codigo === 'INCAPACIDAD' || codigo === 'SALUD' || nombreLower.includes('incapacidad')) {
             camposNovedad.innerHTML = `
                 <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Empleado <span class="text-danger">*</span></label>
+                        <input type="text" id="buscarEmpleadoIncapacidad" class="form-control" placeholder="Buscar empleado..." autocomplete="off">
+                        <div id="resultadosEmpleadoIncapacidad" class="list-group" style="position: absolute; z-index: 1000; width: 95%; display:none;"></div>
+                        <input type="hidden" id="empleadoIncapacidad">
+                    </div>
                     <div class="col-md-6">
                         <label class="form-label">Tipo de incapacidad <span class="text-danger">*</span></label>
-                        <select id="tipoIncapacidad" class="form-select"><option value="">Selecciona...</option><option value="ENFERMEDAD_GENERAL">Enfermedad general</option><option value="ACCIDENTE_TRABAJO">Accidente de trabajo</option></select>
+                        <select id="tipoIncapacidad" class="form-select"><option value="">Selecciona...</option><option value="ENFERMEDAD_GENERAL">Enfermedad general</option><option value="ACCIDENTE_TRABAJO">Accidente de trabajo</option><option value="ACCIDENTE_ORIGEN_COMUN">Accidente de origen común</option></select>
                     </div>
                     <div class="col-md-3"><label class="form-label">Fecha inicio <span class="text-danger">*</span></label><input type="date" id="fechaInicioIncapacidad" class="form-control"></div>
                     <div class="col-md-3"><label class="form-label">Fecha fin <span class="text-danger">*</span></label><input type="date" id="fechaFinIncapacidad" class="form-control"></div>
@@ -766,6 +777,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="col-md-8"><label class="form-label">Observación</label><textarea id="observacionIncapacidad" class="form-control" rows="2"></textarea></div>
                 </div>
             `;
+            configurarBuscadorEmpleado('Incapacidad');
             configurarFormularioIncapacidad();
             btnGuardarNovedad.disabled = false;
             return;
@@ -774,6 +786,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (codigo === 'HORAS_EXTRA' || nombreLower.includes('hora')) {
             camposNovedad.innerHTML = `
                 <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Empleado <span class="text-danger">*</span></label>
+                        <input type="text" id="buscarEmpleadoHorasExtra" class="form-control" placeholder="Buscar empleado..." autocomplete="off">
+                        <div id="resultadosEmpleadoHorasExtra" class="list-group" style="position: absolute; z-index: 1000; width: 95%; display:none;"></div>
+                        <input type="hidden" id="empleadoHorasExtra">
+                    </div>
                     <div class="col-md-6"><label class="form-label">Tipo de hora <span class="text-danger">*</span></label><select id="tipoHoraExtra" class="form-select"><option value="">Cargando...</option></select></div>
                     <div class="col-md-6"><label class="form-label">Fecha de trabajo <span class="text-danger">*</span></label><input type="date" id="fechaTrabajoHoraExtra" class="form-control"></div>
                     <div class="col-md-4"><label class="form-label">Hora inicio <span class="text-danger">*</span></label><input type="time" id="horaInicioHoraExtra" class="form-control"></div>
@@ -782,6 +800,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="col-12"><label class="form-label">Observación</label><textarea id="observacionHoraExtra" class="form-control" rows="2"></textarea></div>
                 </div>
             `;
+            configurarBuscadorEmpleado('HorasExtra');
             await configurarFormularioHorasExtra();
             btnGuardarNovedad.disabled = false;
             return;
@@ -790,6 +809,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (codigo === 'PERMISO' || nombreLower.includes('permiso')) {
             camposNovedad.innerHTML = `
                 <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Empleado <span class="text-danger">*</span></label>
+                        <input type="text" id="buscarEmpleadoPermiso" class="form-control" placeholder="Buscar empleado..." autocomplete="off">
+                        <div id="resultadosEmpleadoPermiso" class="list-group" style="position: absolute; z-index: 1000; width: 95%; display:none;"></div>
+                        <input type="hidden" id="empleadoPermiso">
+                    </div>
                     <div class="col-md-6">
                         <label class="form-label">Tipo de permiso <span class="text-danger">*</span></label>
                         <select id="tipoPermiso" class="form-select"><option value="">Selecciona...</option><option value="REMUNERADO">Remunerado</option><option value="NO_REMUNERADO">No remunerado</option><option value="COMPENSATORIO">Compensatorio</option></select>
@@ -802,6 +827,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="col-md-6"><label class="form-label">Observación</label><textarea id="observacionPermiso" class="form-control" rows="2"></textarea></div>
                 </div>
             `;
+            configurarBuscadorEmpleado('Permiso');
             configurarFormularioPermiso();
             btnGuardarNovedad.disabled = false;
             return;
@@ -938,6 +964,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const esAnticipo = nombreLower.includes('anticipo');
             camposNovedad.innerHTML = `
                 <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Empleado <span class="text-danger">*</span></label>
+                        <input type="text" id="buscarEmpleadoPrestamo" class="form-control" placeholder="Buscar empleado..." autocomplete="off">
+                        <div id="resultadosEmpleadoPrestamo" class="list-group" style="position: absolute; z-index: 1000; width: 95%; display:none;"></div>
+                        <input type="hidden" id="empleadoPrestamo">
+                    </div>
                     <div class="col-md-6"><label class="form-label">Monto solicitado <span class="text-danger">*</span></label><input type="number" id="montoPrestamo" class="form-control" placeholder="0.00"></div>
                     ${!esAnticipo ? `
                     <div class="col-md-6"><label class="form-label">Número de cuotas <span class="text-danger">*</span></label><input type="number" id="cuotasPrestamo" class="form-control" value="1" min="1"></div>
@@ -945,6 +977,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="col-12"><label class="form-label">Observación</label><textarea id="observacionPrestamo" class="form-control" rows="2"></textarea></div>
                 </div>
             `;
+            configurarBuscadorEmpleado('Prestamo');
             btnGuardarNovedad.disabled = false;
             return;
         }
@@ -979,7 +1012,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const resultados = empleadosData.filter(emp => {
                 const nom = emp.nombre_completo || emp.nombre || `${emp.nombres || ''} ${emp.apellidos || ''}`.trim();
                 const doc = emp.numero_documento || emp.documento || '';
-                return nom.toLowerCase().includes(texto) || doc.includes(texto);
+                return nom.toLowerCase().includes(texto) || String(doc).includes(texto);
             });
 
             listaEmpleados.innerHTML = '';
@@ -1059,7 +1092,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = empleadosData.filter(e => {
                 const nom = e.nombre_completo || e.nombre || `${e.nombres || ''} ${e.apellidos || ''}`.trim();
                 const doc = e.numero_documento || e.documento || '';
-                return nom.toLowerCase().includes(text) || doc.includes(text);
+                return nom.toLowerCase().includes(text) || String(doc).includes(text);
             });
             
             listaEmp.innerHTML = '';
@@ -1192,7 +1225,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = empleadosData.filter(e => {
                 const nom = e.nombre_completo || e.nombre || `${e.nombres || ''} ${e.apellidos || ''}`.trim();
                 const doc = e.numero_documento || e.documento || '';
-                return nom.toLowerCase().includes(text) || doc.includes(text);
+                return nom.toLowerCase().includes(text) || String(doc).includes(text);
             });
             
             listaEmp.innerHTML = '';
@@ -1212,6 +1245,7 @@ document.addEventListener('DOMContentLoaded', () => {
        GUARDAR NOVEDAD
        ======================================================== */
     async function guardarNovedad() {
+        if (btnGuardarNovedad.disabled) return;
         const opt = registroTipoNovedad?.selectedOptions[0];
         if (!opt || !opt.value) return mostrarToast('Selecciona un tipo de novedad', 'error');
 
@@ -1219,7 +1253,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const categoria = (opt.dataset.categoria || '').toUpperCase();
         const nombre = opt.dataset.nombre || '';
         const tipoNovedadId = opt.value;
-        const archivo = soporteNovedad?.files?.[0];
+        const archivo = seccionSoporteNovedad.style.display !== 'none' ? soporteNovedad?.files?.[0] : null;
 
         try {
             btnGuardarNovedad.disabled = true;
@@ -1229,11 +1263,15 @@ document.addEventListener('DOMContentLoaded', () => {
             let payload = null;
             let formData = null;
 
-            if (codigo === 'SALUD' || nombre.toLowerCase().includes('incapacidad')) {
+            if (codigo === 'INCAPACIDAD' || codigo === 'SALUD' || nombre.toLowerCase().includes('incapacidad')) {
                 if (!archivo) throw new Error('Debes adjuntar el soporte médico.');
                 endpoint = 'incapacidad';
+                const empId = document.getElementById('empleadoIncapacidad').value;
+                if (!empId) throw new Error('Selecciona un empleado de la lista.');
                 formData = new FormData();
                 formData.append('tipo_novedad_id', tipoNovedadId);
+                formData.append('empleado_id', empId);
+                formData.append('cantidad_dias', document.getElementById('cantidadDiasIncapacidad').value);
                 formData.append('tipo_incapacidad', document.getElementById('tipoIncapacidad').value);
                 formData.append('fecha_inicio', document.getElementById('fechaInicioIncapacidad').value);
                 formData.append('fecha_fin', document.getElementById('fechaFinIncapacidad').value);
@@ -1256,8 +1294,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             else if (codigo === 'PERMISO' || nombre.toLowerCase().includes('permiso')) {
                 endpoint = 'permiso';
+                const empId = document.getElementById('empleadoPermiso').value;
+                if (!empId) throw new Error('Selecciona un empleado de la lista.');
                 payload = {
                     tipo_novedad_id: tipoNovedadId,
+                    empleado_id: Number(empId),
                     tipo_permiso: document.getElementById('tipoPermiso').value,
                     fecha_permiso: document.getElementById('fechaPermiso').value,
                     hora_inicio: document.getElementById('horaInicioPermiso').value,
@@ -1309,8 +1350,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             else if (codigo === 'HORAS_EXTRA' || nombre.toLowerCase().includes('hora')) {
                 endpoint = 'horas-extra';
+                const empId = document.getElementById('empleadoHorasExtra').value;
+                if (!empId) throw new Error('Selecciona un empleado de la lista.');
                 payload = {
                     tipo_novedad_id: tipoNovedadId,
+                    empleado_id: Number(empId),
                     tipo_hora: document.getElementById('tipoHoraExtra').value,
                     fecha_trabajo: document.getElementById('fechaTrabajoHoraExtra').value,
                     hora_inicio: document.getElementById('horaInicioHoraExtra').value,
@@ -1347,9 +1391,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             else if (categoria === 'PRESTAMOS') {
                 endpoint = 'prestamo';
+                const empId = document.getElementById('empleadoPrestamo').value;
+                if (!empId) throw new Error('Selecciona un empleado de la lista.');
                 const esAnticipo = nombre.toLowerCase().includes('anticipo');
                 payload = {
                     tipo_novedad_id: tipoNovedadId,
+                    empleado_id: Number(empId),
                     monto: Number(document.getElementById('montoPrestamo').value),
                     cuotas: esAnticipo ? 1 : Number(document.getElementById('cuotasPrestamo').value),
                     observacion: document.getElementById('observacionPrestamo').value
@@ -1358,6 +1405,18 @@ document.addEventListener('DOMContentLoaded', () => {
             else {
                 throw new Error('Formulario no implementado aún.');
             }
+
+            const datos = formData ? Object.fromEntries(formData.entries()) : payload;
+            if (!Number.isInteger(Number(datos.empleado_id)) || Number(datos.empleado_id) <= 0) throw new Error('Selecciona un empleado válido.');
+            for (const campo of ['tipo_ausencia', 'tipo_incapacidad', 'tipo_permiso', 'tipo_licencia', 'tipo_hora', 'fecha_inicio', 'fecha_fin', 'fecha_permiso', 'fecha_trabajo', 'hora_inicio', 'hora_fin', 'concepto']) {
+                if (campo in datos && !String(datos[campo] || '').trim()) throw new Error('Completa los campos obligatorios.');
+            }
+            for (const campo of ['cantidad_dias', 'cantidad_horas', 'valor', 'monto', 'cuotas']) {
+                if (campo in datos && (!Number.isFinite(Number(datos[campo])) || Number(datos[campo]) <= 0)) throw new Error('Revisa las cantidades y valores ingresados.');
+            }
+            if (datos.fecha_inicio && datos.fecha_fin && datos.fecha_fin < datos.fecha_inicio) throw new Error('La fecha final no puede ser anterior a la inicial.');
+            if (datos.cuotas && !Number.isInteger(Number(datos.cuotas))) throw new Error('El número de cuotas debe ser entero.');
+            if (Number(opt.dataset.requiereSoporte) && !archivo && !(endpoint === 'ausencia' && datos.tipo_ausencia === 'INJUSTIFICADA')) throw new Error('Adjunta el soporte requerido.');
 
             const fetchOptions = {
                 method: 'POST',
@@ -1400,7 +1459,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e.dataTransfer.files.length > 0) {
                 try {
                     const dt = new DataTransfer();
-                    for (const f of e.dataTransfer.files) dt.items.add(f);
+                    dt.items.add(e.dataTransfer.files[0]);
                     soporteNovedad.files = dt.files;
                     actualizarPrevisualizacion();
                 } catch (err) {
@@ -1416,8 +1475,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function actualizarPrevisualizacion() {
         const f = soporteNovedad?.files?.[0];
+        if (previsualizacionSoporte) previsualizacionSoporte.classList.remove('d-flex');
         if (!f) { if (previsualizacionSoporte) previsualizacionSoporte.style.display = 'none'; return; }
         
+        if (!/\.(pdf|jpe?g|png|docx?)$/i.test(f.name)) {
+            mostrarToast('Formato de soporte no permitido.', 'error');
+            soporteNovedad.value = '';
+            if (previsualizacionSoporte) previsualizacionSoporte.style.display = 'none';
+            return;
+        }
+
         if (f.size > 5 * 1024 * 1024) {
             mostrarToast('El archivo supera el límite de 5 MB.', 'error');
             soporteNovedad.value = ''; 
@@ -1439,6 +1506,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (soporteNovedad) soporteNovedad.value = '';
         if (previsualizacionSoporte) previsualizacionSoporte.style.display = 'none';
         if (btnGuardarNovedad) btnGuardarNovedad.disabled = true;
+        if (avisoAprobacionNovedad) avisoAprobacionNovedad.style.display = 'none';
     }
 
     /* ========================================================
@@ -1447,9 +1515,11 @@ document.addEventListener('DOMContentLoaded', () => {
     async function abrirCierrePeriodo() {
         const modalElement = document.getElementById('modalCierrePeriodo');
         const body = document.getElementById('cierrePeriodoBody');
-        const periodo = filtroMes?.value || new Date().toISOString().slice(0, 7);
+        const periodo = filtroMes?.value || new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Bogota' }).slice(0, 7);
 
         if (!modalElement || !body) return;
+        const confirmar = document.getElementById('btnConfirmarCierrePeriodo');
+        if (confirmar) { confirmar.disabled = true; confirmar.onclick = null; }
 
         body.innerHTML = `<div class="text-center py-4"><i class="fas fa-spinner fa-spin fa-2x text-primary"></i><p class="mt-2">Validando pendientes...</p></div>`;
         
@@ -1469,6 +1539,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!res.ok || !data.success) throw new Error(data.message);
 
             const btnConfirmar = document.getElementById('btnConfirmarCierrePeriodo');
+            if (btnConfirmar) btnConfirmar.innerHTML = `<i class="fas fa-lock"></i> Cerrar período`;
             
             if (btnConfirmar) btnConfirmar.onclick = null;
 
@@ -1653,10 +1724,12 @@ document.addEventListener('DOMContentLoaded', () => {
             PENDIENTE: { clase: 'pendiente', texto: 'Pendiente', icono: 'fa-clock' },
             APROBADA: { clase: 'aprobada', texto: 'Aprobada', icono: 'fa-circle-check' },
             RECHAZADA: { clase: 'rechazada', texto: 'Rechazada', icono: 'fa-circle-xmark' },
-            ANULADA: { clase: 'anulada', texto: 'Anulada', icono: 'fa-ban' }
+            ANULADA: { clase: 'anulada', texto: 'Anulada', icono: 'fa-ban' },
+            PROCESADA: { clase: 'procesada', texto: 'Procesada', icono: 'fa-check-double' },
+            EN_HISTORIAL: { clase: 'anulada', texto: 'En historial', icono: 'fa-box-archive' }
         };
         const cfg = map[estado] || { clase: 'anulada', texto: estado || 'Sin estado', icono: 'fa-question' };
-        return `<span class="novedad-estado ${cfg.clase}"><i class="fas ${cfg.icono}"></i> ${cfg.texto}</span>`;
+        return `<span class="novedad-estado ${cfg.clase}"><i class="fas ${cfg.icono}"></i> ${escaparHTML(cfg.texto)}</span>`;
     }
 
     function obtenerEmpleado(n) { return n.empleado_nombre || n.empleado || 'Sin empleado'; }
@@ -1670,7 +1743,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!f) return '-';
         const str = String(f);
         const d = new Date(str.length === 10 ? str + 'T00:00:00' : str);
-        if (isNaN(d.getTime())) return str;
+        if (isNaN(d.getTime())) return escaparHTML(str);
         
         return d.toLocaleDateString('es-CO', {
             day: '2-digit',
@@ -1683,7 +1756,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!f) return '-';
         const str = String(f);
         const d = new Date(str.length === 10 ? str + 'T00:00:00' : str);
-        if (isNaN(d.getTime())) return str;
+        if (isNaN(d.getTime())) return escaparHTML(str);
         
         return d.toLocaleString('es-CO', {
             day: '2-digit',

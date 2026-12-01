@@ -16,6 +16,11 @@
     z-index: 1;
 }
 
+
+/* ==========================================================================
+   ENCABEZADO DEL MÓDULO
+   ========================================================================== */
+
 .novedades-header {
     display: flex;
     align-items: flex-end;
@@ -43,7 +48,9 @@
     margin: 0 0 8px;
     font-size: 34px;
     line-height: 1.1;
-    font-weight: 800;
+
+    font-weight: 700;
+
     color: #0f172a;
 }
 
@@ -53,12 +60,6 @@
     color: #64748b;
 }
 
-.novedades-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
 
 /* ==========================================================================
    2. BOTONES GENERALES
@@ -71,30 +72,51 @@
     gap: 9px;
     min-height: 48px;
     padding: 12px 20px;
-    border: none;
+
+    border: 1px solid #16a34a;
+
     border-radius: 14px;
-    background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%);
+
+    background: #16a34a;
+
     color: #ffffff;
     font-family: 'Averia Libre', sans-serif !important;
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
-    transition: all .25s ease;
+
+    transition:
+        background .25s ease,
+        transform .25s ease,
+        box-shadow .25s ease;
 }
 
-.btn-novedad-primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+.btn-novedad-primary:hover {
+
+    background: #15803d;
+
     color: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(22, 163, 74, 0.5);
+
+    box-shadow:
+        0 8px 20px rgba(22, 163, 74, .22);
 }
 
-.btn-novedad-primary:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
+.btn-novedad-primary:active {
+
+    transform: translateY(0);
 }
+
+
+.btn-novedad-primary i {
+
+    font-size: 14px;
+}
+
+
+/* ==========================================================================
+   BOTÓN SECUNDARIO
+   ========================================================================== */
 
 .btn-novedad-secondary {
     display: inline-flex;
@@ -111,7 +133,12 @@
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
-    transition: all .25s ease;
+
+    transition:
+        background .25s ease,
+        border-color .25s ease,
+        color .25s ease,
+        transform .25s ease;
 }
 
 .btn-novedad-secondary:hover {
@@ -127,8 +154,12 @@
 
 .novedades-kpi-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 18px;
+
     margin-bottom: 30px;
 }
 
@@ -140,19 +171,29 @@
     min-height: 145px;
     padding: 23px;
     overflow: hidden;
-    border: 1px solid rgba(148, 163, 184, 0.3);
+
+    border: 1px solid rgba(226, 232, 240, .9);
+
     border-radius: 20px;
-    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 50%, #eff6ff 100%);
-    box-shadow: 0 8px 25px rgba(15, 23, 42, .05);
+
+    background: rgba(255, 255, 255, .94);
+
+    box-shadow:
+        0 8px 25px rgba(15, 23, 42, .07);
+
     backdrop-filter: blur(8px);
-    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease;
 }
 
 .novedad-kpi-card:hover {
-    transform: translateY(-5px) scale(1.02);
-    box-shadow: 0 15px 35px rgba(22, 163, 74, 0.15);
-    border-color: #86efac;
-    background: linear-gradient(135deg, #ffffff 0%, #dcfce7 50%, #dbeafe 100%);
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 14px 30px rgba(15, 23, 42, .10);
 }
 
 .novedad-kpi-info {
@@ -171,7 +212,9 @@
 .novedad-kpi-info strong {
     margin-bottom: 3px;
     color: #0f172a;
-    font-size: 32px;
+
+    font-size: 31px;
+
     line-height: 1;
     font-weight: 700;
 }
@@ -179,7 +222,8 @@
 .novedad-kpi-info small {
     color: #94a3b8;
     font-size: 12px;
-    font-weight: 500;
+
+    font-weight: 400;
 }
 
 .novedad-kpi-icon {
@@ -193,27 +237,87 @@
     font-size: 22px;
 }
 
-.kpi-pendientes .novedad-kpi-icon { background: #fff7ed; color: #f97316; }
-.kpi-aprobadas .novedad-kpi-icon { background: #ecfdf5; color: #16a34a; }
-.kpi-rechazadas .novedad-kpi-icon { background: #fef2f2; color: #ef4444; }
-.kpi-historial .novedad-kpi-icon { background: #f1f5f9; color: #64748b; }
-
-.historial-kpi-clickable { cursor: pointer; }
-.historial-kpi-clickable:focus-visible { outline: 3px solid rgba(34, 197, 94, .35); outline-offset: 3px; }
 
 /* ==========================================================================
-   4. PANEL PRINCIPAL (TABLA)
+   COLORES KPI
+   ========================================================================== */
+
+.kpi-pendientes .novedad-kpi-icon {
+
+    background: #fff7ed;
+
+    color: #f97316;
+}
+
+
+.kpi-aprobadas .novedad-kpi-icon {
+
+    background: #ecfdf5;
+
+    color: #16a34a;
+}
+
+
+.kpi-rechazadas .novedad-kpi-icon {
+
+    background: #fef2f2;
+
+    color: #ef4444;
+}
+
+
+.kpi-historial .novedad-kpi-icon {
+
+    background: #f1f5f9;
+
+    color: #64748b;
+}
+
+
+/* ==========================================================================
+   TARJETA HISTORIAL CLICKEABLE
+   ========================================================================== */
+
+.historial-kpi-clickable {
+
+    cursor: pointer;
+}
+
+
+.historial-kpi-clickable:focus-visible {
+
+    outline: 3px solid rgba(34, 197, 94, .35);
+
+    outline-offset: 3px;
+}
+
+
+/* ==========================================================================
+   PANEL PRINCIPAL
    ========================================================================== */
 
 .novedades-panel {
     width: 100%;
     margin-bottom: 28px;
-    border: 1px solid rgba(148, 163, 184, 0.3);
+
+    border: 1px solid rgba(226, 232, 240, .9);
+
     border-radius: 22px;
-    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-    box-shadow: 0 10px 30px rgba(15, 23, 42, .05);
+
+    background: rgba(255, 255, 255, .95);
+
+    box-shadow:
+        0 10px 30px rgba(15, 23, 42, .07);
+
     overflow: hidden;
+
+    backdrop-filter: blur(8px);
 }
+
+
+/* ==========================================================================
+   CABECERA DEL PANEL
+   ========================================================================== */
 
 .novedades-panel-header {
     display: flex;
@@ -252,9 +356,16 @@
 .novedades-panel-header-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+
     flex-shrink: 0;
-    flex-wrap: wrap;
+}
+
+
+.novedades-panel-header-actions .btn-novedad-secondary {
+
+    min-height: 42px;
+
+    white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -269,12 +380,24 @@
 
 .novedades-filtros-grid {
     display: grid;
-    grid-template-columns: minmax(240px, 2fr) minmax(180px, 1fr) minmax(160px, 1fr) minmax(150px, 1fr) auto;
+
+    grid-template-columns:
+        minmax(240px, 2fr)
+        minmax(180px, 1fr)
+        minmax(160px, 1fr)
+        minmax(150px, 1fr)
+        auto;
+
     gap: 15px;
     align-items: end;
 }
 
-.novedad-filtro { min-width: 0; }
+
+.novedad-filtro {
+
+    min-width: 0;
+}
+
 
 .novedad-filtro label {
     display: block;
@@ -295,16 +418,26 @@
     font-family: 'Averia Libre', sans-serif !important;
     font-size: 14px;
     box-shadow: none;
-    transition: all .2s ease;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
 }
+
 
 .novedad-filtro .form-control:focus {
     border-color: #22c55e;
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, .12);
-    outline: none;
+
+    box-shadow:
+        0 0 0 3px rgba(34, 197, 94, .12);
 }
 
-.novedad-input-wrapper { position: relative; }
+
+.novedad-input-wrapper {
+
+    position: relative;
+}
+
 
 .novedad-input-wrapper i {
     position: absolute;
@@ -315,17 +448,27 @@
     pointer-events: none;
 }
 
-.novedad-input-wrapper .form-control { padding-left: 39px; }
 
-.filtro-limpiar { min-width: 105px; }
+.novedad-input-wrapper .form-control {
+
+    padding-left: 39px;
+}
+
+
+.filtro-limpiar {
+
+    min-width: 105px;
+}
+
 
 /* ==========================================================================
-   6. TABLA
+   TABLA
    ========================================================================== */
 
 .novedades-table-wrapper {
     width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .novedades-table {
@@ -343,7 +486,9 @@
     color: #475569;
     font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
+
+    letter-spacing: .3px;
+
     text-align: left;
     white-space: nowrap;
 }
@@ -353,15 +498,18 @@
     border-bottom: 1px solid #eef2f6;
     color: #334155;
     vertical-align: middle;
-    background: transparent;
+
+    background: rgba(255, 255, 255, .9);
 }
 
 .novedades-table tbody tr {
-    transition: background 0.3s ease;
+
+    transition: background .2s ease;
 }
 
 .novedades-table tbody tr:hover td {
-    background: linear-gradient(90deg, #ffffff 0%, #dcfce7 50%, #dbeafe 100%);
+
+    background: #f8fafc;
 }
 
 .novedades-table tbody tr:last-child td {
@@ -376,20 +524,49 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-width: 95px;
-    padding: 6px 12px;
+
+    min-width: 92px;
+
+    padding: 6px 11px;
+
     border-radius: 30px;
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
 }
 
-.novedad-estado.pendiente { background: #fff7ed; color: #c2410c; }
-.novedad-estado.aprobada { background: #ecfdf5; color: #15803d; }
-.novedad-estado.rechazada { background: #fef2f2; color: #b91c1c; }
-.novedad-estado.anulada { background: #f1f5f9; color: #475569; }
-.novedad-estado.procesada { background: #e0e7ff; color: #4338ca; }
+
+.novedad-estado.pendiente {
+
+    background: #fff7ed;
+
+    color: #c2410c;
+}
+
+
+.novedad-estado.aprobada {
+
+    background: #ecfdf5;
+
+    color: #15803d;
+}
+
+
+.novedad-estado.rechazada {
+
+    background: #fef2f2;
+
+    color: #b91c1c;
+}
+
+
+.novedad-estado.anulada {
+
+    background: #f1f5f9;
+
+    color: #475569;
+}
+
 
 /* ==========================================================================
    8. BOTONES DE ACCIONES EN TABLA
@@ -398,7 +575,8 @@
 .novedad-acciones {
     display: flex;
     align-items: center;
-    gap: 8px;
+
+    gap: 7px;
 }
 
 .novedad-accion-btn {
@@ -408,29 +586,66 @@
     width: 35px;
     height: 35px;
     padding: 0;
-    border: none;
+
+    border: 1px solid #e2e8f0;
+
     border-radius: 10px;
+
+    background: #ffffff;
+
+    color: #64748b;
+
     cursor: pointer;
-    transition: all .2s ease;
+
+    transition:
+        background .2s ease,
+        color .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
 }
 
-.novedad-accion-btn:hover:not(:disabled) {
-    transform: translateY(-2px) scale(1.05);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+
+.novedad-accion-btn:hover {
+
+    transform: translateY(-1px);
+
+    border-color: #cbd5e1;
+
+    background: #f8fafc;
+
+    color: #0f172a;
 }
 
-.novedad-accion-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+
+.novedad-accion-btn.aprobar:hover {
+
+    border-color: #86efac;
+
+    background: #ecfdf5;
+
+    color: #15803d;
 }
 
-/* Colores específicos por acción */
-.novedad-accion-btn.detalle { background: #eff6ff; color: #3b82f6; }
-.novedad-accion-btn.aprobar { background: #ecfdf5; color: #10b981; }
-.novedad-accion-btn.rechazar { background: #fef2f2; color: #ef4444; }
-.novedad-accion-btn.eliminar-historial { background: #fffbeb; color: #f59e0b; }
-.novedad-accion-btn.btn-restaurar-historial { background: #ecfdf5; color: #10b981; }
-.novedad-accion-btn.btn-eliminar-historial { background: #fef2f2; color: #ef4444; }
+
+.novedad-accion-btn.rechazar:hover {
+
+    border-color: #fecaca;
+
+    background: #fef2f2;
+
+    color: #dc2626;
+}
+
+
+.novedad-accion-btn.anular:hover {
+
+    border-color: #cbd5e1;
+
+    background: #f1f5f9;
+
+    color: #475569;
+}
+
 
 /* ==========================================================================
    9. ESTADO VACÍO
@@ -459,8 +674,30 @@
     font-size: 25px;
 }
 
-.novedades-empty-state h3 { margin: 0 0 7px; color: #334155; font-size: 18px; font-weight: 700; }
-.novedades-empty-state p { max-width: 480px; margin: 0; color: #94a3b8; font-size: 14px; }
+
+.novedades-empty-state h3 {
+
+    margin: 0 0 7px;
+
+    color: #334155;
+
+    font-size: 18px;
+
+    font-weight: 700;
+}
+
+
+.novedades-empty-state p {
+
+    max-width: 480px;
+
+    margin: 0;
+
+    color: #94a3b8;
+
+    font-size: 14px;
+}
+
 
 /* ==========================================================================
    10. MODAL HISTORIAL - DISEÑO PREMIUM
@@ -472,12 +709,486 @@
 }
 
 #modalHistorialNovedades .modal-content {
+
+    border: 1px solid rgba(226, 232, 240, .9);
+
+    border-radius: 22px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 25px 70px rgba(15, 23, 42, .20);
+}
+
+
+#modalHistorialNovedades .modal-header {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 23px 28px;
+
+    border-bottom: 1px solid #edf1f5;
+
+    background: #ffffff;
+}
+
+
+#modalHistorialNovedades .modal-title {
+
+    margin: 0 0 4px;
+
+    color: #0f172a;
+
+    font-size: 23px;
+
+    font-weight: 700;
+}
+
+
+.novedad-modal-subtitle {
+
+    margin: 0;
+
+    color: #64748b;
+
+    font-size: 14px;
+}
+
+
+#modalHistorialNovedades .modal-body {
+
+    padding: 0;
+
+    background: #f8fafc;
+}
+
+
+.historial-modal-content {
+
+    min-height: 330px;
+
+    background: #ffffff;
+}
+
+
+/* ==========================================================================
+   TEXTOS / DATOS DE EMPLEADO
+   ========================================================================== */
+
+.novedad-empleado {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 2px;
+}
+
+
+.novedad-empleado-nombre {
+
+    color: #0f172a;
+
+    font-weight: 700;
+}
+
+
+.novedad-empleado-documento {
+
+    color: #94a3b8;
+
+    font-size: 12px;
+}
+
+
+.novedad-tipo {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 2px;
+}
+
+
+.novedad-tipo-nombre {
+
+    color: #334155;
+
+    font-weight: 700;
+}
+
+
+.novedad-tipo-descripcion {
+
+    color: #94a3b8;
+
+    font-size: 12px;
+}
+
+
+/* ==========================================================================
+   CARGA
+   ========================================================================== */
+
+.novedades-loading {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 180px;
+
+    gap: 10px;
+
+    color: #64748b;
+
+    font-size: 14px;
+}
+
+
+.novedades-loading i {
+
+    font-size: 18px;
+}
+
+
+/* ==========================================================================
+   MODALES DE NOVEDADES
+   ========================================================================== */
+
+.novedad-modal .modal-content {
+
     border: none;
     border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 25px 70px rgba(15, 23, 42, .20);
+
+    box-shadow:
+        0 20px 50px rgba(15, 23, 42, .18);
+}
+
+
+.novedad-modal .modal-header {
+
+    padding: 20px 24px;
+
+    border-bottom: 1px solid #edf1f5;
+
     background: #ffffff;
 }
+
+
+.novedad-modal .modal-title {
+
+    color: #0f172a;
+
+    font-size: 21px;
+
+    font-weight: 700;
+}
+
+
+.novedad-modal .modal-body {
+
+    padding: 25px;
+
+    background: #ffffff;
+}
+
+
+.novedad-modal .modal-footer {
+
+    padding: 18px 24px;
+
+    border-top: 1px solid #edf1f5;
+
+    background: #f8fafc;
+}
+
+
+/* ==========================================================================
+   FORMULARIOS DE NOVEDADES
+   ========================================================================== */
+
+.novedad-form-group {
+
+    margin-bottom: 18px;
+}
+
+
+.novedad-form-group label {
+
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #334155;
+
+    font-size: 13px;
+
+    font-weight: 700;
+}
+
+
+.novedad-form-group .form-control,
+.novedad-form-group .form-select {
+
+    min-height: 45px;
+
+    border: 1px solid #d7dee7;
+
+    border-radius: 11px;
+
+    font-family: 'Averia Libre', sans-serif !important;
+}
+
+
+.novedad-form-group textarea.form-control {
+
+    min-height: 100px;
+
+    resize: vertical;
+}
+
+
+.novedad-form-group .form-control:focus,
+.novedad-form-group .form-select:focus {
+
+    border-color: #22c55e;
+
+    box-shadow:
+        0 0 0 3px rgba(34, 197, 94, .12);
+}
+
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+
+    .novedades-kpi-grid {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+
+    .novedades-filtros-grid {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+
+    .filtro-limpiar {
+
+        min-width: 0;
+    }
+
+}
+
+
+@media (max-width: 992px) {
+
+    .novedades-container {
+
+        margin-left: 0;
+
+        width: 100%;
+
+        padding: 30px 22px 45px;
+    }
+
+
+    .novedades-header {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+
+    .novedades-header-actions {
+
+        width: 100%;
+    }
+
+
+    .btn-novedad-primary {
+
+        width: 100%;
+    }
+
+}
+
+
+@media (max-width: 768px) {
+
+    .novedades-panel-header-actions {
+
+        width: 100%;
+    }
+
+
+    .novedades-panel-header-actions
+    .btn-novedad-secondary {
+
+        width: 100%;
+    }
+
+
+    #modalHistorialNovedades .modal-header {
+
+        padding: 20px;
+    }
+
+
+    .novedades-container {
+
+        padding: 25px 16px 35px;
+    }
+
+
+    .novedades-kpi-grid {
+
+        grid-template-columns: 1fr;
+
+        gap: 13px;
+    }
+
+
+    .novedades-filtros-grid {
+
+        grid-template-columns: 1fr;
+
+        gap: 12px;
+    }
+
+
+    .novedades-panel-header {
+
+        padding: 20px;
+    }
+
+
+    .novedades-filtros {
+
+        padding: 18px 20px;
+    }
+
+
+    .novedades-header h1 {
+
+        font-size: 29px;
+    }
+
+
+    .novedad-kpi-card {
+
+        min-height: 125px;
+
+        padding: 20px;
+    }
+
+
+    .novedad-kpi-info strong {
+
+        font-size: 28px;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .novedades-container {
+
+        padding: 20px 12px 30px;
+    }
+
+
+    .novedades-header h1 {
+
+        font-size: 26px;
+    }
+
+
+    .novedades-header p {
+
+        font-size: 14px;
+    }
+
+
+    .novedad-kpi-card {
+
+        border-radius: 16px;
+    }
+
+
+    .novedades-panel {
+
+        border-radius: 16px;
+    }
+
+
+    .novedades-panel-header h2 {
+
+        font-size: 19px;
+    }
+
+
+    .novedades-table thead th,
+    .novedades-table tbody td {
+
+        padding: 12px 13px;
+    }
+
+}
+
+
+/* ==========================================================================
+   AJUSTE PARA EVITAR QUE EL CONTENIDO QUEDE DETRÁS DEL SIDEBAR
+   ========================================================================== */
+
+@media (min-width: 993px) {
+
+    .novedades-container {
+
+        margin-left: 280px;
+
+        width: calc(100% - 280px);
+    }
+
+}
+
+/* ============================================================
+   HISTORIAL / VENCIDAS - DISEÑO
+   ============================================================ */
+
+#modalHistorialNovedades .modal-dialog {
+    max-width: 1100px;
+}
+
+#modalHistorialNovedades .modal-content {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+
+/* ============================================================
+   ENCABEZADO
+   ============================================================ */
 
 #modalHistorialNovedades .modal-header {
     padding: 26px 28px 22px;
@@ -491,14 +1202,21 @@
     color: #0f172a;
 }
 
+
+/* ============================================================
+   CUERPO
+   ============================================================ */
+
 #modalHistorialNovedades .modal-body {
     padding: 0;
     background: #f8fafc;
-    max-height: 75vh;
-    overflow-y: auto;
 }
 
-/* Filtros del Historial */
+
+/* ============================================================
+   FILTROS
+   ============================================================ */
+
 #modalHistorialNovedades .historial-filtros {
     padding: 22px 26px 20px;
     background: #ffffff;
@@ -507,12 +1225,21 @@
 
 #modalHistorialNovedades .historial-filtros-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: minmax(280px, 2fr) 1fr 1fr 1.2fr;
     gap: 16px;
     align-items: end;
 }
 
-#modalHistorialNovedades .novedad-filtro label {
+
+/* Cada filtro */
+
+#modalHistorialNovedades .novedad-filtro {
+    min-width: 0;
+}
+
+#modalHistorialNovedades .novedad-filtro label,
+#modalHistorialNovedades .historial-fecha-opcion label,
+#modalHistorialNovedades .historial-rango label {
     display: block;
     margin-bottom: 7px;
     font-size: 12px;
@@ -520,7 +1247,12 @@
     color: #475569;
 }
 
+
+/* Inputs y selects */
+
 #modalHistorialNovedades .form-control {
+    width: 100%;
+    min-width: 0;
     height: 43px;
     border: 1px solid #d9e1e8;
     border-radius: 10px;
@@ -534,19 +1266,61 @@
 #modalHistorialNovedades .form-control:focus {
     border-color: #16a34a;
     box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.10);
-    outline: none;
 }
 
-#modalHistorialNovedades .historial-filtro-busqueda .novedad-input-wrapper { position: relative; }
-#modalHistorialNovedades .historial-filtro-busqueda .novedad-input-wrapper i {
-    position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8; z-index: 2;
-}
-#modalHistorialNovedades .historial-filtro-busqueda .novedad-input-wrapper input { padding-left: 40px; }
 
-#modalHistorialNovedades .historial-fecha-container { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; }
-#modalHistorialNovedades .historial-fecha-opcion { flex: 1; min-width: 180px; }
-#modalHistorialNovedades .historial-rango { display: flex; gap: 12px; flex: 1; }
-#modalHistorialNovedades .historial-rango > div { flex: 1; }
+/* ============================================================
+   BUSCADOR
+   ============================================================ */
+
+#modalHistorialNovedades .historial-filtro-busqueda {
+    position: relative;
+}
+
+#modalHistorialNovedades .historial-filtro-busqueda
+.novedad-input-wrapper {
+    position: relative;
+}
+
+#modalHistorialNovedades .historial-filtro-busqueda
+.novedad-input-wrapper i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    z-index: 2;
+}
+
+#modalHistorialNovedades .historial-filtro-busqueda
+.novedad-input-wrapper input {
+    padding-left: 40px;
+}
+
+
+/* ============================================================
+   FECHAS
+   ============================================================ */
+
+#modalHistorialNovedades .historial-fecha-container {
+    margin-top: 18px;
+}
+
+#modalHistorialNovedades .historial-fecha-opcion {
+    max-width: 300px;
+}
+
+#modalHistorialNovedades .historial-rango {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 620px;
+}
+
+
+/* ============================================================
+   BOTONES
+   ============================================================ */
 
 #modalHistorialNovedades .historial-filtros-acciones {
     display: flex;
@@ -559,7 +1333,7 @@
 
 #modalHistorialNovedades .btn-novedad-primary,
 #modalHistorialNovedades .btn-novedad-secondary {
-    height: 42px;
+    min-height: 42px;
     padding: 0 18px;
     border-radius: 10px;
     font-size: 13px;
@@ -567,19 +1341,105 @@
     transition: all 0.2s ease;
 }
 
-/* Resultados del Historial */
+#modalHistorialNovedades .btn-novedad-primary {
+    border: none;
+    background: #16a34a;
+    color: #ffffff;
+}
+
+#modalHistorialNovedades .btn-novedad-primary:hover {
+    background: #15803d;
+    transform: translateY(-1px);
+}
+
+#modalHistorialNovedades .btn-novedad-secondary {
+    border: 1px solid #d9e1e8;
+    background: #ffffff;
+    color: #475569;
+}
+
+#modalHistorialNovedades .btn-novedad-secondary:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+
+/* ============================================================
+   RESULTADOS
+   ============================================================ */
+
 #modalHistorialNovedades .historial-resultados {
     min-height: 320px;
     padding: 28px 26px;
     background: #f8fafc;
 }
 
+
+/* Cargando */
+
+#modalHistorialNovedades #historialCargando {
+    padding: 20px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* Estado vacío */
+
+#modalHistorialNovedades .historial-empty {
+    min-height: 250px;
+    padding: 35px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+#modalHistorialNovedades .historial-empty
+.novedades-empty-icon {
+    width: 62px;
+    height: 62px;
+    margin-bottom: 16px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef2f7;
+    color: #7c8da3;
+    font-size: 25px;
+}
+
+#modalHistorialNovedades .historial-empty h3 {
+    margin: 0 0 7px;
+    font-size: 17px;
+    color: #334155;
+}
+
+#modalHistorialNovedades .historial-empty p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+
+/* ============================================================
+   TABLA DEL HISTORIAL
+   ============================================================ */
+
 #modalHistorialNovedades .novedades-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     background: #ffffff;
-    overflow: hidden;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+}
+
+#modalHistorialNovedades .novedades-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
 }
 
 #modalHistorialNovedades .novedades-table thead th {
@@ -599,159 +1459,345 @@
     font-size: 13px;
 }
 
-#modalHistorialNovedades .novedades-table tbody tr:hover {
+#modalHistorialNovedades .novedades-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+#modalHistorialNovedades
+.novedades-table tbody tr:hover td {
     background: #f8fafc;
 }
 
-.historial-contador {
-    margin-bottom: 10px;
-    font-size: 13px;
-    color: #64748b;
-    font-weight: 700;
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 900px) {
+
+    #modalHistorialNovedades .historial-filtros-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
 }
 
-/* ==========================================================================
-   11. MODALES GENERALES Y FORMULARIOS
-   ========================================================================== */
 
-.novedad-modal .modal-content {
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 20px 50px rgba(15, 23, 42, .18);
-    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+@media (max-width: 600px) {
+
+    #modalHistorialNovedades .modal-dialog {
+        margin: 10px;
+    }
+
+    #modalHistorialNovedades .historial-filtros-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #modalHistorialNovedades .historial-rango {
+        grid-template-columns: 1fr;
+    }
+
+    #modalHistorialNovedades .historial-filtros-acciones {
+        justify-content: stretch;
+        flex-direction: column;
+    }
+
+    #modalHistorialNovedades .historial-filtros-acciones button {
+        width: 100%;
+    }
+
 }
 
-.novedad-modal .modal-header {
-    padding: 20px 24px;
-    border-bottom: 1px solid #edf1f5;
+/* ============================================================
+   ALERTAS VISUALES - NOVEDADES
+   ============================================================ */
+
+.alerta-novedades {
+    position: fixed;
+
+    top: 25px;
+    right: 25px;
+
+    min-width: 320px;
+    max-width: 450px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    padding: 16px 18px;
+
     background: #ffffff;
-}
 
-.novedad-modal .modal-title {
-    color: #0f172a;
-    font-size: 21px;
-    font-weight: 700;
-}
-
-.novedad-modal .modal-body {
-    padding: 25px;
-    background: #ffffff;
-}
-
-.novedad-modal .modal-footer {
-    padding: 18px 24px;
-    border-top: 1px solid #edf1f5;
-    background: #f8fafc;
-}
-
-.novedad-form-group { margin-bottom: 18px; }
-
-.novedad-form-group label {
-    display: block;
-    margin-bottom: 7px;
-    color: #334155;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.novedad-form-group .form-control,
-.novedad-form-group .form-select {
-    min-height: 45px;
-    border: 1px solid #d7dee7;
-    border-radius: 11px;
-    font-family: 'Averia Libre', sans-serif !important;
-}
-
-.novedad-form-group textarea.form-control { min-height: 100px; resize: vertical; }
-
-.novedad-form-group .form-control:focus,
-.novedad-form-group .form-select:focus {
-    border-color: #22c55e;
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, .12);
-    outline: none;
-}
-
-/* Zona Drag & Drop */
-.zona-drag-drop {
-    border: 2px dashed #cbd5e1;
     border-radius: 12px;
-    padding: 30px;
-    text-align: center;
-    background: #f8fafc;
-    cursor: pointer;
-    transition: all 0.2s;
+
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.15);
+
+    z-index: 99999;
+
+    opacity: 0;
+
+    transform:
+        translateX(120%);
+
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
 }
 
-.zona-drag-drop:hover {
+
+/* Mostrar */
+
+.alerta-novedades.mostrar {
+
+    opacity: 1;
+
+    transform:
+        translateX(0);
+
+}
+
+
+/* ============================================================
+   ICONO
+   ============================================================ */
+
+.alerta-novedades-icono {
+
+    width: 38px;
+    height: 38px;
+
+    min-width: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    font-size: 20px;
+    font-weight: bold;
+
+}
+
+
+/* ============================================================
+   CONTENIDO
+   ============================================================ */
+
+.alerta-novedades-contenido {
+
+    flex: 1;
+
+    font-size: 14px;
+
+    line-height: 1.4;
+
+    color: #333333;
+
+}
+
+
+/* ============================================================
+   CERRAR
+   ============================================================ */
+
+.alerta-novedades-cerrar {
+
+    border: none;
+
+    background: transparent;
+
+    font-size: 24px;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+    color: #777777;
+
+    padding: 2px 5px;
+
+}
+
+
+.alerta-novedades-cerrar:hover {
+
+    color: #222222;
+
+}
+
+
+/* ============================================================
+   SUCCESS
+   ============================================================ */
+
+.alerta-success {
+
+    border-left:
+        5px solid #198754;
+
+}
+
+
+.alerta-success
+.alerta-novedades-icono {
+
+    background: #d1e7dd;
+
+    color: #198754;
+
+}
+
+
+/* ============================================================
+   ERROR
+   ============================================================ */
+
+.alerta-error {
+
+    border-left:
+        5px solid #dc3545;
+
+}
+
+
+.alerta-error
+.alerta-novedades-icono {
+
+    background: #f8d7da;
+
+    color: #dc3545;
+
+}
+
+
+/* ============================================================
+   WARNING
+   ============================================================ */
+
+.alerta-warning {
+
+    border-left:
+        5px solid #ffc107;
+
+}
+
+
+.alerta-warning
+.alerta-novedades-icono {
+
+    background: #fff3cd;
+
+    color: #997404;
+
+}
+
+
+/* ============================================================
+   INFO
+   ============================================================ */
+
+.alerta-info {
+
+    border-left:
+        5px solid #0d6efd;
+
+}
+
+
+.alerta-info
+.alerta-novedades-icono {
+
+    background: #cfe2ff;
+
+    color: #0d6efd;
+
+}
+
+/* ========================================================================== 
+   COMPATIBILIDAD CON LOS COMPONENTES EXISTENTES DE NOVEDADES
+   ========================================================================== */
+.novedad-estado.procesada {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+.novedad-estado.en-historial {
+    background: #f1f5f9;
+    color: #475569;
+}
+.btn-novedad-primary:disabled,
+.btn-novedad-secondary:disabled,
+.novedad-accion-btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+.novedades-header-actions,
+.novedades-panel-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.novedades-paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    border-top: 1px solid #edf1f5;
+    color: #64748b;
+    font-size: 13px;
+}
+.novedades-skeleton {
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+}
+.novedades-skeleton .skeleton-row {
+    height: 42px;
+    border-radius: 10px;
+    background: #f1f5f9;
+}
+#modalHistorialNovedades #historialTablaWrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+#modalRegistrarNovedad .zona-drag-drop {
+    padding: 20px;
+    border: 2px dashed #d7dee7;
+    border-radius: 12px;
+    background: #f8fafc;
+    text-align: center;
+    cursor: pointer;
+}
+#modalRegistrarNovedad .zona-drag-drop:hover,
+#modalRegistrarNovedad .zona-drag-drop:focus-visible,
+#modalRegistrarNovedad .zona-drag-drop.arrastrando {
     border-color: #16a34a;
     background: #f0fdf4;
 }
-
-/* ==========================================================================
-   12. RESPONSIVE (MÓVILES Y TABLETS)
-   ========================================================================== */
-
-@media (max-width: 1200px) {
-    .novedades-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .novedades-filtros-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .filtro-limpiar { min-width: 0; }
+#previsualizacionSoporte > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
-
-@media (max-width: 992px) {
-    .novedades-container { margin-left: 0; width: 100%; padding: 25px 20px 45px; }
-    .novedades-header { align-items: flex-start; flex-direction: column; gap: 15px; }
-    .novedades-header-actions { width: 100%; }
-    .btn-novedad-primary { width: 100%; }
-    .novedades-panel-header { flex-direction: column; align-items: flex-start; padding: 20px; }
-    .novedades-panel-header-actions { width: 100%; margin-top: 15px; }
+#previsualizacionSoporte .btn-close {
+    flex-shrink: 0;
 }
-
-@media (max-width: 768px) {
-    .novedades-container { padding: 20px 15px 35px; }
-    .novedades-kpi-grid { grid-template-columns: 1fr; gap: 12px; }
-    .novedad-kpi-card { min-height: 110px; padding: 18px; }
-    .novedad-kpi-info strong { font-size: 28px; }
-    .novedades-filtros { padding: 15px 20px; }
-    .novedades-filtros-grid { grid-template-columns: 1fr; gap: 12px; }
-    
-    .novedades-table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; }
-    .novedades-table { min-width: 700px; }
-    
-    .novedad-modal .modal-dialog { margin: 10px; max-width: calc(100% - 20px); }
-    .novedad-modal .modal-body { padding: 15px; }
-
-    #modalHistorialNovedades .historial-filtros-grid { grid-template-columns: 1fr; gap: 10px; }
-    #modalHistorialNovedades .historial-rango { flex-direction: column; }
-    #modalHistorialNovedades .historial-filtros-acciones { flex-direction: column; align-items: stretch; }
-    #modalHistorialNovedades .historial-filtros-acciones button { width: 100%; }
-    #modalHistorialNovedades .historial-resultados { padding: 15px; }
+#camposNovedad .list-group {
+    max-height: 200px;
+    overflow-y: auto;
 }
-
 @media (max-width: 480px) {
-    .novedades-container { padding: 15px 12px 30px; }
-    .novedades-header h1 { font-size: 26px; }
-    .novedades-header p { font-size: 14px; }
-    .novedades-panel-header h2 { font-size: 20px; }
-    .novedades-table thead th, .novedades-table tbody td { padding: 10px 12px; font-size: 13px; }
-    
-    .novedades-header-actions { flex-direction: column; align-items: stretch; gap: 8px; }
-    .novedades-header-actions .btn-novedad-secondary,
-    .novedades-header-actions .btn-novedad-primary { width: 100%; min-height: 44px; }
-    
-    .novedad-modal .modal-footer { flex-direction: column; gap: 10px; padding: 15px; }
-    .novedad-modal .modal-footer button, .novedad-modal .modal-footer a { width: 100%; margin: 0; }
-}
-
-/* ==========================================================================
-   13. FIX PARA EL MODAL DE HISTORIAL
-   ========================================================================== */
-
-@media (min-width: 993px) {
-    #modalHistorialNovedades { padding-left: 280px !important; }
-}
-
-@media (max-width: 1200px) {
-    #modalHistorialNovedades .modal-dialog { max-width: 98%; margin: 10px auto; }
-    #modalHistorialNovedades .historial-filtros-grid { grid-template-columns: 1fr 1fr; }
+    .alerta-novedades {
+        left: 12px;
+        right: 12px;
+        min-width: 0;
+        max-width: none;
+    }
 }

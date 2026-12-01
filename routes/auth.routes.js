@@ -5,7 +5,7 @@ const bcrypt = require('bcrypt');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const { proteger } = require('../middlewares/auth');
 
@@ -34,7 +34,7 @@ async function tieneDocumentosPendientes(db, empleadoID) {
 }
 
 // ============================================
-// 🔥 CONFIG EMAIL (HOSTINGER — unificado con app.js)
+// CONFIG EMAIL (HOSTINGER — unificado con app.js)
 // ============================================
 
 const transporter = nodemailer.createTransport({
@@ -42,8 +42,8 @@ const transporter = nodemailer.createTransport({
     port: 465,
     secure: true,
     auth: {
-        user: process.env.EMAIL_USER,   // tecnologiaerp@procesadosmargaritasas.com
-        pass: process.env.EMAIL_PASS    // ← tu contraseña real de Hostinger
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
     },
     tls: {
         rejectUnauthorized: false
@@ -51,10 +51,10 @@ const transporter = nodemailer.createTransport({
 });
 
 transporter.verify()
-    .then(() => console.log('✅ SMTP Hostinger conectado (auth.routes)'))
-    .catch(err => console.error('❌ SMTP error (auth.routes):', err.message));
+    .catch(err => console.error('SMTP error (auth.routes):', err.message));
+
 // ============================================
-// 🔥 LOGIN
+// LOGIN
 // ============================================
 
 router.post('/api/login', async (req, res) => {
@@ -77,6 +77,7 @@ router.post('/api/login', async (req, res) => {
     JOIN empleados e ON u.empleado_id = e.id
     WHERE u.Usuario = ?
 `;
+
         const [results] = await db.query(sql, [usuario]);
 
         if (results.length === 0) {
@@ -87,11 +88,12 @@ router.post('/api/login', async (req, res) => {
         }
 
         const user = results[0];
-        console.log("===== USER LOGIN =====");
-        console.log(user);
+
+        // No registrar el objeto completo del usuario,
+        // porque contiene información sensible.
 
         // =========================================
-        // 🚫 EMPLEADO INACTIVO
+        // EMPLEADO INACTIVO
         // =========================================
 
         if (user.activo === 'NO') {
@@ -103,7 +105,7 @@ router.post('/api/login', async (req, res) => {
         }
 
         // =========================================
-        // 🚫 USUARIO BLOQUEADO
+        // USUARIO BLOQUEADO
         // =========================================
 
         if (parseInt(user.bloqueado) === 1) {
@@ -115,7 +117,7 @@ router.post('/api/login', async (req, res) => {
         }
 
         // =========================================
-        // 🚫 BLOQUEO POR INTENTOS
+        // BLOQUEO POR INTENTOS
         // =========================================
 
         if (parseInt(user.intentos_fallidos) >= 3) {
@@ -132,13 +134,13 @@ router.post('/api/login', async (req, res) => {
         }
 
         // =========================================
-        // 🔐 VALIDAR PASSWORD
+        // VALIDAR PASSWORD
         // =========================================
 
         const passwordMatch = await bcrypt.compare(password, user.password_hash);
 
         // =========================================
-        // ❌ PASSWORD INCORRECTO
+        // PASSWORD INCORRECTO
         // =========================================
 
         if (!passwordMatch) {
@@ -174,7 +176,7 @@ router.post('/api/login', async (req, res) => {
         }
 
         // =========================================
-        // 🔥 RESETEAR INTENTOS Y LOGIN
+        // RESETEAR INTENTOS Y LOGIN
         // =========================================
 
         await db.query(
@@ -183,7 +185,7 @@ router.post('/api/login', async (req, res) => {
         );
 
         // =========================================
-        // 🔥 CREAR SESIÓN
+        // CREAR SESIÓN
         // =========================================
 
         req.session.usuarioID = user.ID;
@@ -191,16 +193,10 @@ router.post('/api/login', async (req, res) => {
         req.session.rolID = user.rol_id;
         req.session.rol = user.rol;
 
-        console.log("===== SESSION =====");
-        console.log({
-            usuarioID: req.session.usuarioID,
-            empleadoID: req.session.empleadoID,
-            rolID: req.session.rolID,
-            rol: req.session.rol
-        });
+        console.log(`[Auth] Sesión iniciada | Rol: ${req.session.rol}`);
 
         // =========================================
-        // 🔥 CAMBIO PASSWORD OBLIGATORIO
+        // CAMBIO PASSWORD OBLIGATORIO
         // =========================================
 
         if (parseInt(user.cambio_password) === 1) {
@@ -213,25 +209,22 @@ router.post('/api/login', async (req, res) => {
         }
 
         // =========================================
-        // 🔥 VALIDAR INDUCCIÓN
+        // VALIDAR INDUCCIÓN
         // =========================================
 
         const sqlCheck = `
             SELECT
-
     (
         SELECT COUNT(*)
         FROM evaluaciones_induccion
         WHERE estado = 'ACTIVA'
     ) AS total,
-
     (
         SELECT COUNT(DISTINCT evaluacion_id)
         FROM resultados_evaluaciones
         WHERE usuario_id = ?
         AND aprobado = 1
     ) AS aprobados,
-
     (
         SELECT COUNT(*)
         FROM certificados_usuario
@@ -239,14 +232,17 @@ router.post('/api/login', async (req, res) => {
     ) AS tiene_certificado
         `;
 
-        const [results2] = await db.query(sqlCheck, [req.session.usuarioID, req.session.usuarioID]);
+        const [results2] = await db.query(
+            sqlCheck,
+            [req.session.usuarioID, req.session.usuarioID]
+        );
 
         let destino = "/dashboard";
 
         if (results2.length > 0) {
-    const total = results2[0].total || 0;
-    const aprobados = results2[0].aprobados || 0;
-    const tieneCertificado = results2[0].tiene_certificado > 0;
+            const total = results2[0].total || 0;
+            const aprobados = results2[0].aprobados || 0;
+            const tieneCertificado = results2[0].tiene_certificado > 0;
 
             if (tieneCertificado) {
                 destino = "/dashboard";
@@ -274,7 +270,7 @@ router.post('/api/login', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔥 ERROR LOGIN COMPLETO:', error);
+        console.error('ERROR LOGIN COMPLETO:', error);
         return res.status(500).json({
             success: false,
             message: 'Error interno del servidor',
@@ -284,11 +280,20 @@ router.post('/api/login', async (req, res) => {
 });
 
 // ============================================
-// 🔥 /api/me (ACTUALIZADO CON CONTEOS MIGRADOS)
+// /api/me (ACTUALIZADO CON CONTEOS MIGRADOS)
 // ============================================
 
 router.get('/api/me', proteger, async (req, res) => {
     try {
+
+        // Evitar respuestas de autenticación almacenadas
+        // en caché al consultar los datos del usuario.
+
+        res.setHeader(
+            'Cache-Control',
+            'no-store, no-cache, must-revalidate, private'
+        );
+
         const db = req.app.get('db');
         const usuario_id = req.session.usuarioID;
 
@@ -313,20 +318,19 @@ router.get('/api/me', proteger, async (req, res) => {
                 u.cambio_password,
                 e.foto,
                 r.nombre as rol,
-                
+
                 /* Datos de progreso individuales */
                 (SELECT COUNT(DISTINCT capitulo_id) FROM preguntas_induccion) as total,
                 (SELECT COUNT(DISTINCT capitulo_id) FROM resultados_evaluaciones WHERE usuario_id = ? AND aprobado = 1) as aprobados,
                 (SELECT COUNT(*) FROM certificados_usuario WHERE usuario_id = ?) as tiene_certificado,
-                
-                /* 📊 Conteos analíticos globales para las tarjetas del Dashboard */
+
+                /* Conteos analíticos globales para las tarjetas del Dashboard */
                 (SELECT COUNT(*) FROM empleados WHERE activo = 'SI') as total_empleados_activos,
                 (SELECT COUNT(*) FROM usuarios WHERE bloqueado = 0) as total_usuarios_sistema,
                 (SELECT COUNT(*)
 FROM capacitaciones
 WHERE estado = 'ACTIVO') AS total_capacitaciones,
                 (SELECT COUNT(*) FROM certificados_usuario) as total_certificados_emitidos
-
             FROM usuarios u
             JOIN empleados e ON u.empleado_id = e.id
             LEFT JOIN cargos c ON e.cargo_id = c.id
@@ -336,7 +340,10 @@ WHERE estado = 'ACTIVO') AS total_capacitaciones,
             WHERE u.id = ?
         `;
 
-        const [results] = await db.query(sql, [usuario_id, usuario_id, usuario_id]);
+        const [results] = await db.query(
+            sql,
+            [usuario_id, usuario_id, usuario_id]
+        );
 
         if (results.length === 0) {
             return res.json({ success: false });
@@ -367,20 +374,20 @@ WHERE estado = 'ACTIVO') AS total_capacitaciones,
         }
 
         // =========================================
-// VALIDAR DOCUMENTOS OBLIGATORIOS
-// =========================================
+        // VALIDAR DOCUMENTOS OBLIGATORIOS
+        // =========================================
 
-if (redirect === "/dashboard") {
+        if (redirect === "/dashboard") {
 
-    const pendientes = await tieneDocumentosPendientes(
-        db,
-        req.session.empleadoID
-    );
+            const pendientes = await tieneDocumentosPendientes(
+                db,
+                req.session.empleadoID
+            );
 
-    if (pendientes) {
-        redirect = "/documentos-lectura";
-    }
-}
+            if (pendientes) {
+                redirect = "/documentos-lectura";
+            }
+        }
 
         res.json({
             success: true,
@@ -397,13 +404,13 @@ if (redirect === "/dashboard") {
         });
 
     } catch (error) {
-        console.error("🔥 ERROR EN /api/me:", error);
+        console.error("ERROR EN /api/me:", error);
         res.status(500).json({ success: false });
     }
 });
 
 // ============================================
-// 🔥 RECUPERAR PASSWORD TOKEN (CORREGIDO)
+// RECUPERAR PASSWORD TOKEN (CORREGIDO)
 // ============================================
 
 router.post('/api/recuperar', async (req, res) => {
@@ -428,6 +435,7 @@ router.post('/api/recuperar', async (req, res) => {
         const [results] = await db.query(sql, [documento]);
 
         // Respuesta genérica si no existe (seguridad)
+
         if (results.length === 0) {
             return res.json({
                 success: true,
@@ -454,7 +462,9 @@ router.post('/api/recuperar', async (req, res) => {
         const baseUrl = process.env.BASE_URL || 'https://procesadosmargaritasas.com';
         const resetLink = `${baseUrl}/reset/${token}`;
 
-        // Envío de correo — si falla, se registra pero NO se devuelve 500 al cliente
+        // Envío de correo — si falla, se registra
+        // pero NO se devuelve 500 al cliente.
+
         try {
             await transporter.sendMail({
                 from: `"Procesados Margarita SAS" <${process.env.EMAIL_USER}>`,
@@ -476,26 +486,31 @@ router.post('/api/recuperar', async (req, res) => {
                 `
             });
 
-            console.log(`✅ Correo de recuperación enviado a ${usuario.email}`);
+            console.log(`Correo de recuperación enviado a ${usuario.email}`);
 
         } catch (emailError) {
-            console.error('🔥 ERROR EMAIL (pero respondemos OK por seguridad):', emailError.message);
+            console.error(
+                'ERROR EMAIL (pero respondemos OK por seguridad):',
+                emailError.message
+            );
 
-            // Limpiar el token si el correo no se pudo enviar
+            // Limpiar el token si el correo no se pudo enviar.
+
             await db.query(
                 `UPDATE usuarios SET token_reset = NULL, token_expira = NULL WHERE id = ?`,
                 [usuario.id]
             );
         }
 
-        // Respuesta uniforme: siempre success para no revelar info
+        // Respuesta uniforme: siempre success para no revelar info.
+
         return res.json({
             success: true,
             message: 'Si la cuenta existe se enviará un correo.'
         });
 
     } catch (error) {
-        console.error('🔥 ERROR RECUPERAR:', error);
+        console.error('ERROR RECUPERAR:', error);
         return res.status(500).json({
             success: false,
             message: 'Error interno del servidor'
@@ -504,7 +519,7 @@ router.post('/api/recuperar', async (req, res) => {
 });
 
 // ============================================
-// 🔥 CAMBIAR PASSWORD LOGUEADO
+// CAMBIAR PASSWORD LOGUEADO
 // ============================================
 
 router.post('/api/cambiar-password', proteger, async (req, res) => {
@@ -543,7 +558,7 @@ router.post('/api/cambiar-password', proteger, async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔥 ERROR CAMBIAR PASSWORD:', error);
+        console.error('ERROR CAMBIAR PASSWORD:', error);
         res.status(500).json({
             success: false,
             message: 'Error interno del servidor'
@@ -552,26 +567,37 @@ router.post('/api/cambiar-password', proteger, async (req, res) => {
 });
 
 // ============================================
-// 🔥 LOGOUT UNIFICADO (COMPATIBLE CON FETCH JSON)
+// LOGOUT UNIFICADO (COMPATIBLE CON FETCH JSON)
 // ============================================
 
 const limpiarSesionCompleta = (req, res) => {
-    console.log('🔥 Destruyendo sesión en backend...');
-
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader(
+        'Cache-Control',
+        'no-store, no-cache, must-revalidate, private'
+    );
 
     req.session.destroy(err => {
         if (err) {
             console.error("Error destruyendo req.session:", err);
-            return res.status(500).json({ success: false, message: 'No se pudo cerrar la sesión' });
+            return res.status(500).json({
+                success: false,
+                message: 'No se pudo cerrar la sesión'
+            });
         }
 
-        console.log('✅ Sesión eliminada de memoria del servidor.');
+        console.log('[Auth] Sesión cerrada.');
 
         res.clearCookie('connect.sid', { path: '/' });
 
-        if (req.xhr || req.headers.accept?.includes('json') || req.originalUrl.includes('/api/')) {
-            return res.json({ success: true, redirect: '/login' });
+        if (
+            req.xhr ||
+            req.headers.accept?.includes('json') ||
+            req.originalUrl.includes('/api/')
+        ) {
+            return res.json({
+                success: true,
+                redirect: '/login'
+            });
         }
 
         res.redirect('/login');
@@ -582,7 +608,7 @@ router.all('/api/logout', limpiarSesionCompleta);
 router.all('/logout', limpiarSesionCompleta);
 
 // ============================================
-// 🔥 RESET PASSWORD TOKEN
+// RESET PASSWORD TOKEN
 // ============================================
 
 router.post('/api/reset-password', async (req, res) => {
@@ -625,7 +651,7 @@ router.post('/api/reset-password', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('🔥 ERROR RESET PASSWORD:', error);
+        console.error('ERROR RESET PASSWORD:', error);
         res.status(500).json({
             success: false,
             message: 'Error interno del servidor'

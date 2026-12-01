@@ -8,6 +8,19 @@ const path = require('path');
 
 const router = express.Router();
 
+// Proteger únicamente las rutas de este módulo.
+router.use('/nomina/prestamos', (req, res, next) => {
+    if (!req.session || !req.session.usuarioID) {
+        if (req.method === 'GET' && req.path === '/') return res.redirect('/login');
+        return res.status(401).json({ ok: false, error: 'La sesión del usuario no es válida.' });
+    }
+    const rol = String(req.session.rol || '').trim().toLowerCase();
+    if (!['superadmin', 'admin', 'administrador'].includes(rol)) {
+        return res.status(403).json({ ok: false, error: 'No autorizado.' });
+    }
+    next();
+});
+
 /* ============================================================
    PÁGINA PRINCIPAL DE PRÉSTAMOS
    ============================================================ */
@@ -810,8 +823,8 @@ router.get('/nomina/prestamos/lista', async (req, res) => {
                     SELECT c.id
                     FROM nomina_prestamos_cuotas c
                     WHERE c.prestamo_id = p.id
-                    AND c.estado = 'PENDIENTE'
-                    ORDER BY c.fecha_programada ASC
+                    AND c.estado IN ('PENDIENTE', 'VENCIDA')
+                    ORDER BY c.fecha_programada ASC, c.numero_cuota ASC
                     LIMIT 1
                 ) AS proxima_cuota_id,
 
@@ -819,8 +832,8 @@ router.get('/nomina/prestamos/lista', async (req, res) => {
                     SELECT c.numero_cuota
                     FROM nomina_prestamos_cuotas c
                     WHERE c.prestamo_id = p.id
-                    AND c.estado = 'PENDIENTE'
-                    ORDER BY c.fecha_programada ASC
+                    AND c.estado IN ('PENDIENTE', 'VENCIDA')
+                    ORDER BY c.fecha_programada ASC, c.numero_cuota ASC
                     LIMIT 1
                 ) AS proxima_cuota_numero,
 
@@ -828,8 +841,8 @@ router.get('/nomina/prestamos/lista', async (req, res) => {
                     SELECT c.fecha_programada
                     FROM nomina_prestamos_cuotas c
                     WHERE c.prestamo_id = p.id
-                    AND c.estado = 'PENDIENTE'
-                    ORDER BY c.fecha_programada ASC
+                    AND c.estado IN ('PENDIENTE', 'VENCIDA')
+                    ORDER BY c.fecha_programada ASC, c.numero_cuota ASC
                     LIMIT 1
                 ) AS proxima_cuota_fecha,
 
@@ -1395,7 +1408,7 @@ if (saldoActual <= 0) {
     });
 }
 
-        if (saldoActual <= 0) {
+        if (valorPago > saldoActual + 0.000001) {
 
             await connection.rollback();
             connection.release();
@@ -1404,7 +1417,7 @@ if (saldoActual <= 0) {
             return res.status(400).json({
                 ok: false,
                 error:
-                    'El préstamo ya no tiene saldo pendiente.'
+                    'El saldo de la cuota supera el saldo del préstamo. Revise la conciliación.'
             });
         }
 
@@ -1468,7 +1481,7 @@ if (saldoActual <= 0) {
                 ?,
                 ?,
                 'PAGO_CUOTA',
-                NOW(),
+                ?,
                 ?,
                 ?,
                 ?,
@@ -1480,6 +1493,7 @@ if (saldoActual <= 0) {
         `, [
             prestamoId,
             cuotaId,
+            `${fecha_pago} 00:00:00`,
             valorPago,
             Number(cuota.valor_capital || 0),
             Number(cuota.valor_interes || 0),
@@ -3998,28 +4012,28 @@ router.post('/nomina/prestamos', async (req, res) => {
             });
         }
 
-        if (!valor_prestamo || Number(valor_prestamo) <= 0) {
+        if (!Number.isFinite(Number(valor_prestamo)) || Number(valor_prestamo) <= 0) {
             return res.status(400).json({
                 ok: false,
                 error: 'El valor del préstamo debe ser mayor que cero.'
             });
         }
 
-        if (!medio_desembolso) {
+        if (!['TRANSFERENCIA', 'EFECTIVO'].includes(medio_desembolso)) {
             return res.status(400).json({
                 ok: false,
                 error: 'Debe seleccionar el medio de desembolso.'
             });
         }
 
-        if (!periodicidad) {
+        if (!['QUINCENAL', 'MENSUAL'].includes(periodicidad)) {
             return res.status(400).json({
                 ok: false,
                 error: 'Debe seleccionar la periodicidad.'
             });
         }
 
-        if (!valor_cuota || Number(valor_cuota) <= 0) {
+        if (!Number.isFinite(Number(valor_cuota)) || Number(valor_cuota) <= 0) {
             return res.status(400).json({
                 ok: false,
                 error: 'El valor de la cuota debe ser mayor que cero.'
@@ -4041,6 +4055,7 @@ router.post('/nomina/prestamos', async (req, res) => {
             if (
                 porcentaje_interes === undefined ||
                 porcentaje_interes === null ||
+                !Number.isFinite(Number(porcentaje_interes)) ||
                 Number(porcentaje_interes) <= 0
             ) {
                 return res.status(400).json({

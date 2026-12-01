@@ -140,6 +140,7 @@
                             <option value="APROBADA">Aprobada</option>
                             <option value="RECHAZADA">Rechazada</option>
                             <option value="ANULADA">Anulada</option>
+                            <option value="PROCESADA">Procesada</option>
                         </select>
                     </div>
                     <div class="novedad-filtro">
@@ -283,6 +284,9 @@
                         <div id="historialTablaWrapper" style="display:none;">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span id="contadorHistorial" class="text-muted" style="font-size: 13px;">0 novedades</span>
+                                <button type="button" id="btnExportarHistorial" class="btn-novedad-secondary" title="Exportar historial a CSV">
+                                    <i class="fas fa-file-export"></i> Exportar
+                                </button>
                             </div>
                             <table class="novedades-table">
                                 <thead>
@@ -343,7 +347,7 @@
                             <small class="text-muted">PDF, JPG, PNG, DOC (Máx. 5 MB)</small>
                         </div>
                         <input type="file" id="soporteNovedad" class="d-none" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
-                        <div id="previsualizacionSoporte" class="alert alert-secondary d-flex align-items-center justify-content-between" style="display:none;">
+                        <div id="previsualizacionSoporte" class="alert alert-secondary align-items-center justify-content-between" style="display:none;">
                             <div>
                                 <i class="fas fa-file me-2"></i>
                                 <strong id="soporteNombreArchivo">-</strong>
@@ -405,7 +409,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn-novedad-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" id="btnConfirmarCierrePeriodo" class="btn-novedad-primary">
+                    <button type="button" id="btnConfirmarCierrePeriodo" class="btn-novedad-primary" disabled>
                         <i class="fas fa-lock"></i> Ejecutar Cierre
                     </button>
                 </div>
@@ -431,7 +435,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn-novedad-secondary" data-bs-dismiss="modal">Cerrar</button>
-                    <a href="#" id="detalleBtnSoporte" class="btn-novedad-primary" target="_blank" style="display: none;">
+                    <a href="#" id="detalleBtnSoporte" class="btn-novedad-primary" target="_blank" rel="noopener noreferrer" style="display: none;">
                         <i class="fas fa-paperclip"></i> Ver Soporte
                     </a>
                 </div>
@@ -444,7 +448,7 @@
     <script src="/js/sidebar.js"></script>
     <script src="/js/novedades-tipos.js"></script>
     <script src="/js/nomina-novedades.js"></script>
-    <script src="/js/historial.js?v=3"></script>
+    <script src="/js/historial.js?v=4"></script>
 
 </body>
 </html>
