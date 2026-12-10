@@ -905,10 +905,16 @@ async function consultarValoresEmpleado() {
 // NAVEGACIÓN ENTRE PASOS
 // ==========================================
 
+
 function mostrarPaso(numero) {
 
     const paso1 = document.querySelector('.layout-liquidacion');
     const paso2 = document.getElementById('contenidoPaso2');
+    const paso3 = document.getElementById('contenidoPaso3');
+
+    paso1.hidden = numero !== 1;
+    paso2.hidden = numero !== 2;
+    paso3.hidden = numero !== 3;
 
     const indicadores = [
         'indicadorPaso1',
@@ -916,9 +922,6 @@ function mostrarPaso(numero) {
         'indicadorPaso3',
         'indicadorPaso4'
     ];
-
-    paso1.hidden = numero !== 1;
-    paso2.hidden = numero !== 2;
 
     indicadores.forEach((id, indice) => {
 
@@ -1646,13 +1649,240 @@ document.getElementById('totalDeduccionesPreliquidacion').textContent =
     });
 }
 
-    // Mostrar automáticamente el paso 2.
+
+// =============================================
+// PASAR AL PASO 3: CONFIRMACIÓN DEL PAGO
+// =============================================
+
+const btnContinuarPago = document.getElementById('btnContinuarPaso3');
+
+btnContinuarPago.disabled = false;
+
+btnContinuarPago.onclick = () => {
+
+    const novedadesConfirmacion = novedades.map(novedad => {
+
+        const valor = Number(
+            novedad.valor_devengado ??
+            novedad.valor_descuento ??
+            novedad.valor ??
+            0
+        );
+
+        return `
+            <tr>
+                <td>${novedad.tipo || 'Novedad'}</td>
+                <td>${novedad.fecha_inicio || '-'}</td>
+                <td>${novedad.fecha_fin || '-'}</td>
+                <td>${novedad.tratamiento || 'Sin especificar'}</td>
+                <td class="text-end">${moneda(valor)}</td>
+            </tr>
+        `;
+    }).join('');
+
+    const distribucionHTML = distribucionPrestamos.length
+        ? distribucionPrestamos.map((item, index) => `
+            <tr>
+                <td>${formatearFechaPrestamo(
+                    prestamosEmpleado[index].fecha_prestamo
+                )}</td>
+                <td>${moneda(item.saldo_anterior)}</td>
+                <td>${moneda(item.valor_aplicado)}</td>
+                <td>${moneda(item.saldo_nuevo)}</td>
+            </tr>
+        `).join('')
+        : `
+            <tr>
+                <td colspan="4" class="text-center">
+                    No se aplicaron descuentos de préstamos.
+                </td>
+            </tr>
+        `;
+
+    const totalPrestamos = Number(descuentoPrestamos || 0);
+    const totalFinalDeducciones = Number(totalDeducciones);
+    const netoFinal = Number(netoPagar);
+
+    const saludPension = descuentoSalud + descuentoPension;
+    const otrasDeducciones = Math.max(
+        0,
+        totalDeduccionesBase - saludPension
+    );
+
+    const contenedor = document.getElementById(
+        'resumenConfirmacionPago'
+    );
+
+    contenedor.innerHTML = `
+
+        <div class="liq-confirmacion-colaborador">
+            <div>
+                <span>COLABORADOR</span>
+                <strong>${data.empleado.nombre}</strong>
+                <small>
+                    Documento: ${data.empleado.numero_documento}
+                </small>
+            </div>
+
+            <div>
+                <span>PERÍODO LIQUIDADO</span>
+                <strong>
+                    ${data.periodo.inicio} al ${data.periodo.fin}
+                </strong>
+            </div>
+
+            <div>
+                <span>VINCULACIÓN</span>
+                <strong>${data.contrato.tipo_vinculacion}</strong>
+            </div>
+        </div>
+
+        <div class="liq-confirmacion-seccion">
+            <h4>
+                <i class="fas fa-arrow-trend-up"></i>
+                Devengados
+            </h4>
+
+            <div class="liq-confirmacion-fila">
+                <span>Salario del período</span>
+                <strong>${moneda(calculo.salario_periodo)}</strong>
+            </div>
+
+            <div class="liq-confirmacion-fila">
+                <span>Auxilio de transporte</span>
+                <strong>${moneda(calculo.auxilio_transporte)}</strong>
+            </div>
+
+            <div class="liq-confirmacion-fila">
+                <span>Otros devengados, variables, extras y recargos</span>
+                <strong>${moneda(calculo.otros_devengados)}</strong>
+            </div>
+
+            <div class="liq-confirmacion-total verde">
+                <span>Total devengado</span>
+                <strong>${moneda(totalDevengados)}</strong>
+            </div>
+        </div>
+
+        <div class="liq-confirmacion-seccion">
+            <h4>
+                <i class="fas fa-arrow-trend-down"></i>
+                Deducciones
+            </h4>
+
+            ${descuentoSalud > 0 ? `
+                <div class="liq-confirmacion-fila">
+                    <span>Salud (${porcentajeSalud}%)</span>
+                    <strong>${moneda(descuentoSalud)}</strong>
+                </div>
+            ` : ''}
+
+            ${descuentoPension > 0 ? `
+                <div class="liq-confirmacion-fila">
+                    <span>Pensión (${porcentajePension}%)</span>
+                    <strong>${moneda(descuentoPension)}</strong>
+                </div>
+            ` : ''}
+
+            ${otrasDeducciones > 0 ? `
+                <div class="liq-confirmacion-fila">
+                    <span>Otras deducciones de nómina</span>
+                    <strong>${moneda(otrasDeducciones)}</strong>
+                </div>
+            ` : ''}
+
+            <div class="liq-confirmacion-fila">
+                <span>Descuento de préstamos</span>
+                <strong>${moneda(totalPrestamos)}</strong>
+            </div>
+
+            <div class="liq-confirmacion-total rojo">
+                <span>Total deducciones</span>
+                <strong>${moneda(totalFinalDeducciones)}</strong>
+            </div>
+        </div>
+
+        <div class="liq-confirmacion-seccion">
+            <h4>
+                <i class="fas fa-clipboard-list"></i>
+                Detalle de novedades aplicadas
+            </h4>
+
+            ${novedades.length ? `
+                <div class="table-responsive liq-tabla-contenedor">
+                    <table class="table liq-tabla">
+                        <thead>
+                            <tr>
+                                <th>Concepto</th>
+                                <th>Inicio</th>
+                                <th>Fin</th>
+                                <th>Tratamiento</th>
+                                <th class="text-end">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>${novedadesConfirmacion}</tbody>
+                    </table>
+                </div>
+            ` : `
+                <div class="liq-vacio">
+                    <strong>No hay novedades aprobadas</strong>
+                    <span>No se aplicaron novedades en este período.</span>
+                </div>
+            `}
+        </div>
+
+        <div class="liq-confirmacion-seccion">
+            <h4>
+                <i class="fas fa-hand-holding-dollar"></i>
+                Distribución de descuentos de préstamos
+            </h4>
+
+            <div class="table-responsive liq-tabla-contenedor">
+                <table class="table liq-tabla">
+                    <thead>
+                        <tr>
+                            <th>Fecha del préstamo</th>
+                            <th>Saldo anterior</th>
+                            <th>Descuento aplicado</th>
+                            <th>Nuevo saldo</th>
+                        </tr>
+                    </thead>
+                    <tbody>${distribucionHTML}</tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="liq-confirmacion-neto">
+            <div>
+                <span>VALOR DEFINITIVO A PAGAR</span>
+                <small>
+                    Total devengado menos todas las deducciones.
+                </small>
+            </div>
+            <strong>${moneda(netoFinal)}</strong>
+        </div>
+    `;
+
+    // La fecha de pago inicia con la fecha actual local.
+    const hoy = new Date();
+    const fechaLocal = [
+        hoy.getFullYear(),
+        String(hoy.getMonth() + 1).padStart(2, '0'),
+        String(hoy.getDate()).padStart(2, '0')
+    ].join('-');
+
+    document.getElementById('fechaPago').value = fechaLocal;
+
+    mostrarPaso(3);
+};
+
 mostrarPaso(2);
 
 panel.scrollIntoView({
     behavior: 'smooth',
     block: 'start'
 });
+
 }
 
 
@@ -1676,7 +1906,13 @@ document.getElementById('btnVolverPaso1')
     });
 
 // El paso 3 todavía está en construcción.
-document.getElementById('btnContinuarPaso3').disabled = true;
+document.getElementById('btnVolverPaso2')
+    .addEventListener('click', () => {
+        mostrarPaso(2);
+    });
+
+// El registro definitivo se conectará al endpoint de pagos.
+document.getElementById('btnConfirmarPago').disabled = true;
 
     console.log('Interfaz de liquidación lista.');
 

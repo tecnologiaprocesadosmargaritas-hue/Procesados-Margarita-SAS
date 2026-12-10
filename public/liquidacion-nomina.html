@@ -575,6 +575,87 @@
 </div>
 
 
+<!-- =========================================
+     PASO 3: CONFIRMAR Y REGISTRAR PAGO
+========================================= -->
+
+<div id="contenidoPaso3" hidden>
+
+    <div class="panel-liquidacion">
+
+        <div class="panel-titulo">
+            <div class="panel-icono verde">
+                <i class="fas fa-money-check-dollar"></i>
+            </div>
+            <div>
+                <h3>Confirmación del pago</h3>
+                <p>
+                    Verifica el valor definitivo y registra la información
+                    del pago realizado al colaborador.
+                </p>
+            </div>
+        </div>
+
+        <div id="resumenConfirmacionPago"></div>
+
+        <div class="liq-formulario-pago">
+            <h4><i class="fas fa-receipt"></i> Información del pago</h4>
+
+            <div class="formulario-grid">
+
+                <div class="campo-nomina">
+                    <label for="fechaPago">Fecha de pago</label>
+                    <input type="date" id="fechaPago" required>
+                </div>
+
+                <div class="campo-nomina">
+                    <label for="metodoPago">Método de pago</label>
+                    <select id="metodoPago" required>
+                        <option value="">Seleccionar método</option>
+                        <option value="TRANSFERENCIA">Transferencia bancaria</option>
+                        <option value="EFECTIVO">Efectivo</option>
+                        <option value="CHEQUE">Cheque</option>
+                    </select>
+                </div>
+
+                <div class="campo-nomina campo-pago-referencia">
+                    <label for="referenciaPago">
+                        Referencia o número de comprobante
+                    </label>
+                    <input
+                        type="text"
+                        id="referenciaPago"
+                        maxlength="100"
+                        placeholder="Número de transacción o referencia"
+                    >
+                </div>
+
+            </div>
+
+            <p class="ayuda-campo">
+                La referencia es opcional. Puedes registrarla cuando exista
+                un comprobante o número de transacción.
+            </p>
+        </div>
+
+        <div class="acciones-pasos">
+            <button type="button" id="btnVolverPaso2">
+                <i class="fas fa-arrow-left"></i>
+                Volver a revisar
+            </button>
+
+            <button type="button" id="btnConfirmarPago">
+                <i class="fas fa-lock"></i>
+                Confirmar y registrar pago
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+
+
     </main>
 
 

@@ -8,6 +8,50 @@ const {
 } = require('../middlewares/auth');
 
 // =========================================================
+// VALIDAR DATOS DE PRELIQUIDACIÓN
+// =========================================================
+
+function validarDatosPreliquidacion(datos) {
+
+    const {
+        empleado_id,
+        contrato_id,
+        inicio,
+        fin,
+        tramos = []
+    } = datos;
+
+    const formatoFecha = /^\d{4}-\d{2}-\d{2}$/;
+
+    if (
+        !Number.isInteger(Number(empleado_id)) ||
+        Number(empleado_id) <= 0 ||
+        !Number.isInteger(Number(contrato_id)) ||
+        Number(contrato_id) <= 0 ||
+        !formatoFecha.test(inicio || '') ||
+        !formatoFecha.test(fin || '') ||
+        inicio > fin ||
+        !Array.isArray(tramos)
+    ) {
+        return {
+            valido: false,
+            mensaje: 'Los datos del período o del empleado no son válidos.'
+        };
+    }
+
+    return {
+        valido: true,
+        datos: {
+            empleado_id: Number(empleado_id),
+            contrato_id: Number(contrato_id),
+            inicio,
+            fin,
+            tramos
+        }
+    };
+}
+
+// =========================================================
 // 🔎 BÚSQUEDA DE EMPLEADOS PARA LIQUIDACIÓN
 // =========================================================
 
@@ -626,6 +670,10 @@ p.cantidad_horas AS horas_permiso,
         t.categoria,
 
         a.tipo_ausencia
+        ,
+ant.valor_solicitado AS anticipo_solicitado,
+ant.valor_aprobado AS anticipo_aprobado,
+ant.estado_solicitud AS estado_anticipo
 
     FROM nomina_novedades n
 
@@ -637,6 +685,9 @@ p.cantidad_horas AS horas_permiso,
 
         LEFT JOIN nomina_novedades_permisos p
     ON p.novedad_id = n.id
+
+    LEFT JOIN nomina_novedades_anticipos_salario ant
+    ON ant.novedad_id = n.id
 
     WHERE n.empleado_id = ?
       AND n.estado = 'APROBADA'
@@ -859,7 +910,7 @@ for (const novedad of novedadesAprobadas) {
 
         // AUSENCIA JUSTIFICADA
         if (
-            codigo === 'ASISTENCIA' &&
+            codigo === 'AUSENCIA' &&
             novedad.tipo_ausencia === 'JUSTIFICADA'
         ) {
             tratamiento = 'SIN_DESCUENTO_JUSTIFICADA';
@@ -867,7 +918,7 @@ for (const novedad of novedadesAprobadas) {
 
         // AUSENCIA INJUSTIFICADA
 else if (
-    codigo === 'ASISTENCIA' &&
+    codigo === 'AUSENCIA' &&
     novedad.tipo_ausencia === 'INJUSTIFICADA'
 ) {
     const fechaInicio = String(novedad.fecha_inicio).substring(0, 10);
@@ -1315,6 +1366,84 @@ if (tieneBaseSeguridadSocial) {
 
 
 // =============================================
+// CONSULTAR CUOTAS DE PRÉSTAMOS DEL PERÍODO
+// Solo lectura. No aplica descuentos automáticamente.
+// =============================================
+
+const [cuotasPrestamos] = await db.query(`
+    SELECT
+        p.id AS prestamo_id,
+        p.valor_prestamo,
+        p.saldo_pendiente AS saldo_pendiente_prestamo,
+        p.fecha_prestamo,
+
+        c.id AS cuota_id,
+        c.numero_cuota,
+        c.fecha_programada,
+        c.valor_capital,
+        c.valor_interes,
+        c.valor_cuota,
+        c.estado AS estado_cuota,
+
+        GREATEST(
+            c.valor_cuota - COALESCE(
+                (
+                    SELECT SUM(m.valor)
+                    FROM nomina_prestamos_movimientos m
+                    WHERE m.cuota_id = c.id
+                      AND m.tipo_movimiento IN (
+                          'PAGO_CUOTA',
+                          'ABONO_EXTRAORDINARIO',
+                          'DESCUENTO_NOMINA'
+                      )
+                ),
+                0
+            ),
+            0
+        ) AS saldo_cuota
+
+    FROM nomina_prestamos p
+
+    INNER JOIN nomina_prestamos_cuotas c
+        ON c.prestamo_id = p.id
+
+    WHERE p.empleado_id = ?
+      AND p.estado = 'ACTIVO'
+      AND c.estado IN ('PENDIENTE', 'VENCIDA')
+      AND c.fecha_programada BETWEEN ? AND ?
+      AND p.saldo_pendiente > 0
+
+    ORDER BY
+        c.fecha_programada ASC,
+        p.id ASC,
+        c.numero_cuota ASC
+`, [empleado_id, inicio, fin]);
+
+const detallePrestamos = cuotasPrestamos
+    .filter(c => Number(c.saldo_cuota) > 0)
+    .map(c => ({
+        prestamo_id: c.prestamo_id,
+        cuota_id: c.cuota_id,
+        numero_cuota: c.numero_cuota,
+        fecha_programada: c.fecha_programada,
+        valor_cuota: Number(c.valor_cuota),
+        saldo_cuota: Number(c.saldo_cuota),
+        saldo_pendiente_prestamo: Number(
+            c.saldo_pendiente_prestamo
+        ),
+
+        // Se muestra como propuesta.
+        // No significa que ya esté autorizado el descuento.
+        valor_propuesto: Math.min(
+            Number(c.saldo_cuota),
+            Number(c.saldo_pendiente_prestamo)
+        ),
+
+        seleccionado: false
+    }));
+
+
+// =============================================
 // TOTALES DE LA PRELIQUIDACIÓN
 // =============================================
 
@@ -1387,6 +1516,15 @@ novedades: {
     total: detalleNovedades.length,
     detalle: detalleNovedades,
     pendientes_calculo: novedadesPendientesCalculo
+},
+
+prestamos: {
+    total_cuotas: detallePrestamos.length,
+    saldo_total: detallePrestamos.reduce(
+        (total, p) => total + p.saldo_cuota,
+        0
+    ),
+    detalle: detallePrestamos
 },
 
 estado: 'PRELIQUIDACION'

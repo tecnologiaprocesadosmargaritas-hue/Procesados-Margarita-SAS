@@ -1240,3 +1240,279 @@
     }
 }
 
+
+/* =========================================
+   PASO 3 - CONFIRMACIÓN DEL PAGO
+========================================= */
+
+.liq-confirmacion-colaborador {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 15px;
+    padding: 20px;
+    margin-bottom: 25px;
+    background: #f1f6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 14px;
+}
+
+.liq-confirmacion-colaborador span,
+.liq-confirmacion-colaborador strong,
+.liq-confirmacion-colaborador small {
+    display: block;
+}
+
+.liq-confirmacion-colaborador span {
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.liq-confirmacion-colaborador strong {
+    color: #172554;
+    font-size: 13px;
+}
+
+.liq-confirmacion-colaborador small {
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.liq-confirmacion-seccion {
+    margin-bottom: 25px;
+}
+
+.liq-confirmacion-seccion h4 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #172554;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.liq-confirmacion-seccion h4 i {
+    color: #2563eb;
+}
+
+.liq-confirmacion-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 16px;
+    border-bottom: 1px solid #edf1f5;
+    font-size: 12px;
+}
+
+.liq-confirmacion-fila span {
+    color: #475569;
+}
+
+.liq-confirmacion-fila strong {
+    color: #172554;
+    white-space: nowrap;
+}
+
+.liq-confirmacion-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 17px;
+    margin-top: 10px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 13px;
+}
+
+.liq-confirmacion-total.verde {
+    color: #166534;
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+}
+
+.liq-confirmacion-total.rojo {
+    color: #be123c;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+}
+
+.liq-confirmacion-neto {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 15px;
+    background: linear-gradient(120deg, #064e3b, #15803d);
+    color: white;
+}
+
+.liq-confirmacion-neto span,
+.liq-confirmacion-neto small {
+    display: block;
+}
+
+.liq-confirmacion-neto span {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .7px;
+}
+
+.liq-confirmacion-neto small {
+    color: #bbf7d0;
+    font-size: 10px;
+    margin-top: 6px;
+}
+
+.liq-confirmacion-neto strong {
+    font-size: 27px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.liq-formulario-pago {
+    padding: 22px;
+    margin-top: 25px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fbfdff;
+}
+
+.liq-formulario-pago h4 {
+    color: #172554;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.liq-formulario-pago h4 i {
+    color: #2563eb;
+    margin-right: 8px;
+}
+
+.campo-pago-referencia {
+    grid-column: 1 / -1;
+}
+
+@media(max-width: 700px) {
+    .liq-confirmacion-colaborador {
+        grid-template-columns: 1fr;
+    }
+
+    .liq-confirmacion-neto {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .liq-confirmacion-neto strong {
+        font-size: 24px;
+    }
+}
+
+
+/* =========================================
+   BOTONES DE NAVEGACIÓN DE LIQUIDACIÓN
+========================================= */
+
+#btnVolverPaso1,
+#btnVolverPaso2,
+#btnContinuarPaso3 {
+    min-height: 46px;
+    padding: 0 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+/* BOTÓN VOLVER */
+
+#btnVolverPaso1,
+#btnVolverPaso2 {
+    color: #475569;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, .04);
+}
+
+#btnVolverPaso1:hover,
+#btnVolverPaso2:hover {
+    color: #1e40af;
+    background: #eff6ff;
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(37, 99, 235, .10);
+}
+
+/* BOTÓN CONTINUAR */
+
+#btnContinuarPaso3 {
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border: 1px solid #1d4ed8;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, .20);
+}
+
+#btnContinuarPaso3:hover:not(:disabled) {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 15px rgba(37, 99, 235, .25);
+}
+
+#btnContinuarPaso3:active,
+#btnVolverPaso1:active,
+#btnVolverPaso2:active {
+    transform: scale(.97);
+}
+
+/* ESTADO DESHABILITADO */
+
+#btnContinuarPaso3:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* CONTENEDOR DE BOTONES */
+
+.acciones-pasos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 25px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.acciones-pasos button {
+    min-height: 46px;
+    padding: 0 22px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+@media(max-width: 500px) {
+    .acciones-pasos {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .acciones-pasos button {
+        width: 100%;
+    }
+}
+
+
