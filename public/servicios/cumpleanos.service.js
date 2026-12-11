@@ -51,7 +51,7 @@ const CONFIG = Object.freeze({
     frecuenciaRevision: '* * * * *',
     diasAnticipacionMaximos: 60,
     diasProximosCumpleanos: 30,
-    horaPredeterminada: '08:00:00',
+    horaPredeterminada: '07:00:00',
     maximoMensaje: 10000,
     maximoObservaciones: 10000
 });
