@@ -10,6 +10,7 @@ const cron = require('node-cron');
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
+const { randomUUID } = require('crypto');
 // ============================================================
 // 01. CONFIGURACIÓN GENERAL
 // ============================================================
@@ -1518,19 +1519,19 @@ async function generarHTML(empleado, mensaje) {
 // ============================================================
 // 28. REFERENCIA ÚNICA DE FELICITACIÓN
 // ============================================================
-function generarReferencia(
-    empleadoId,
-    anio = obtenerAnioActual()
-) {
+function generarReferencia(empleadoId, empleado, manual = false) {
     empleadoId = validarEmpleadoId(empleadoId);
-    return `CUMPLEANOS-${empleadoId}-${anio}`;
+    const fecha = empleado.fecha_anual;
+    const hora = (validarHora(empleado.hora_envio) || CONFIG.horaPredeterminada).slice(0, 5).replace(':', '');
+    const modo = manual ? `-MANUAL-${randomUUID()}` : '';
+    return `CUMPLEANOS-${empleadoId}-${fecha}-${hora}${modo}-${fecha.slice(0, 4)}`;
 }
 // ============================================================
 // 29. CONSULTAR NOTIFICACIÓN EXISTENTE
 // ============================================================
 async function obtenerNotificacionExistente(
     conexion,
-    referencia
+    referencia, empleado
 ) {
     const [registros] = await conexion.execute(`
 
@@ -1548,8 +1549,11 @@ async function obtenerNotificacionExistente(
 
         FROM transformin_notificaciones
 
-        WHERE referencia_externa = ?
-
+        WHERE (
+            referencia_externa = ?
+            OR (referencia_externa = ? AND DATE_FORMAT(fecha_programada, '%Y-%m-%d %H:%i') = ?)
+            OR referencia_externa LIKE ?
+        )
         AND tipo = 'CUMPLEANOS'
 
         ORDER BY
@@ -1570,7 +1574,11 @@ async function obtenerNotificacionExistente(
 
         LIMIT 1
 
-    `, [referencia]);
+    `, [referencia,
+        `CUMPLEANOS-${empleado.empleado_id}-${empleado.fecha_anual.slice(0, 4)}`,
+        `${empleado.fecha_anual} ${(validarHora(empleado.hora_envio) || CONFIG.horaPredeterminada).slice(0, 5)}`,
+        referencia.replace(/-\d{4}$/, '-MANUAL-%-' + empleado.fecha_anual.slice(0, 4))
+    ]);
     return registros[0] || null;
 }
 // ============================================================
@@ -1750,9 +1758,8 @@ async function enviarFelicitacion(
         );
     }
     const manual = opciones.manual === true;
-    const referencia = generarReferencia(
-        empleadoId
-    );
+    const claveBloqueo = `CUMPLEANOS-${empleadoId}`;
+    const fechaInicio = fechaColombia();
     let conexion = await db.getConnection();
     let bloqueo = false;
     let notificacionId = null;
@@ -1763,7 +1770,7 @@ async function enviarFelicitacion(
         const [resultadoBloqueo] =
             await conexion.execute(
                 'SELECT GET_LOCK(?, 0) AS adquirido',
-                [referencia]
+                [claveBloqueo]
             );
         bloqueo =
             Number(resultadoBloqueo[0]?.adquirido) === 1;
@@ -1801,7 +1808,7 @@ async function enviarFelicitacion(
             );
         }
         if (
-            referencia !== generarReferencia(empleadoId)
+            fechaInicio !== fechaColombia()
         ) {
             return respuestaOmitida(
                 'La fecha del envío ha cambiado.'
@@ -1824,14 +1831,15 @@ async function enviarFelicitacion(
                 'Todavía no es la hora programada para el envío.'
             );
         }
-        const existente =
-            await obtenerNotificacionExistente(
-                conexion,
-                referencia
-            );
+        const referenciaAutomatica = generarReferencia(empleadoId, empleado);
+        const referencia = manual ? generarReferencia(empleadoId, empleado, true) : referenciaAutomatica;
+        // El reenvío manual explícito conserva los registros anteriores.
+        const existente = manual ? null : await obtenerNotificacionExistente(
+            conexion, referenciaAutomatica, empleado
+        );
         if (existente?.estado === 'ENVIADO') {
             return respuesta(
-                'La felicitación ya fue enviada durante este año.',
+                'La felicitación ya fue enviada para esta programación.',
                 {
                     duplicado: true,
                     enviado: false,
@@ -1895,7 +1903,9 @@ async function enviarFelicitacion(
         if (
             !empleadoActual.es_hoy ||
             !empleadoActual.felicitacion_activa ||
-            empleadoActual.email !== empleado.email
+            empleadoActual.email !== empleado.email ||
+            fechaInicio !== fechaColombia() ||
+            generarReferencia(empleadoId, empleadoActual) !== referenciaAutomatica
         ) {
             throw new Error(
                 'La configuración del colaborador cambió antes del envío.'
@@ -1978,7 +1988,7 @@ async function enviarFelicitacion(
                 const [liberacion] =
                     await conexion.execute(
                         'SELECT RELEASE_LOCK(?) AS liberado',
-                        [referencia]
+                        [claveBloqueo]
                     );
                 if (
                     Number(liberacion[0]?.liberado) !== 1
