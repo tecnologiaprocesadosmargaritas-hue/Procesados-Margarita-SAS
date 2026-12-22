@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="same-origin">
+    <title>Servicio al cliente | Procesados Margarita</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style1.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/tienda-recursos/compartidos/css/comercial-base.css">
+    <link rel="stylesheet" href="/tienda-recursos/modulos/servicio-cliente/servicio-cliente.css">
+</head>
+<body data-pagina="comercial-servicio-cliente" class="comercial-body">
+    <div id="sidebarContainer"></div>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <main id="contenidoComercial" class="comercial-main">
+        <header class="comercial-top">
+            <button id="btnOpenSidebar" type="button" aria-controls="sidebarContainer" aria-label="Abrir o cerrar menú lateral"><i class="fas fa-bars" aria-hidden="true"></i></button>
+            <nav aria-label="Ubicación"><a href="/comercial">Gestión Comercial</a> / Servicio al cliente</nav>
+        </header>
+        <section id="scInicio" class="sc-hero" aria-labelledby="scTitulo">
+            <div class="sc-hero-cabecera">
+                <div>
+                    <h1 id="scTitulo"><i class="fa-solid fa-headset" aria-hidden="true"></i> Servicio al cliente</h1>
+                    <p>Gestiona solicitudes de cancelación, devolución de artículos y reembolso de pedidos.</p>
+                </div>
+                <button id="scActualizar" type="button" disabled><i class="fa-solid fa-rotate" aria-hidden="true"></i> Actualizar</button>
+            </div>
+            <p id="scMensaje" role="status" aria-live="polite" hidden></p>
+            <p id="scFechaConsulta">Sin consulta realizada.</p>
+            <form id="scResumenFiltros" autocomplete="off" class="sc-resumen-filtros">
+                <fieldset id="scResumenControles" disabled>
+                    <legend>Período de las solicitudes</legend>
+                    <div class="sc-campo"><label for="scResumenDesde">Desde</label><input id="scResumenDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31"></div>
+                    <div class="sc-campo"><label for="scResumenHasta">Hasta</label><input id="scResumenHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31"></div>
+                    <button type="submit">Consultar indicadores</button>
+                    <button type="reset" class="sc-secundario">Todo el historial</button>
+                </fieldset>
+            </form>
+            <div class="sc-indicadores" id="scIndicadores" hidden aria-label="Indicadores de solicitudes">
+                <article><i class="fa-solid fa-ban" aria-hidden="true"></i><span>Cancelaciones pendientes</span><strong id="scIndicadorCancelacionesPendientes">—</strong></article>
+                <article><i class="fa-solid fa-check" aria-hidden="true"></i><span>Cancelaciones aprobadas</span><strong id="scIndicadorCancelacionesAprobadas">—</strong></article>
+                <article><i class="fa-solid fa-box-open" aria-hidden="true"></i><span>Devoluciones por atender</span><strong id="scIndicadorDevolucionesPendientes">—</strong></article>
+                <article><i class="fa-solid fa-box" aria-hidden="true"></i><span>Devoluciones completadas</span><strong id="scIndicadorDevolucionesCompletadas">—</strong></article>
+                <article><i class="fa-solid fa-wallet" aria-hidden="true"></i><span>Reembolsos por atender</span><strong id="scIndicadorReembolsosPendientes">—</strong></article>
+                <article><i class="fa-solid fa-money-bill-transfer" aria-hidden="true"></i><span>Reembolsos completados</span><strong id="scIndicadorReembolsosCompletados">—</strong></article>
+                <article class="sc-indicador-monto"><i class="fa-solid fa-coins" aria-hidden="true"></i><span>Monto de reembolsos completados (COP)</span><strong id="scIndicadorMontoReembolsos">—</strong></article>
+            </div>
+            <p class="sc-nota">Los indicadores se agrupan por fecha de creación de la solicitud; no representan el flujo de caja del período.</p>
+        </section>
+        <nav class="sc-navegacion" aria-label="Secciones de Servicio al cliente">
+            <div id="scPestanas" role="tablist" aria-label="Gestión de solicitudes">
+                <button id="scCancelacionesTab" type="button" role="tab" aria-selected="true" aria-controls="scCancelacionesPanel" tabindex="0"><i class="fa-solid fa-ban" aria-hidden="true"></i> Cancelaciones</button>
+                <button id="scDevolucionesTab" type="button" role="tab" aria-selected="false" aria-controls="scDevolucionesPanel" tabindex="-1"><i class="fa-solid fa-box-open" aria-hidden="true"></i> Devoluciones y reembolsos</button>
+                <button id="scPedidosTab" type="button" role="tab" aria-selected="false" aria-controls="scPedidosPanel" tabindex="-1"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Buscar pedido / Nueva solicitud</button>
+            </div>
+        </nav>
+<section id="scCancelacionesPanel" class="sc-panel" role="tabpanel" aria-labelledby="scCancelacionesTab" tabindex="0">
+    <div class="sc-panel-cabecera">
+        <div><h2 id="scCancelacionesTitulo">Cancelaciones</h2><p>Revisa las solicitudes del cliente y las registradas por administración.</p></div>
+        <button id="scCancelacionesExportar" class="sc-secundario" type="button" disabled><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Exportar Excel</button>
+    </div>
+    <p id="scCancelacionesMensaje" role="status" aria-live="polite" hidden></p>
+    <form id="scCancelacionesFiltros" autocomplete="off" class="sc-filtros">
+        <fieldset id="scCancelacionesControles" disabled>
+            <legend>Filtros</legend>
+            <div class="sc-campo"><label for="scCancelacionesBuscar">Número de pedido, cliente o correo</label><input id="scCancelacionesBuscar" name="buscar" type="search" maxlength="150"></div>
+            <div class="sc-campo"><label for="scCancelacionesPedidoId">ID interno del pedido</label><input id="scCancelacionesPedidoId" name="pedido_id" type="number" min="1" max="2147483647" step="1"></div>
+            <div class="sc-campo"><label for="scCancelacionesEstado">Estado</label><select id="scCancelacionesEstado" name="estado" ><option value="">Todos</option><option value="SOLICITADA">Solicitada</option><option value="APROBADA">Aprobada</option><option value="RECHAZADA">Rechazada</option><option value="RETIRADA">Retirada</option></select></div>
+            <div class="sc-campo"><label for="scCancelacionesActor">Solicitado por</label><select id="scCancelacionesActor" name="actor" ><option value="">Todos</option><option value="CLIENTE">Cliente</option><option value="ADMINISTRADOR">Administrador</option></select></div><div class="sc-campo"><label for="scCancelacionesResueltoPor">Resuelto por</label><select id="scCancelacionesResueltoPor" name="resuelto_por_tipo" ><option value="">Todos</option><option value="ADMINISTRADOR">Administrador</option><option value="SISTEMA">Sistema</option></select></div>
+            <div class="sc-campo"><label for="scCancelacionesDesde">Desde</label><input id="scCancelacionesDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31" ></div>
+            <div class="sc-campo"><label for="scCancelacionesHasta">Hasta</label><input id="scCancelacionesHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31" ></div>
+            <div class="sc-campo"><label for="scCancelacionesLimite">Registros por página</label><select id="scCancelacionesLimite" name="limite" ><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select></div>
+            <div class="sc-form-acciones"><button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar</button><button type="reset" class="sc-secundario">Limpiar filtros</button></div>
+        </fieldset>
+    </form>
+    <p id="scCancelacionesTotal" class="sc-total" role="status"></p>
+    <div class="comercial-tabla-contenedor sc-tabla" role="region" aria-label="Cancelaciones" tabindex="0">
+        <table id="scCancelacionesTabla">
+            <caption>Cancelaciones</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Actor</th><th scope="col">Estado</th><th scope="col">Estado del pedido</th><th scope="col">Motivo</th><th scope="col">Solicitud</th><th scope="col">Resolución</th><th scope="col">Acciones</th></tr></thead>
+            <tbody id="scCancelacionesFilas"><tr><td colspan="10">Pendiente de consulta.</td></tr></tbody>
+        </table>
+    </div>
+    <nav id="scCancelacionesPaginacion" class="sc-paginacion" aria-label="Paginación: Cancelaciones"></nav>
+</section><section id="scDevolucionesPanel" class="sc-panel" role="tabpanel" aria-labelledby="scDevolucionesTab" tabindex="0" hidden>
+    <div class="sc-panel-cabecera">
+        <div><h2 id="scDevolucionesTitulo">Devoluciones y reembolsos</h2><p>Consulta solicitudes, aprobaciones, recepción física y conciliación de reembolsos.</p></div>
+        <button id="scDevolucionesExportar" class="sc-secundario" type="button" disabled><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Exportar Excel</button>
+    </div>
+    <p id="scDevolucionesMensaje" role="status" aria-live="polite" hidden></p>
+    <form id="scDevolucionesFiltros" autocomplete="off" class="sc-filtros">
+        <fieldset id="scDevolucionesControles" disabled>
+            <legend>Filtros</legend>
+            <div class="sc-campo"><label for="scDevolucionesBuscar">Número de pedido, cliente o correo</label><input id="scDevolucionesBuscar" name="buscar" type="search" maxlength="150"></div>
+            <div class="sc-campo"><label for="scDevolucionesPedidoId">ID interno del pedido</label><input id="scDevolucionesPedidoId" name="pedido_id" type="number" min="1" max="2147483647" step="1"></div>
+            <div class="sc-campo"><label for="scDevolucionesEstado">Estado</label><select id="scDevolucionesEstado" name="estado" ><option value="">Todos</option><option value="SOLICITADA">Solicitada</option><option value="APROBADA">Aprobada</option><option value="RECHAZADA">Rechazada</option><option value="COMPLETADA">Completada</option><option value="CANCELADA">Cancelada</option></select></div>
+            <div class="sc-campo"><label for="scDevolucionesTipo">Tipo de solicitud</label><select id="scDevolucionesTipo" name="tipo" ><option value="">Todos</option><option value="DEVOLUCION_ARTICULO">Devolución de artículo</option><option value="REEMBOLSO">Reembolso</option></select></div>
+            <div class="sc-campo"><label for="scDevolucionesDesde">Desde</label><input id="scDevolucionesDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31" ></div>
+            <div class="sc-campo"><label for="scDevolucionesHasta">Hasta</label><input id="scDevolucionesHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31" ></div>
+            <div class="sc-campo"><label for="scDevolucionesLimite">Registros por página</label><select id="scDevolucionesLimite" name="limite" ><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select></div>
+            <div class="sc-form-acciones"><button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar</button><button type="reset" class="sc-secundario">Limpiar filtros</button></div>
+        </fieldset>
+    </form>
+    <p id="scDevolucionesTotal" class="sc-total" role="status"></p>
+    <div class="comercial-tabla-contenedor sc-tabla" role="region" aria-label="Devoluciones y reembolsos" tabindex="0">
+        <table id="scDevolucionesTabla">
+            <caption>Devoluciones y reembolsos</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col">Cantidad</th><th scope="col">Monto</th><th scope="col">Moneda</th><th scope="col">Solicitud</th><th scope="col">Completada</th><th scope="col">Acciones</th></tr></thead>
+            <tbody id="scDevolucionesFilas"><tr><td colspan="11">Pendiente de consulta.</td></tr></tbody>
+        </table>
+    </div>
+    <nav id="scDevolucionesPaginacion" class="sc-paginacion" aria-label="Paginación: Devoluciones y reembolsos"></nav>
+</section><section id="scPedidosPanel" class="sc-panel" role="tabpanel" aria-labelledby="scPedidosTab" tabindex="0" hidden>
+    <div class="sc-panel-cabecera">
+        <div><h2 id="scPedidosTitulo">Buscar pedido</h2><p>Abre el expediente de un pedido para registrar una nueva solicitud.</p></div>
+        
+    </div>
+    <p id="scPedidosMensaje" role="status" aria-live="polite" hidden></p>
+    <form id="scPedidosFiltros" autocomplete="off" class="sc-filtros">
+        <fieldset id="scPedidosControles" disabled>
+            <legend>Filtros</legend>
+            <div class="sc-campo"><label for="scPedidosBuscar">Número de pedido, cliente o correo</label><input id="scPedidosBuscar" name="buscar" type="search" maxlength="150"></div>
+            <div class="sc-campo"><label for="scPedidosPedidoId">ID interno del pedido</label><input id="scPedidosPedidoId" name="pedido_id" type="number" min="1" max="2147483647" step="1"></div>
+            <div class="sc-campo"><label for="scPedidosEstado">Estado</label><select id="scPedidosEstado" name="estado" ><option value="">Todos</option><option value="PENDIENTE">Pendiente</option><option value="EN_COTIZACION">En cotización</option><option value="COTIZADO">Cotizado</option><option value="CONFIRMADO">Confirmado</option><option value="EN_PREPARACION">En preparación</option><option value="LISTO_PARA_ENTREGA">Listo para entrega</option><option value="DESPACHADO">Despachado</option><option value="ENTREGADO">Entregado</option><option value="CANCELADO">Cancelado</option><option value="RECHAZADO">Rechazado</option></select></div>
+            
+            <div class="sc-campo"><label for="scPedidosDesde">Desde</label><input id="scPedidosDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31" ></div>
+            <div class="sc-campo"><label for="scPedidosHasta">Hasta</label><input id="scPedidosHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31" ></div>
+            <div class="sc-campo"><label for="scPedidosLimite">Registros por página</label><select id="scPedidosLimite" name="limite" ><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select></div>
+            <div class="sc-form-acciones"><button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar</button><button type="reset" class="sc-secundario">Limpiar filtros</button></div>
+        </fieldset>
+    </form>
+    <p id="scPedidosTotal" class="sc-total" role="status"></p>
+    <div class="comercial-tabla-contenedor sc-tabla" role="region" aria-label="Buscar pedido" tabindex="0">
+        <table id="scPedidosTabla">
+            <caption>Buscar pedido</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Número</th><th scope="col">Cliente</th><th scope="col">Correo</th><th scope="col">Estado</th><th scope="col">Total</th><th scope="col">Moneda</th><th scope="col">Registro</th><th scope="col">Acciones</th></tr></thead>
+            <tbody id="scPedidosFilas"><tr><td colspan="9">Pendiente de consulta.</td></tr></tbody>
+        </table>
+    </div>
+    <nav id="scPedidosPaginacion" class="sc-paginacion" aria-label="Paginación: Buscar pedido"></nav>
+</section>
+        <dialog id="scDetalleModal" class="sc-dialogo" aria-labelledby="scDetalleTitulo" aria-describedby="scDetalleSubtitulo">
+            <div class="sc-dialogo-cabecera">
+                <div><h2 id="scDetalleTitulo" tabindex="-1">Expediente comercial</h2><p id="scDetalleSubtitulo"></p></div>
+                <button id="scCerrarDetalle" type="button" class="sc-secundario"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cerrar</button>
+            </div>
+            <p id="scDetalleMensaje" role="status" aria-live="polite" hidden></p>
+            <div id="scDetalleContenido" hidden>
+                <section class="sc-ficha" aria-labelledby="scFichaTitulo">
+                    <h3 id="scFichaTitulo">Información del pedido</h3>
+                    <dl id="scFichaPedido" class="sc-datos"></dl>
+                    <div class="sc-acciones" id="scNuevasSolicitudes">
+                        <button id="scNuevaCancelacion" type="button" disabled><i class="fa-solid fa-ban" aria-hidden="true"></i> Solicitar cancelación</button>
+                        <button id="scNuevaDevolucion" type="button" disabled><i class="fa-solid fa-box-open" aria-hidden="true"></i> Solicitar devolución</button>
+                        <button id="scNuevoReembolso" type="button" disabled><i class="fa-solid fa-wallet" aria-hidden="true"></i> Solicitar reembolso</button>
+                    </div>
+                </section>
+                <section id="scCasoSeccion" class="sc-ficha" aria-labelledby="scCasoTitulo" hidden>
+                    <h3 id="scCasoTitulo">Solicitud seleccionada</h3>
+                    <dl id="scCasoDatos" class="sc-datos"></dl>
+                    <div id="scImpedimentosSeccion" class="sc-alerta" hidden>
+                        <h4>Condiciones pendientes de conciliar</h4>
+                        <ul id="scImpedimentos"></ul>
+                    </div>
+                    <div class="sc-acciones" id="scCasoAcciones">
+                        <button id="scCasoAprobar" type="button" hidden disabled>Aprobar</button>
+                        <button id="scCasoRechazar" type="button" hidden disabled class="sc-peligro">Rechazar</button>
+                        <button id="scCasoRetirar" type="button" hidden disabled class="sc-secundario">Retirar solicitud</button>
+                        <button id="scCasoCancelar" type="button" hidden disabled class="sc-secundario">Cancelar solicitud</button>
+                        <button id="scCasoRecibir" type="button" hidden disabled>Registrar recepción física</button>
+                        <button id="scCasoReembolsar" type="button" hidden disabled>Conciliar reembolso efectivo</button>
+                    </div>
+                    <p id="scCasoMensaje" role="status" aria-live="polite" hidden></p>
+                </section>
+                <section id="scOperacionSeccion" class="sc-ficha sc-operacion" aria-labelledby="scOperacionTitulo" hidden>
+                    <h3 id="scOperacionTitulo">Registrar operación</h3>
+<form id="scCrearCancelacionFormulario" autocomplete="off" method="post" class="sc-formulario" hidden>
+    <fieldset id="scCrearCancelacionControles" disabled>
+        <legend>Registrar solicitud de cancelación</legend>
+        <p class="sc-nota">La solicitud no cancela automáticamente el pedido ni autoriza un reembolso.</p>
+        <div class="sc-campo sc-ancho"><label for="scCrearCancelacionMotivo">Motivo de cancelación</label><textarea id="scCrearCancelacionMotivo" name="motivo" maxlength="1000" rows="3" required></textarea></div><label class="sc-confirmacion" for="scCrearCancelacionConfirmar"><input id="scCrearCancelacionConfirmar" name="confirmar" type="checkbox" required> <span>Confirmo que deseo registrar la solicitud de cancelación de este pedido.</span></label>
+        <div class="sc-form-acciones"><button id="scCrearCancelacionGuardar" type="submit" disabled>Registrar solicitud</button><button type="button" class="sc-secundario" id="scCrearCancelacionCancelar">Volver</button></div>
+        <p id="scCrearCancelacionMensaje" role="status" aria-live="polite" hidden></p>
+    </fieldset>
+</form><form id="scCrearDevolucionFormulario" autocomplete="off" method="post" class="sc-formulario" hidden>
+    <fieldset id="scCrearDevolucionControles" disabled>
+        <legend>Registrar devolución de artículos</legend>
+        <p class="sc-nota">Solo se admitirán artículos despachados; registrar la solicitud no reincorpora mercancía al inventario.</p>
+        <div class="sc-campo"><label for="scCrearDevolucionArticulo">Artículo del pedido</label><select id="scCrearDevolucionArticulo" name="pedido_detalle_id" aria-describedby="scCrearDevolucionDisponible" required><option value="">Seleccione un artículo despachado</option></select></div><div class="sc-campo"><label for="scCrearDevolucionCantidad">Cantidad a devolver</label><input id="scCrearDevolucionCantidad" name="cantidad" aria-describedby="scCrearDevolucionDisponible" type="number" min="0.001" max="999999999999.999" step="0.001" required></div><p id="scCrearDevolucionDisponible" class="sc-nota" role="status"></p><div class="sc-campo sc-ancho"><label for="scCrearDevolucionMotivo">Motivo de devolución</label><textarea id="scCrearDevolucionMotivo" name="motivo" maxlength="1000" rows="3" required></textarea></div><label class="sc-confirmacion" for="scCrearDevolucionConfirmar"><input id="scCrearDevolucionConfirmar" name="confirmar" type="checkbox" required> <span>Confirmo el artículo, la cantidad y el motivo de la solicitud.</span></label>
+        <div class="sc-form-acciones"><button id="scCrearDevolucionGuardar" type="submit" disabled>Registrar devolución</button><button type="button" class="sc-secundario" id="scCrearDevolucionCancelar">Volver</button></div>
+        <p id="scCrearDevolucionMensaje" role="status" aria-live="polite" hidden></p>
+    </fieldset>
+</form><form id="scCrearReembolsoFormulario" autocomplete="off" method="post" class="sc-formulario" hidden>
+    <fieldset id="scCrearReembolsoControles" disabled>
+        <legend>Registrar solicitud de reembolso</legend>
+        <p class="sc-nota">Si el pedido aún no se ha despachado ni cancelado, se requiere una cancelación vinculada en revisión. La solicitud no realiza pagos ni genera egresos.</p>
+        <div class="sc-campo"><label for="scCrearReembolsoPago">Pago verificado</label><select id="scCrearReembolsoPago" name="pago_id" aria-describedby="scCrearReembolsoDisponible" required><option value="">Seleccione un pago</option></select></div><div class="sc-campo"><label for="scCrearReembolsoCancelacion">Cancelación relacionada (si corresponde)</label><select id="scCrearReembolsoCancelacion" name="cancelacion_id" ><option value="">Sin cancelación relacionada</option></select></div><div class="sc-campo"><label for="scCrearReembolsoMonto">Monto solicitado (COP)</label><input id="scCrearReembolsoMonto" name="monto_reembolso" aria-describedby="scCrearReembolsoDisponible" type="number" min="0.01" max="9999999999999.99" step="0.01" required></div><p id="scCrearReembolsoDisponible" class="sc-nota" role="status"></p><div class="sc-campo sc-ancho"><label for="scCrearReembolsoMotivo">Motivo del reembolso</label><textarea id="scCrearReembolsoMotivo" name="motivo" maxlength="1000" rows="3" required></textarea></div><label class="sc-confirmacion" for="scCrearReembolsoConfirmar"><input id="scCrearReembolsoConfirmar" name="confirmar" type="checkbox" required> <span>Confirmo el pago vinculado, el monto y el motivo de la solicitud.</span></label>
+        <div class="sc-form-acciones"><button id="scCrearReembolsoGuardar" type="submit" disabled>Registrar reembolso</button><button type="button" class="sc-secundario" id="scCrearReembolsoCancelar">Volver</button></div>
+        <p id="scCrearReembolsoMensaje" role="status" aria-live="polite" hidden></p>
+    </fieldset>
+</form><form id="scResolverCancelacionFormulario" autocomplete="off" method="post" class="sc-formulario" hidden>
+    <fieldset id="scResolverCancelacionControles" disabled>
+        <legend>Resolver cancelación</legend>
+        <p class="sc-nota">La aprobación cancela el pedido y libera reservas pendientes cuando la conciliación lo permite. No ejecuta reembolsos.</p>
+        <div class="sc-campo"><label for="scResolverCancelacionAccion">Decisión</label><select id="scResolverCancelacionAccion" name="accion" required><option value="">Seleccione</option><option value="APROBAR">Aprobar</option><option value="RECHAZAR">Rechazar</option><option value="RETIRAR">Retirar</option></select></div><div class="sc-campo sc-ancho"><label for="scResolverCancelacionRespuesta">Respuesta o motivo de la decisión</label><textarea id="scResolverCancelacionRespuesta" name="respuesta" maxlength="1000" rows="3" required></textarea></div><label class="sc-confirmacion" for="scResolverCancelacionConfirmar"><input id="scResolverCancelacionConfirmar" name="confirmar" type="checkbox" required> <span>Confirmo la decisión y la revisión de pedidos, pagos, inventario y entregas.</span></label>
+        <div class="sc-form-acciones"><button id="scResolverCancelacionGuardar" type="submit" disabled>Confirmar decisión</button><button type="button" class="sc-secundario" id="scResolverCancelacionCancelar">Volver</button></div>
+        <p id="scResolverCancelacionMensaje" role="status" aria-live="polite" hidden></p>
+    </fieldset>
+</form><form id="scResolverDevolucionFormulario" autocomplete="off" method="post" class="sc-formulario" hidden>
+    <fieldset id="scResolverDevolucionControles" disabled>
+        <legend>Resolver devolución o reembolso</legend>
+        <p class="sc-nota">Aprobar una solicitud no registra la recepción física ni un egreso. La ejecución requiere confirmación aparte.</p>
+        <div class="sc-campo"><label for="scResolverDevolucionAccion">Decisión</label><select id="scResolverDevolucionAccion" name="accion" required><option value="">Seleccione</option><option value="APROBAR">Aprobar</option><option value="RECHAZAR">Rechazar</option><option value="CANCELAR">Cancelar solicitud</option></select></div><div class="sc-campo sc-ancho"><label for="scResolverDevolucionObservacion">Motivo o condiciones de la decisión</label><textarea id="scResolverDevolucionObservacion" name="observacion" maxlength="1000" rows="3" required></textarea></div><label class="sc-confirmacion" for="scResolverDevolucionConfirmar"><input id="scResolverDevolucionConfirmar" name="confirmar" type="checkbox" required> <span>Confirmo la decisión sobre esta solicitud.</span></label><div id="scResolverDevolucionNoEjecutadaGrupo" hidden><label class="sc-confirmacion" for="scResolverDevolucionNoEjecutada"><input id="scResolverDevolucionNoEjecutada" name="confirmar_no_ejecutada" type="checkbox" disabled> <span>Confirmo que la solicitud aprobada no ha sido ejecutada física ni financieramente.</span></label></div>
+        <div class="sc-form-acciones"><button id="scResolverDevolucionGuardar" type="submit" disabled>Confirmar decisión</button><button type="button" class="sc-secundario" id="scResolverDevolucionCancelar">Volver</button></div>
+        <p id="scResolverDevolucionMensaje" role="status" aria-live="polite" hidden></p>
+    </fieldset>
+</form><form id="scRecibirFormulario" autocomplete="off" method="post" class="sc-formulario" hidden>
+    <fieldset id="scRecibirControles" disabled>
+        <legend>Recepción física de mercancía</legend>
+        <p class="sc-nota">Solo una mercancía apta puede regresar al inventario original. No se generan reembolsos en este formulario.</p>
+        <div class="sc-campo"><label for="scRecibirReincorporar">Destino de la mercancía</label><select id="scRecibirReincorporar" name="reincorporar" required><option value="">Seleccione una opción</option><option value="1">Reincorporar al stock comercial (mercancía apta)</option><option value="0">Recibida sin reincorporar (dañada o no apta)</option></select></div><div class="sc-campo"><label for="scRecibirInventario">Inventario original del despacho</label><select id="scRecibirInventario" name="inventario_id" aria-describedby="scRecibirCantidad" disabled><option value="">Seleccione un inventario</option></select></div><p id="scRecibirCantidad" class="sc-nota" role="status"></p><div class="sc-campo sc-ancho"><label for="scRecibirObservacion">Estado físico y observación de recepción</label><textarea id="scRecibirObservacion" name="observacion" maxlength="850" rows="3" required></textarea></div><label class="sc-confirmacion" for="scRecibirConfirmar"><input id="scRecibirConfirmar" name="confirmar_recepcion" type="checkbox" required> <span>Confirmo que la mercancía fue recibida físicamente y que verifiqué su cantidad, estado y destino.</span></label>
+        <div class="sc-form-acciones"><button id="scRecibirGuardar" type="submit" disabled>Registrar recepción</button><button type="button" class="sc-secundario" id="scRecibirCancelar">Volver</button></div>
+        <p id="scRecibirMensaje" role="status" aria-live="polite" hidden></p>
+    </fieldset>
+</form><form id="scReembolsarFormulario" autocomplete="off" method="post" class="sc-formulario" hidden>
+    <fieldset id="scReembolsarControles" disabled>
+        <legend>Conciliación de reembolso efectivo</legend>
+        <p class="sc-nota">El sistema registra el egreso vinculado y no inicia transferencias bancarias. Verifica el comprobante externo antes de confirmar.</p>
+        <p id="scReembolsarMonto" class="sc-dato-destacado"></p><div class="sc-campo"><label for="scReembolsarReferencia">Referencia del reembolso efectivo</label><input id="scReembolsarReferencia" name="referencia_reembolso" aria-describedby="scReembolsarMonto" type="text" maxlength="150" required></div><div class="sc-campo"><label for="scReembolsarFecha">Fecha efectiva del reembolso</label><input id="scReembolsarFecha" name="fecha_reembolso" type="date" min="1000-01-01" max="9999-12-31" required></div><div class="sc-campo sc-ancho"><label for="scReembolsarObservacion">Soporte o referencia de conciliación (sin claves ni datos bancarios sensibles)</label><textarea id="scReembolsarObservacion" name="observacion" maxlength="850" rows="3" required></textarea></div><label class="sc-confirmacion" for="scReembolsarConfirmarEfectivo"><input id="scReembolsarConfirmarEfectivo" name="confirmar_reembolso_efectivo" type="checkbox" required> <span>Confirmo que el dinero ya fue devuelto de manera efectiva.</span></label><label class="sc-confirmacion" for="scReembolsarConfirmarContabilidad"><input id="scReembolsarConfirmarContabilidad" name="confirmar_no_contabilizado" type="checkbox" required> <span>Confirmo que este reembolso no se ha registrado anteriormente en Gastos Diarios.</span></label>
+        <div class="sc-form-acciones"><button id="scReembolsarGuardar" type="submit" disabled>Conciliar y registrar egreso</button><button type="button" class="sc-secundario" id="scReembolsarCancelar">Volver</button></div>
+        <p id="scReembolsarMensaje" role="status" aria-live="polite" hidden></p>
+    </fieldset>
+</form>
+                </section>
+                <nav class="sc-detalle-nav" aria-label="Secciones del expediente">
+                    <a href="#scArticulosTitulo">Artículos</a>
+                    <a href="#scPagosTitulo">Pagos</a>
+                    <a href="#scEntregasTitulo">Entregas</a>
+                    <a href="#scCotizacionesTitulo">Cotizaciones</a>
+                    <a href="#scCotizacionesTitulo">Cotizaciones</a>
+                    <a href="#scMovimientosTitulo">Inventario</a>
+                    <a href="#scCancelacionesRelacionadasTitulo">Cancelaciones</a>
+                    <a href="#scDevolucionesRelacionadasTitulo">Devoluciones y reembolsos</a>
+                    <a href="#scHistorialTitulo">Historial del pedido</a>
+                </nav>
+<section class="sc-ficha" aria-labelledby="scArticulosTitulo">
+        <h3 id="scArticulosTitulo">Artículos del pedido</h3>
+        <div class="comercial-tabla-contenedor sc-tabla" role="region" aria-label="Artículos del pedido" tabindex="0">
+        <table id="scArticulosTabla">
+            <caption>Artículos del pedido</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Código</th><th scope="col">Artículo</th><th scope="col">Unidad</th><th scope="col">Pedido</th><th scope="col">Despachado</th><th scope="col">Comprometido en devoluciones</th><th scope="col">Disponible para devolver</th><th scope="col">Total</th></tr></thead>
+            <tbody id="scArticulosFilas"><tr><td colspan="9">Pendiente de consulta.</td></tr></tbody>
+        </table>
+    </div>
+    </section><section class="sc-ficha" aria-labelledby="scPagosTitulo">
+        <h3 id="scPagosTitulo">Pagos y disponibilidad de reembolso</h3>
+        <div class="comercial-tabla-contenedor sc-tabla" role="region" aria-label="Pagos y disponibilidad de reembolso" tabindex="0">
+        <table id="scPagosTabla">
+            <caption>Pagos y disponibilidad de reembolso</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Método</th><th scope="col">Referencia</th><th scope="col">Estado</th><th scope="col">Moneda</th><th scope="col">Monto</th><th scope="col">Reembolsos comprometidos</th><th scope="col">Disponible para reembolsar</th><th scope="col">Ingreso vinculado</th><th scope="col">Fecha</th></tr></thead>
+            <tbody id="scPagosFilas"><tr><td colspan="10">Pendiente de consulta.</td></tr></tbody>
+        </table>
+    </div>
+    </section><section class="sc-ficha" aria-labelledby="scEntregasTitulo">
+        <h3 id="scEntregasTitulo">Entregas asociadas</h3>
+        <div class="comercial-tabla-contenedor sc-tabla" role="region" aria-label="Entregas asociadas" tabindex="0">
+        <table id="scEntregasTabla">
+            <caption>Entregas asociadas</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Sede</th><th scope="col">Estado</th><th scope="col">Fecha despacho</th><th scope="col">Fecha entrega</th></tr></thead>
+            <tbody id="scEntregasFilas"><tr><td colspan="5">Pendiente de consulta.</td></tr></tbody>
+        </table>
+    </div>
+    </section><section class="sc-ficha" aria-labelledby="scCotizacionesTitulo">
+        <h3 id="scCotizacionesTitulo">Cotizaciones asociadas</h3>
+        <div class="comercial-tabla-contenedor sc-tabla" role="region" aria-label="Cotizaciones asociadas" tabindex="0">
+        <table id="scCotizacionesTabla">
+            <caption>Cotizaciones asociadas</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Número</th><th scope="col">Versión</th><th scope="col">Estado</th><th scope="col">Total</th></tr></thead>
+            <tbody id="scCotizacionesFilas"><tr><td colspan="5">Pendiente de consulta.</td></tr></tbody>
+        </table>
+    </div>
+    </section><section class="sc-ficha" aria-labelledby="scMovimientosTitulo">
+        <h3 id="scMovimientosTitulo">Movimientos de inventario asociados</h3>
+        <div class="comercial-tabla-contenedor sc-tabla" role="region" aria-label="Movimientos de inventario asociados" tabindex="0">
+        <table id="scMovimientosTabla">
+            <caption>Movimientos de inventario asociados</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Inventario</th><th scope="col">Detalle de pedido</th><th scope="col">Tipo</th><th scope="col">Cantidad</th></tr></thead>
+            <tbody id="scMovimientosFilas"><tr><td colspan="5">Pendiente de consulta.</td></tr></tbody>
+        </table>
+    </div>
+    </section><section class="sc-ficha" aria-labelledby="scCancelacionesRelacionadasTitulo">
+        <h3 id="scCancelacionesRelacionadasTitulo">Cancelaciones asociadas</h3>
+        <div class="comercial-tabla-contenedor sc-tabla" role="region" aria-label="Cancelaciones asociadas" tabindex="0">
+        <table id="scCancelacionesRelacionadasTabla">
+            <caption>Cancelaciones asociadas</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Actor</th><th scope="col">Estado</th><th scope="col">Motivo</th><th scope="col">Fecha</th><th scope="col">Acciones</th></tr></thead>
+            <tbody id="scCancelacionesRelacionadasFilas"><tr><td colspan="6">Pendiente de consulta.</td></tr></tbody>
+        </table>
+    </div>
+    </section><section class="sc-ficha" aria-labelledby="scDevolucionesRelacionadasTitulo">
+        <h3 id="scDevolucionesRelacionadasTitulo">Devoluciones y reembolsos asociados</h3>
+        <div class="comercial-tabla-contenedor sc-tabla" role="region" aria-label="Devoluciones y reembolsos asociados" tabindex="0">
+        <table id="scDevolucionesRelacionadasTabla">
+            <caption>Devoluciones y reembolsos asociados</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col">Cantidad</th><th scope="col">Monto</th><th scope="col">Movimiento</th><th scope="col">Egreso</th><th scope="col">Fecha</th><th scope="col">Acciones</th></tr></thead>
+            <tbody id="scDevolucionesRelacionadasFilas"><tr><td colspan="9">Pendiente de consulta.</td></tr></tbody>
+        </table>
+    </div>
+    </section><section class="sc-ficha" aria-labelledby="scHistorialTitulo">
+        <h3 id="scHistorialTitulo">Historial del pedido</h3>
+        <div class="comercial-tabla-contenedor sc-tabla" role="region" aria-label="Historial del pedido" tabindex="0">
+        <table id="scHistorialTabla">
+            <caption>Historial del pedido</caption>
+            <thead><tr><th scope="col">ID</th><th scope="col">Estado anterior</th><th scope="col">Estado nuevo</th><th scope="col">Actor</th><th scope="col">Usuario</th><th scope="col">Observación</th><th scope="col">Fecha</th></tr></thead>
+            <tbody id="scHistorialFilas"><tr><td colspan="7">Pendiente de consulta.</td></tr></tbody>
+        </table>
+    </div>
+    </section>
+            </div>
+        </dialog>
+        <noscript>Activa JavaScript para consultar y gestionar las solicitudes comerciales.</noscript>
+    </main>
+    <script src="/js/auth.js"></script>
+    <script src="/js/sidebar.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-api.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-utils.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-ui.js"></script>
+    <script src="/tienda-recursos/modulos/servicio-cliente/servicio-cliente.js"></script>
+</body>
+</html>

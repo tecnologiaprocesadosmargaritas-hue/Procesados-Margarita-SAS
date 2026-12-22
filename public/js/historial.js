@@ -82,9 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Iniciamos verificando el rol
-    verificarRol().then(() => {
-        configurarEventos();
-    });
+    const rolListo = verificarRol();
+    configurarEventos();
 
     function configurarEventos() {
         if (DOM.btnBuscar)   DOM.btnBuscar.addEventListener('click', () => cargarHistorial());
@@ -191,6 +190,11 @@ document.addEventListener('DOMContentLoaded', () => {
         estadoHist.cargando = true;
         estadoHist.registros = [];
 
+        if (DOM.tipoFecha?.value === 'rango' && DOM.desde?.value && DOM.hasta?.value && DOM.desde.value > DOM.hasta.value) {
+            estadoHist.cargando = false;
+            toast('La fecha inicial no puede ser posterior a la final.', 'warning');
+            return;
+        }
         const params = construirParametros();
 
         if (DOM.cargando) DOM.cargando.style.display = 'block';
@@ -205,6 +209,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!res.ok || !data.success) throw new Error(data.message || 'Error al consultar historial');
 
             const registros = data.novedades || data.data || [];
+            if (!Array.isArray(registros)) throw new Error('Respuesta de historial inválida');
+            await rolListo;
             estadoHist.registros = registros;
 
             if (DOM.cargando) DOM.cargando.style.display = 'none';
@@ -262,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button type="button"
                                 class="novedad-accion-btn btn-eliminar-historial"
                                 data-hist-accion="eliminar"
-                                data-id="${idHist}"
+                                data-id="${escaparHTML(idHist)}"
                                 title="Eliminar definitivamente">
                             <i class="fas fa-trash"></i>
                         </button>
@@ -297,7 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button type="button"
                                 class="novedad-accion-btn detalle"
                                 data-hist-accion="ver"
-                                data-id="${idNovedad}"
+                                data-id="${escaparHTML(idNovedad)}"
                                 title="Ver detalle">
                             <i class="fas fa-eye"></i>
                         </button>
@@ -306,7 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         ${estadoHist.esAdmin ? `<button type="button"
                                 class="novedad-accion-btn btn-restaurar-historial"
                                 data-hist-accion="restaurar"
-                                data-id="${idHist}"
+                                data-id="${escaparHTML(idHist)}"
                                 title="Restaurar novedad">
                             <i class="fas fa-rotate-left"></i>
                         </button>` : ''}
@@ -422,55 +428,104 @@ document.addEventListener('DOMContentLoaded', () => {
         );
     }
 
+    let eliminacionAbierta = false;
+
     function eliminarDefinitivo(id) {
-        confirmar(
-            '⚠️ Esta acción elimina el registro DEFINITIVAMENTE del historial. Deberás ingresar tu contraseña para confirmar. ¿Continuar?',
-            async () => {
-                let password = '';
-
-                if (window.Swal && typeof window.Swal.fire === 'function') {
-                    const { value, isConfirmed } = await window.Swal.fire({
-                        title: 'Confirmar eliminación',
-                        text: 'Ingresa tu contraseña para eliminar definitivamente',
-                        input: 'password',
-                        inputPlaceholder: 'Contraseña',
-                        inputAttributes: { autocapitalize: 'off', autocomplete: 'off' },
-                        showCancelButton: true,
-                        confirmButtonText: 'Eliminar',
-                        confirmButtonColor: '#e74c3c',
-                        cancelButtonText: 'Cancelar',
-                        inputValidator: (value) => {
-                            if (!value) return 'La contraseña es obligatoria';
-                        }
-                    });
-
-                    if (!isConfirmed) return;
-                    password = value;
-                } else {
-                    password = prompt('Ingresa tu contraseña para eliminar definitivamente:');
-                    if (!password) return;
-                }
-
-                try {
-                    const res = await fetch(API.eliminar(id), {
-                        method: 'DELETE',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ password })
-                    });
-                    const data = await res.json();
-
-                    if (!res.ok || !data.success) throw new Error(data.message || 'Error al eliminar');
-
-                    toast('🗑️ ' + (data.message || 'Registro eliminado permanentemente'), 'success');
-                    await cargarHistorial();
-                    if (typeof recargarMain === 'function') await recargarMain();
-                    else document.getElementById('btnRefrescarNovedades')?.click();
-
-                } catch (error) {
-                    toast(error.message, 'error');
-                }
+        if (eliminacionAbierta || !estadoHist.esAdmin) return;
+        eliminacionAbierta = true;
+        const focoAnterior = document.activeElement;
+        const dialogo = document.createElement('dialog');
+        dialogo.setAttribute('aria-labelledby', 'histEliminarTitulo');
+        dialogo.style.cssText = 'border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 32px));max-height:90vh;overflow:auto;box-shadow:0 24px 80px #0005;color:#1e293b;background:#fff;font:inherit;';
+        dialogo.innerHTML = `
+            <style>
+                #histEliminarDialog::backdrop { background:rgba(15,23,42,.62); }
+                #histEliminarDialog button:focus-visible { outline:3px solid #94a3b8;outline-offset:3px; }
+                #histEliminarDialog input:focus { outline:2px solid #16a34a;outline-offset:1px; }
+            </style>
+            <form style="padding:26px;margin:0;">
+                <div style="text-align:center;">
+                    <div style="display:grid;place-items:center;margin:0 auto 16px;width:66px;height:66px;border-radius:50%;background:#fee2e2;color:#dc2626;font-size:28px;"><i class="fas fa-shield-alt" aria-hidden="true"></i></div>
+                    <h2 id="histEliminarTitulo" style="font-size:22px;font-weight:700;margin:0 0 10px;">Eliminar definitivamente</h2>
+                    <p style="font-size:14px;color:#64748b;">Confirma tu identidad ingresando tu contraseña.</p>
+                </div>
+                <p style="background:#fff7ed;color:#9a3412;border-radius:10px;padding:12px;font-size:13px;line-height:1.5;"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Esta acción es irreversible. El registro no podrá recuperarse.</p>
+                <label for="histEliminarPassword" style="font-weight:600;font-size:14px;display:block;margin:18px 0 8px;">Contraseña de acceso</label>
+                <div style="display:flex;align-items:center;gap:8px;border:1px solid #cbd5e1;border-radius:9px;padding:8px 12px;">
+                    <i class="fas fa-lock" style="color:#64748b;" aria-hidden="true"></i>
+                    <input id="histEliminarPassword" type="password" autocomplete="current-password" required autofocus placeholder="Ingresa tu contraseña" style="flex:1;min-width:0;border:0;padding:6px;background:#fff;color:#1e293b;font:inherit;font-size:14px;">
+                    <button type="button" data-ver aria-label="Mostrar contraseña" aria-pressed="false" style="border:0;background:transparent;color:#64748b;cursor:pointer;padding:6px;"><i class="fas fa-eye" aria-hidden="true"></i></button>
+                </div>
+                <p data-error role="alert" style="color:#b91c1c;font-size:13px;margin:10px 0;" hidden></p>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;">
+                    <button type="button" data-cancelar style="flex:1;padding:12px;border:0;border-radius:9px;background:#f1f5f9;color:#475569;font-weight:600;">Cancelar</button>
+                    <button type="submit" style="flex:1;padding:12px;border:0;border-radius:9px;background:#dc2626;color:#fff;font-weight:600;"><i class="fas fa-trash" aria-hidden="true"></i> Eliminar registro</button>
+                </div>
+                <p style="text-align:center;color:#64748b;font-size:12px;margin:18px 0 0;"><i class="fas fa-shield-alt" style="color:#15803d;" aria-hidden="true"></i> Verificación de seguridad del ERP</p>
+            </form>`;
+        dialogo.id = 'histEliminarDialog';
+        document.body.appendChild(dialogo);
+        const form = dialogo.querySelector('form');
+        const input = dialogo.querySelector('input');
+        const ver = dialogo.querySelector('[data-ver]');
+        const cancelar = dialogo.querySelector('[data-cancelar]');
+        const enviar = dialogo.querySelector('[type="submit"]');
+        const error = dialogo.querySelector('[data-error]');
+        let enviando = false;
+        dialogo.addEventListener('close', () => {
+            input.value = '';
+            dialogo.remove();
+            eliminacionAbierta = false;
+            if (focoAnterior?.isConnected) focoAnterior.focus();
+        }, { once: true });
+        dialogo.addEventListener('cancel', e => { if (enviando) e.preventDefault(); });
+        cancelar.onclick = () => { if (!enviando) dialogo.close(); };
+        ver.onclick = () => {
+            const visible = input.type === 'password';
+            input.type = visible ? 'text' : 'password';
+            ver.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            ver.setAttribute('aria-pressed', String(visible));
+            ver.firstElementChild.className = visible ? 'fas fa-eye-slash' : 'fas fa-eye';
+        };
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (enviando || !input.value) return;
+            enviando = true;
+            error.hidden = true;
+            const body = JSON.stringify({ password: input.value });
+            input.value = '';
+            input.type = 'password';
+            [input, ver, cancelar, enviar].forEach(el => el.disabled = true);
+            enviar.textContent = 'Eliminando...';
+            let data;
+            try {
+                const res = await fetch(API.eliminar(id), {
+                    method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body
+                });
+                data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.message || 'Error al eliminar');
+            } catch (err) {
+                error.textContent = err.message;
+                error.hidden = false;
+                enviando = false;
+                [input, ver, cancelar, enviar].forEach(el => el.disabled = false);
+                ver.setAttribute('aria-label', 'Mostrar contraseña');
+                ver.setAttribute('aria-pressed', 'false');
+                ver.firstElementChild.className = 'fas fa-eye';
+                enviar.innerHTML = '<i class="fas fa-trash" aria-hidden="true"></i> Eliminar registro';
+                input.focus();
+                return;
             }
-        );
+            dialogo.close();
+            toast(data.message || 'Registro eliminado permanentemente', 'success');
+            try {
+                await cargarHistorial();
+                if (typeof recargarMain === 'function') await recargarMain();
+                else document.getElementById('btnRefrescarNovedades')?.click();
+            } catch (err) { toast('Registro eliminado. Actualiza el listado.', 'warning'); }
+        });
+        try { dialogo.showModal(); input.focus(); }
+        catch (err) { dialogo.remove(); eliminacionAbierta = false; toast('No se pudo abrir la ventana de seguridad.', 'error'); }
     }
 
     function toggleFechaFiltro() {
@@ -553,7 +608,7 @@ document.addEventListener('DOMContentLoaded', () => {
             PROCESADA:  { c: 'procesada',  t: 'Procesada',  i: 'fa-check-double' },
             EN_HISTORIAL: { c: 'anulada', t: 'Archivada', i: 'fa-box-archive' }
         };
-        const cfg = map[estado] || { c: 'anulada', t: escaparHTML(estado || '-'), i: 'fa-question' };
+        const cfg = (Object.prototype.hasOwnProperty.call(map, estado) ? map[estado] : null) || { c: 'anulada', t: escaparHTML(estado || '-'), i: 'fa-question' };
         return `<span class="novedad-estado ${cfg.c}"><i class="fas ${cfg.i}"></i> ${cfg.t}</span>`;
     }
 

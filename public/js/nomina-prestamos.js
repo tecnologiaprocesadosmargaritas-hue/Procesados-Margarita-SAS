@@ -141,6 +141,9 @@ const btnRealizarDescuento =
 
 
         let prestamosDatos = [];
+    let solicitudConsolidado = 0;
+    let registrandoDescuento = false;
+    let saldoDescuentoDisponible = 0;
 
     const btnGuardarPrestamo =
         document.getElementById('btnGuardarPrestamo');
@@ -421,11 +424,11 @@ function buscarEmpleadosPrestamo() {
                     .toLowerCase();
 
             const documento =
-                (empleado.numero_documento || '')
+                String(empleado.numero_documento || '')
                     .toLowerCase();
 
             const codigo =
-                (empleado.codigo || '')
+                String(empleado.codigo || '')
                     .toLowerCase();
 
             return (
@@ -565,10 +568,8 @@ function seleccionarEmpleadoPrestamo(empleado) {
    MODAL DESCUENTOS NÓMINA
    ============================================================ */
 
-const modalDescuentosNomina =
-    new bootstrap.Modal(
-        modalDescuentosElement
-    );
+const modalDescuentosNomina = modalDescuentosElement
+    ? new bootstrap.Modal(modalDescuentosElement) : null;
 
 btnDescuentosNomina?.addEventListener(
     'click',
@@ -578,7 +579,7 @@ btnDescuentosNomina?.addEventListener(
 
             await cargarEmpleadosDescuento();
 
-            modalDescuentosNomina.show();
+            modalDescuentosNomina?.show();
 
         } catch (error) {
 
@@ -1176,8 +1177,7 @@ valorDescuentoNomina?.addEventListener(
             descuentoSaldoTotal.textContent
                 .replace(/[^\d]/g, '');
 
-        const saldoTotal =
-            Number(saldoTexto || 0);
+        const saldoTotal = saldoDescuentoDisponible;
 
         let valorDescuento =
             Number(
@@ -1212,7 +1212,9 @@ valorDescuentoNomina?.addEventListener(
 btnRealizarDescuento?.addEventListener(
     'click',
     async () => {
-
+        if (registrandoDescuento || btnRealizarDescuento.disabled) return;
+        registrandoDescuento = true;
+        btnRealizarDescuento.disabled = true;
         try {
 
             const empleadoId = Number(
@@ -1228,8 +1230,7 @@ btnRealizarDescuento?.addEventListener(
                 descuentoSaldoTotal.textContent
                     .replace(/[^\d]/g, '');
 
-            const saldoInicial =
-                Number(saldoTexto || 0);
+            const saldoInicial = saldoDescuentoDisponible;
 
             const valorDescuento =
                 Number(
@@ -1237,8 +1238,8 @@ btnRealizarDescuento?.addEventListener(
                         .replace(/[^\d]/g, '') || 0
                 );
 
-            if (valorDescuento < 0) {
-                alert('El valor del descuento no puede ser negativo.');
+            if (valorDescuento <= 0) {
+                alert('El valor del descuento debe ser mayor que cero.');
                 return;
             }
 
@@ -1279,10 +1280,10 @@ if (!resultado.isConfirmed) {
             const fecha = new Date();
 
             const fechaDescuento =
-                fecha.toISOString().split('T')[0];
+                new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(fecha);
 
             const tipoPeriodo =
-                fecha.getDate() <= 15
+                Number(fechaDescuento.slice(8, 10)) <= 15
                     ? 'QUINCENA_1'
                     : 'QUINCENA_2';
 
@@ -1345,7 +1346,7 @@ if (!resultado.isConfirmed) {
 await cargarConsolidadoPrestamo(
     empleadoId
 );
-
+await cargarHistorialDescuentos(empleadoId);
 await cargarPrestamos();
 
         } catch (error) {
@@ -1362,7 +1363,8 @@ await cargarPrestamos();
 
         } finally {
 
-            btnRealizarDescuento.disabled = false;
+            registrandoDescuento = false;
+            btnRealizarDescuento.disabled = !descuentoEmpleado.value || saldoDescuentoDisponible <= 0 || contenedorConsolidadoPrestamo.hidden;
 
         }
 
@@ -1405,7 +1407,10 @@ descuentoEmpleado?.addEventListener(
 async function cargarConsolidadoPrestamo(
     empleadoId
 ) {
-
+    const solicitud = ++solicitudConsolidado;
+    saldoDescuentoDisponible = 0;
+    btnRealizarDescuento.disabled = true;
+    contenedorConsolidadoPrestamo.hidden = true;
     try {
 
         const params =
@@ -1545,14 +1550,15 @@ else if (
 
         }
 
+        if (solicitud !== solicitudConsolidado || String(empleadoId) !== descuentoEmpleado.value) return;
+        saldoDescuentoDisponible = Number(data.saldo_total) || 0;
         mensajeSinEmpleadoDescuento.hidden =
             true;
 
         contenedorConsolidadoPrestamo.hidden =
             false;
 
-        btnRealizarDescuento.disabled =
-            false;
+        btnRealizarDescuento.disabled = registrandoDescuento || saldoDescuentoDisponible <= 0;
 
         descuentoCantidadPrestamos.textContent =
             data.cantidad_prestamos;

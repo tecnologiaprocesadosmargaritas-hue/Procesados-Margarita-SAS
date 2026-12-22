@@ -71,6 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
        ESTADO LOCAL
        ========================================================= */
 
+    let solicitudReporte = 0;
+    let solicitudKPIs = 0;
     const estadoApp = {
         tabActual: 'novedades',
         filtros: {
@@ -111,8 +113,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 { key: 'categoria',        label: 'Categoría' },
                 { key: 'fecha_inicio',     label: 'Inicio',     formatter: v => formatearFecha(v) },
                 { key: 'fecha_fin',        label: 'Fin',        formatter: v => formatearFecha(v) },
-                { key: 'cantidad_dias',    label: 'Días',       formatter: v => v || '—' },
-                { key: 'cantidad_horas',   label: 'Horas',      formatter: v => v || '—' },
+                { key: 'cantidad_dias',    label: 'Días',       formatter: v => escapeHTML(v ?? '—') },
+                { key: 'cantidad_horas',   label: 'Horas',      formatter: v => escapeHTML(v ?? '—') },
                 { key: 'estado',           label: 'Estado',     formatter: v => crearBadgeEstado(v) },
                 { key: 'fecha_creacion',   label: 'Registro',   formatter: v => formatearFechaHora(v) }
             ]
@@ -151,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <strong>${escapeHTML(v || '—')}</strong>
                         <small>${escapeHTML(r.numero_documento || '')}</small>
                     </div>` },
-                { key: 'tipo_movimiento',  label: 'Tipo',       formatter: v => formatearTexto(v) },
+                { key: 'tipo_movimiento',  label: 'Tipo',       formatter: v => escapeHTML(formatearTexto(v)) },
                 { key: 'fecha_movimiento', label: 'Fecha',      formatter: v => formatearFechaHora(v) },
                 { key: 'valor',            label: 'Valor',      formatter: v => formatearMoneda(v) },
                 { key: 'medio_pago',       label: 'Medio' },
@@ -189,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <small>${escapeHTML(r.numero_documento || '')}</small>
                     </div>` },
                 { key: 'fecha_descuento',  label: 'Fecha',      formatter: v => formatearFecha(v) },
-                { key: 'tipo_periodo',     label: 'Quincena',   formatter: v => formatearTexto(v) },
+                { key: 'tipo_periodo',     label: 'Quincena',   formatter: v => escapeHTML(formatearTexto(v)) },
                 { key: 'saldo_inicial',    label: 'Saldo inicial', formatter: v => formatearMoneda(v) },
                 { key: 'valor_descuento',  label: 'Descontado', formatter: v => formatearMoneda(v) },
                 { key: 'saldo_final',      label: 'Saldo final',formatter: v => formatearMoneda(v) },
@@ -212,6 +214,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     formatter: v => `<span class="rep-badge rep-badge--info">${escapeHTML(v || '—')}</span>` 
                 },
                 { key: 'nombre_gasto', label: 'Descripción' },
+                { key: 'tipo', label: 'Tipo' },
+                { key: 'categoria', label: 'Categoría' },
                 { key: 'fecha_registro', label: 'Fecha', formatter: v => formatearFecha(v) },
                 { 
                     key: 'prestamo_id', 
@@ -273,10 +277,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Botones
-        btnRefrescar?.addEventListener('click', () => {
-            cargarKPIs();
-            cargarDatosTab();
-            mostrarToast('Datos actualizados', 'info');
+        btnRefrescar?.addEventListener('click', async () => {
+            const resultados = await Promise.all([cargarKPIs(), cargarDatosTab()]);
+            if (resultados.every(Boolean)) mostrarToast('Datos actualizados', 'info');
         });
 
         btnExportarActual?.addEventListener('click', () => exportarTab(estadoApp.tabActual));
@@ -288,6 +291,12 @@ document.addEventListener('DOMContentLoaded', () => {
             estadoApp.filtros.buscar = filtroBuscar.value.trim();
             cargarDatosTab();
         }, 350));
+        filtroBuscar?.addEventListener('input', () => {
+            ++solicitudReporte;
+            estadoApp.datos = [];
+            estadoApp.filtros.buscar = filtroBuscar.value.trim();
+            mostrarCargando();
+        });
 
         filtroEstado?.addEventListener('change', () => {
             estadoApp.filtros.estado = filtroEstado.value;
@@ -423,9 +432,29 @@ document.addEventListener('DOMContentLoaded', () => {
        CARGA DE DATOS
        ========================================================= */
 
+    function filtroFechaCompleto() {
+        const f = estadoApp.filtros;
+        switch (f.tipo_fecha) {
+            case 'DIA': return !!f.fecha;
+            case 'MES': return !!f.mes;
+            case 'ANO': return /^\d{4}$/.test(f.ano);
+            case 'RANGO': return !!(f.desde && f.hasta && f.desde <= f.hasta);
+            default: return true;
+        }
+    }
+
     async function cargarDatosTab() {
-        const cfg = CONFIG_TABS[estadoApp.tabActual];
-        if (!cfg) return;
+        const solicitud = ++solicitudReporte;
+        const tab = estadoApp.tabActual;
+        const cfg = CONFIG_TABS[tab];
+        if (!cfg) return false;
+        estadoApp.datos = [];
+        if (!filtroFechaCompleto()) {
+            ocultarCargando();
+            if (estadoVacio) estadoVacio.style.display = 'none';
+            mostrarError('Completa el filtro de fecha y verifica el rango.');
+            return false;
+        }
 
         try {
             mostrarCargando();
@@ -444,17 +473,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(data.error || 'Error al consultar los datos.');
             }
 
-            const filas = obtenerFilas(data, estadoApp.tabActual);
+            if (solicitud !== solicitudReporte) return false;
+            const filas = obtenerFilas(data, tab);
+            if (!Array.isArray(filas)) throw new Error('Respuesta de reporte no válida.');
             estadoApp.datos = filas;
 
             ocultarCargando();
             renderizarTabla();
+            return true;
 
         } catch (error) {
+            if (solicitud !== solicitudReporte) return false;
             console.error('❌ Error cargando reportes:', error);
             ocultarCargando();
             mostrarError(error.message);
             mostrarToast(error.message, 'error');
+            return false;
         }
     }
 
@@ -492,6 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
        ========================================================= */
 
     async function cargarKPIs() {
+        const solicitud = ++solicitudKPIs;
         try {
             const res = await fetch('/api/nomina/reportes/kpis', {
                 credentials: 'include',
@@ -501,6 +536,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await res.json();
             if (!res.ok || !data.ok) throw new Error(data.error || 'Error al cargar KPIs');
 
+            if (solicitud !== solicitudKPIs) return false;
             const k = data.kpis;
 
             if (kpiNovedades) kpiNovedades.textContent = k.novedades?.total || 0;
@@ -522,10 +558,15 @@ document.addEventListener('DOMContentLoaded', () => {
             // NUEVO: KPI de Gastos
             if (kpiGastos) kpiGastos.textContent = k.gastos?.total || 0;
             if (kpiGastosSub) kpiGastosSub.textContent =
-                `${formatearMoneda(k.gastos?.total_monto || 0)} gastados`;
+                k.gastos?.total_ingresos != null && k.gastos?.total_egresos != null
+                    ? `Ingresos: ${formatearMoneda(k.gastos.total_ingresos)} · Egresos: ${formatearMoneda(k.gastos.total_egresos)}`
+                    : `${formatearMoneda(k.gastos?.total_monto || 0)} en movimientos`;
+            return true;
 
         } catch (error) {
+            if (solicitud !== solicitudKPIs) return false;
             console.error('❌ Error KPIs:', error);
+            return false;
         }
     }
 
@@ -594,6 +635,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        if (estadoApp.cargando || !filtroFechaCompleto()) {
+            mostrarToast('Espera la consulta o completa los filtros.', 'warning');
+            return;
+        }
+
         if (!estadoApp.datos.length) {
             mostrarToast('No hay datos para exportar.', 'warning');
             return;
@@ -603,7 +649,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const url = `/api/nomina/reportes/exportar/${cfg.exportar}?${query}`;
 
         mostrarToast('Generando CSV...', 'info');
-        window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener');
     }
 
     /* =========================================================
@@ -660,6 +706,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function mostrarCargando() {
         estadoApp.cargando = true;
+        if (contadorResultados) contadorResultados.textContent = 'Consultando...';
         if (tablaSkeleton) tablaSkeleton.style.display = 'block';
         if (estadoVacio) estadoVacio.style.display = 'none';
         if (tablaBody) tablaBody.innerHTML = '';
@@ -701,20 +748,20 @@ document.addEventListener('DOMContentLoaded', () => {
             CANCELADO:     'secondary',
             ANULADO:       'danger'
         };
-        const clase = mapa[estado] || 'secondary';
-        return `<span class="rep-badge rep-badge--${clase}">${formatearTexto(estado)}</span>`;
+        const clase = Object.prototype.hasOwnProperty.call(mapa, estado) ? mapa[estado] : 'secondary';
+        return `<span class="rep-badge rep-badge--${clase}">${escapeHTML(formatearTexto(estado))}</span>`;
     }
 
     function formatearMoneda(valor) {
         const n = Number(valor) || 0;
-        return '$ ' + n.toLocaleString('es-CO', { maximumFractionDigits: 0 });
+        return '$ ' + n.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function formatearFecha(fecha) {
         if (!fecha) return '—';
         const str = String(fecha).substring(0, 10);
         const partes = str.split('-');
-        if (partes.length !== 3) return str;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return escapeHTML(str);
         return `${partes[2]}/${partes[1]}/${partes[0]}`;
     }
 
@@ -725,7 +772,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isNaN(d.getTime())) return formatearFecha(fecha);
             return d.toLocaleString('es-CO', {
                 day: '2-digit', month: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit'
+                hour: '2-digit', minute: '2-digit', timeZone: 'America/Bogota'
             });
         } catch {
             return formatearFecha(fecha);

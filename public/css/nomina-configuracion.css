@@ -1822,3 +1822,194 @@
     outline: 3px solid rgba(22, 163, 74, 0.20);
     outline-offset: 2px;
 }
+
+/* ============================================================
+   AJUSTES RESPONSIVE COMPLEMENTARIOS
+   Conserva los estilos originales y los puntos de corte del menú.
+   ============================================================ */
+
+.config-header > *,
+.section-title > *,
+.config-notice > *,
+.config-two-columns > *,
+.parametros-grid > *,
+.valores-grid > * {
+    min-width: 0;
+}
+
+.config-header h1,
+.config-header p,
+.section-title h2,
+.section-title p,
+.parametro-card > span,
+.parametro-card > strong,
+.parametro-card > small,
+.parametro-card > em,
+.valor-card > strong,
+.valor-card > small,
+.config-notice {
+    overflow-wrap: anywhere;
+}
+
+.config-header-icon,
+.section-icon {
+    flex-shrink: 0;
+}
+
+.nomina-config .table-responsive {
+    max-width: 100%;
+    min-width: 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.config-table td {
+    overflow-wrap: anywhere;
+}
+
+.config-table .btn-action {
+    flex-shrink: 0;
+}
+
+.config-modal .config-form-group input,
+.config-modal .config-form-group select,
+.config-modal .config-form-group textarea {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.config-modal {
+    max-height: calc(100vh - 3.5rem);
+    max-height: calc(100dvh - 3.5rem);
+    min-width: 0;
+}
+
+.config-modal .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+.config-modal .modal-header,
+.config-modal .modal-footer {
+    flex-shrink: 0;
+}
+
+.config-modal .modal-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.config-modal-actions {
+    flex-wrap: wrap;
+}
+
+/* Distribución según el espacio real disponible. */
+.nomina-config .parametros-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+
+/* Mantiene un máximo visual equivalente a siete columnas. */
+@media (min-width: 1401px) {
+    .nomina-config .parametros-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1400px) {
+    .nomina-config .parametros-grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+    }
+}
+
+@media (max-width: 1250px) {
+    .config-two-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .compact-section {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 992px) {
+    .nomina-config .parametros-grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    }
+    .nomina-config .config-table {
+        min-width: 600px;
+    }
+}
+
+@media (max-width: 600px) {
+    .nomina-config .parametros-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .section-title {
+        gap: 10px;
+    }
+    .section-title .btn-nuevo {
+        max-width: 100%;
+        justify-content: center;
+        white-space: normal;
+    }
+    .parametro-card > span {
+        min-height: 0;
+    }
+    .parametro-card > strong,
+    .valor-card > strong {
+        line-height: 1.15;
+    }
+    .config-table thead th,
+    .config-table tbody td {
+        padding: 10px 8px;
+    }
+    .config-modal {
+        max-height: calc(100vh - 1rem);
+        max-height: calc(100dvh - 1rem);
+        border-radius: 14px;
+    }
+    .config-modal .modal-header,
+    .config-modal .modal-body {
+        padding: 16px;
+    }
+    .config-modal .modal-title {
+        font-size: 18px;
+    }
+    .config-modal-actions {
+        margin-top: 20px;
+        padding-top: 14px;
+    }
+    .config-modal-actions > button {
+        flex: 1 1 120px;
+        min-width: 0;
+        white-space: normal;
+    }
+}
+
+@media (max-width: 420px) {
+    .nomina-config .parametros-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .nomina-config {
+        padding-inline: 10px;
+    }
+    .config-section {
+        padding: 12px;
+    }
+    .section-title .btn-nuevo {
+        width: 100%;
+        margin-left: 0;
+    }
+    .config-modal-actions > button {
+        flex-basis: 100%;
+    }
+}
+
+@media (pointer: coarse) {
+    .nomina-config .btn-editar,
+    .nomina-config .btn-nuevo,
+    .nomina-config .btn-action {
+        min-height: 44px;
+        min-width: 44px;
+    }
+}

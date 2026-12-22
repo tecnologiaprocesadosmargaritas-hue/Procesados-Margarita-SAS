@@ -68,6 +68,9 @@ function requiereSesion(req, res, next) {
     if (!sesionValida(req)) {
         return res.status(401).json({ success: false, message: 'Sesión no válida' });
     }
+    if (!esAdmin(req) && (!Number.isSafeInteger(Number(req.session.empleadoID)) || Number(req.session.empleadoID) <= 0)) {
+        return res.status(403).json({ success: false, message: 'La sesión no tiene un empleado asociado' });
+    }
     next();
 }
 
@@ -229,7 +232,8 @@ router.get('/kpis', requiereSesion, async (req, res) => {
             pendientes: 0,
             aprobadas: 0,
             rechazadas: 0,
-            historial: 0
+            historial: 0,
+            procesadas: 0
         };
 
         rows.forEach(r => {
@@ -243,6 +247,10 @@ router.get('/kpis', requiereSesion, async (req, res) => {
 
             if (r.estado === 'RECHAZADA') {
                 kpis.rechazadas = r.total;
+            }
+
+            if (r.estado === 'PROCESADA') {
+                kpis.procesadas = r.total;
             }
 
             if (r.estado === 'EN_HISTORIAL') {
@@ -497,6 +505,7 @@ async function cambiarEstado(req, res, destino) {
         conn = await getDB(req).getConnection();
         await conn.beginTransaction();
         const id = Number(req.params.id);
+        if (!Number.isSafeInteger(id) || id <= 0) throw errorNovedad('Identificador inválido');
         const [rows] = await conn.query(`SELECT n.*, t.codigo FROM nomina_novedades n JOIN nomina_novedades_tipos t ON t.id=n.tipo_novedad_id WHERE n.id=? FOR UPDATE`, [id]);
         const n = rows[0];
         if (!n) throw errorNovedad('No encontrada', 404);
@@ -521,7 +530,7 @@ async function cambiarEstado(req, res, destino) {
         }
         if (['APROBADA','RECHAZADA'].includes(destino) && (n.estado !== 'PENDIENTE' || vinculado)) throw errorNovedad('Solo se permiten novedades pendientes sin movimientos vinculados',409);
         if (destino === 'APROBADA' && n.codigo === 'DESCUENTO_AUTORIZADO') throw errorNovedad('Pendiente de aceptación del empleado',409);
-        if (destino === 'EN_HISTORIAL' && (n.estado === 'EN_HISTORIAL' || n.estado === 'PENDIENTE')) throw errorNovedad('La novedad debe resolverse antes de archivarla',409);
+        if (destino === 'EN_HISTORIAL' && (n.estado === 'EN_HISTORIAL' || (n.estado === 'PENDIENTE' && vinculado))) throw errorNovedad('La novedad ya esta archivada o tiene movimientos vinculados pendientes de resolver',409);
         const revision = ['APROBADA','RECHAZADA'].includes(destino);
         const obs = req.body?.observacion || null;
         if (revision) {
@@ -554,6 +563,9 @@ router.delete('/historial/:id', soloAdmin, async (req, res) => {
 
 router.post('/cierre-periodo/validar', soloAdmin, async (req, res) => {
     try {
+        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(req.body?.periodo || '')) {
+            return res.status(400).json({ success: false, message: 'Periodo inválido' });
+        }
         const db = getDB(req);
 
         const [rows] = await db.query(
@@ -1033,5 +1045,15 @@ router.delete('/:id', soloAdmin, async (req, res) => {
 // ============================================================
 // EXPORTACIÓN DEL ROUTER
 // ============================================================
+
+router.use((err, req, res, next) => {
+    if (err instanceof multer.MulterError) {
+        return res.status(400).json({ success: false, message: err.code === 'LIMIT_FILE_SIZE' ? 'El soporte supera los 10 MB' : 'Error al cargar el soporte' });
+    }
+    if (err.message === 'Formato de archivo no permitido') {
+        return res.status(400).json({ success: false, message: err.message });
+    }
+    next(err);
+});
 
 module.exports = router

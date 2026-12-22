@@ -1,0 +1,1329 @@
+/* ==========================================================================
+   PROCESADOS MARGARITA S.A.S. | GESTIÓN COMERCIAL — CLIENTES
+   Complemento de comercial-base.css, style1.css y sidebar.css.
+   Versión integrada con clientes.html y clientes.js.
+   Alcance exclusivo de Clientes: no modifica la navegación global.
+   ========================================================================== */
+
+body[data-pagina="comercial-clientes"] {
+    --cl-navy: #102c65;
+    --cl-blue: #174eb5;
+    --cl-teal: #08738a;
+    --cl-green: #087347;
+    --cl-green-dark: #07513c;
+    --cl-ink: #172e42;
+    --cl-text: #344e60;
+    --cl-muted: #526773;
+    --cl-line: #cbdde5;
+    --cl-control: #91aab7;
+    --cl-gap: clamp(12px,1.5vw,20px);
+    --cl-white: #fff;
+    --cl-soft: #f2f7f8;
+    --cl-blue-soft: #edf4ff;
+    --cl-green-soft: #e4f4ec;
+    --cl-warning: #79500d;
+    --cl-warning-soft: #fff4dc;
+    --cl-error: #982e36;
+    --cl-error-soft: #fff0ef;
+    --cl-focus: #155eef;
+    --cl-radius: 18px;
+    --cl-shadow: 0 8px 26px rgb(16 44 101 / 8%);
+    --cl-gradient: linear-gradient(120deg,#102c65,#17487d 40%,#08738a 74%,#087347);
+    --cl-ease: 160ms ease;
+}
+
+/* Aislamiento, foco visible y respeto de los estados HTML. */
+body[data-pagina="comercial-clientes"] #contenidoComercial,
+body[data-pagina="comercial-clientes"] #contenidoComercial *,
+body[data-pagina="comercial-clientes"] #contenidoComercial *::before,
+body[data-pagina="comercial-clientes"] #contenidoComercial *::after {
+    box-sizing: border-box;
+}
+body[data-pagina="comercial-clientes"] #contenidoComercial {
+    min-width: 0;
+    color: var(--cl-ink);
+}
+body[data-pagina="comercial-clientes"] #contenidoComercial [hidden],
+body[data-pagina="comercial-clientes"] #clientesDetalleModal:not([open]) {
+    display: none !important;
+}
+body[data-pagina="comercial-clientes"] #contenidoComercial :is(button,a,input,select,textarea,[tabindex]):focus-visible {
+    outline: 3px solid var(--cl-focus);
+    outline-offset: 3px;
+}
+#contenidoComercial :is(.clientes-hero,.clientes-listado,#clientesDetalleModal) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* 01. Encabezado e indicadores */
+#contenidoComercial > section.clientes-hero {
+    display: block;
+    margin: 0 0 20px;
+    padding: clamp(18px,3vw,32px);
+    border: 1px solid #194b70;
+    border-radius: var(--cl-radius);
+    background:
+        radial-gradient(ellipse at 96% 0%,rgb(121 228 196 / 27%),transparent 46%),
+        var(--cl-gradient);
+    color: #fff;
+    box-shadow: var(--cl-shadow);
+}
+.clientes-hero-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.clientes-hero-cabecera > div {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+#contenidoComercial #clientesTitulo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 8px;
+    color: #fff;
+    font-size: clamp(26px,2.7vw,38px);
+    line-height: 1.15;
+    letter-spacing: -.035em;
+    text-shadow: none;
+}
+#clientesTitulo i {
+    flex: 0 0 auto;
+    font-size: .82em;
+}
+.clientes-hero-cabecera p {
+    margin: 0;
+    max-width: 70ch;
+    color: #eaf5fb;
+    font-size: clamp(.94rem,1.1vw,1.04rem);
+    line-height: 1.55;
+}
+#clientesActualizar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 46px;
+    margin: 0;
+    padding: 11px 18px;
+    border: 1px solid #c8e2ec;
+    border-radius: 11px;
+    background: #fff;
+    color: var(--cl-navy);
+    font-weight: 700;
+    box-shadow: 0 5px 16px rgb(6 27 54 / 18%);
+}
+#clientesActualizar:hover:not(:disabled) {
+    background: #e9f8f1;
+    color: var(--cl-green-dark);
+}
+#clientesFechaConsulta {
+    margin: 18px 0 14px;
+    color: #f1f8fc;
+    font-size: .87rem;
+    font-variant-numeric: tabular-nums;
+}
+#clientesIndicadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,160px),1fr));
+    gap: 12px;
+    align-items: stretch;
+    margin: 0;
+}
+#clientesIndicadores article {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 9px;
+    min-width: 0;
+    min-height: 96px;
+    padding: 14px;
+    border: 1px solid rgb(255 255 255 / 46%);
+    border-radius: 13px;
+    background: #fff;
+    color: var(--cl-navy);
+    box-shadow: 0 4px 12px rgb(9 29 54 / 15%);
+}
+#clientesIndicadores article span {
+    color: var(--cl-muted);
+    font-size: .85rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+#clientesIndicadores article strong {
+    color: var(--cl-navy);
+    font-size: clamp(25px,2.7vw,35px);
+    line-height: 1.13;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em;
+}
+#clientesIndicadores article:nth-child(2),
+#clientesIndicadores article:nth-child(6) {
+    border-top: 4px solid var(--cl-green);
+}
+#clientesIndicadores article:nth-child(2) strong,
+#clientesIndicadores article:nth-child(6) strong {
+    color: var(--cl-green-dark);
+}
+#clientesIndicadores article:nth-child(3),
+#clientesIndicadores article:nth-child(7) {
+    border-top: 4px solid #b98224;
+}
+#clientesIndicadores article:nth-child(3) strong,
+#clientesIndicadores article:nth-child(7) strong {
+    color: var(--cl-warning);
+}
+#clientesIndicadores article:nth-child(4),
+#clientesIndicadores article:nth-child(5) {
+    border-top: 4px solid var(--cl-teal);
+}
+#contenidoComercial .clientes-hero > .clientes-nota {
+    margin: 16px 0 0;
+    color: #eff9f5;
+    font-size: .85rem;
+    line-height: 1.5;
+}
+
+/* 02. Directorio y formularios */
+#contenidoComercial > section.clientes-listado {
+    min-width: 0;
+    padding: clamp(14px,2.2vw,26px);
+    margin: 0 0 22px;
+    border: 1px solid var(--cl-line);
+    border-radius: var(--cl-radius);
+    background: #fff;
+    box-shadow: var(--cl-shadow);
+    color: var(--cl-ink);
+}
+#clientesListadoTitulo {
+    margin: 0 0 17px;
+    color: var(--cl-navy);
+    font-size: clamp(21px,2.1vw,28px);
+    letter-spacing: -.025em;
+}
+#clientesFiltros,
+#clientesDetalleModal form {
+    min-width: 0;
+    margin: 14px 0 18px;
+}
+#clientesControles,
+#clientesDetalleModal fieldset {
+    display: grid;
+    grid-template-columns: minmax(125px,1fr) minmax(0,2fr);
+    align-items: center;
+    gap: 12px 18px;
+    min-width: 0;
+    width: 100%;
+    padding: clamp(12px,1.8vw,20px);
+    margin: 0;
+    border: 1px solid var(--cl-line);
+    border-radius: 14px;
+    background: linear-gradient(140deg,#fff,#f1f8f6);
+    color: var(--cl-ink);
+}
+#clientesControles legend,
+#clientesDetalleModal fieldset legend {
+    max-width: 100%;
+    padding: 0 8px;
+    color: var(--cl-green-dark);
+    font-weight: 750;
+    font-size: .99rem;
+    line-height: 1.35;
+}
+#clientesControles label,
+#clientesDetalleModal fieldset label {
+    min-width: 0;
+    color: var(--cl-text);
+    font-size: .91rem;
+    font-weight: 650;
+    line-height: 1.4;
+}
+#clientesControles :is(input,select),
+#clientesDetalleModal fieldset :is(input:not([type="checkbox"]):not([type="hidden"]),select,textarea) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--cl-control);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--cl-ink);
+    font: inherit;
+    line-height: 1.4;
+    box-shadow: none;
+}
+#clientesDetalleModal fieldset textarea {
+    min-height: 92px;
+    resize: vertical;
+}
+#clientesControles :is(input,select):not(:disabled):hover,
+#clientesDetalleModal fieldset :is(input,select,textarea):not(:disabled):hover {
+    border-color: var(--cl-teal);
+}
+#clientesControles :is(input,select):disabled,
+#clientesDetalleModal fieldset :is(input,select,textarea):disabled,
+#clientesDetalleModal fieldset:disabled :is(input,select,textarea) {
+    background: #edf2f5;
+    color: var(--cl-muted);
+    cursor: not-allowed;
+}
+#clientesDetalleModal fieldset > p {
+    grid-column: 1 / -1;
+    margin: 2px 0;
+    color: var(--cl-muted);
+    font-size: .89rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+#clientesDetalleModal fieldset label:has(input[type="checkbox"]) {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px;
+    border: 1px solid #bdd8cb;
+    border-radius: 11px;
+    background: #eef8f2;
+    color: var(--cl-green-dark);
+    font-weight: 600;
+}
+#clientesDetalleModal input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    min-height: 0;
+    flex: 0 0 19px;
+    margin: 1px 0 0;
+    padding: 0;
+    accent-color: var(--cl-green);
+}
+#clientesDetalleModal fieldset#clientesImpuestosCerrarControles label:has(input[type="checkbox"]) {
+    border-color: #dfceaa;
+    background: var(--cl-warning-soft);
+    color: var(--cl-warning);
+}
+
+/* Botones y estados. No oculta controles ni cambia su semántica. */
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) button {
+    min-height: 44px;
+    min-width: 0;
+    margin: 0;
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: linear-gradient(115deg,#174eb5,#08738a);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: background var(--cl-ease),box-shadow var(--cl-ease),border-color var(--cl-ease);
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) button:hover:not(:disabled) {
+    background: linear-gradient(115deg,#123579,#07513c);
+    box-shadow: 0 5px 15px rgb(16 44 101 / 18%);
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) :is(button[type="reset"],.clientes-secundario,#clientesImpuestosActualizar,#clientesImpuestoResolverCancelar) {
+    border-color: var(--cl-line);
+    background: #fff;
+    color: var(--cl-navy);
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) :is(button[type="reset"],.clientes-secundario,#clientesImpuestosActualizar,#clientesImpuestoResolverCancelar):hover:not(:disabled) {
+    border-color: #8cb6a5;
+    background: var(--cl-green-soft);
+    color: var(--cl-green-dark);
+}
+#contenidoComercial :is(.clientes-hero,.clientes-listado,#clientesDetalleModal) button:disabled,
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) fieldset:disabled button {
+    box-shadow: none;
+    background: #e4ebef;
+    border-color: #cedbe2;
+    color: #526773;
+    cursor: not-allowed;
+    opacity: 1;
+}
+#clientesEstadoGuardar,
+#clientesImpuestoGuardar,
+#clientesImpuestoResolverGuardar,
+#clientesImpuestoCerrarGuardar {
+    grid-column: 1 / -1;
+    justify-self: end;
+}
+#contenidoComercial #clientesDetalleModal #clientesImpuestoCerrarGuardar:not(:disabled) {
+    background: linear-gradient(115deg,#79500d,#93611b);
+}
+#contenidoComercial #clientesImpuestoResolverCancelar {
+    grid-column: 1 / -1;
+    justify-self: end;
+}
+
+/* 03. Tablas. Desplazamiento local, nunca en toda la página. */
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) .comercial-tabla-contenedor {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 10px 0;
+    overflow-x: auto;
+    max-height: none;
+    overscroll-behavior-inline: contain;
+    border: 1px solid var(--cl-line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgb(16 44 101 / 5%);
+    scrollbar-color: #90afb9 #edf4f6;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) .comercial-tabla-contenedor:focus-visible {
+    outline-offset: -3px;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) table {
+    width: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--cl-ink);
+    background: #fff;
+    font-variant-numeric: tabular-nums;
+}
+#clientesTabla {
+    min-width: 1150px;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) caption {
+    padding: 12px 14px;
+    background: #eff5f7;
+    color: var(--cl-navy);
+    text-align: left;
+    font-weight: 750;
+    font-size: .92rem;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) th {
+    position: static;
+    padding: 13px 12px;
+    background: #16495f;
+    color: #fff;
+    text-align: left;
+    font-size: .85rem;
+    font-weight: 750;
+    white-space: nowrap;
+    border: 0;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) td {
+    padding: 12px;
+    border: 0;
+    border-bottom: 1px solid #e3edf2;
+    text-align: left;
+    color: var(--cl-ink);
+    font-size: .9rem;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) tbody tr:nth-child(even) {
+    background: #f5f9fa;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) tbody tr:hover,
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) tbody tr:focus-within {
+    background: #e9f5ef;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) tbody tr:last-child td {
+    border-bottom: 0;
+}
+#clientesTabla td:nth-child(1) {
+    font-weight: 650;
+    white-space: nowrap;
+}
+#clientesTabla td:nth-child(3),
+#clientesTabla td:nth-child(4) {
+    min-width: 145px;
+    font-weight: 650;
+}
+#clientesTabla td:nth-child(5) {
+    min-width: 180px;
+    max-width: 260px;
+    overflow-wrap: anywhere;
+}
+#clientesTabla td:nth-child(6),
+#clientesTabla td:nth-child(10),
+#clientesTabla td:last-child {
+    white-space: nowrap;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) td[colspan] {
+    padding: 23px 16px;
+    background: #f5f9fa;
+    color: var(--cl-muted);
+    text-align: center;
+    white-space: normal;
+}
+#clientesTabla[aria-busy="true"] {
+    cursor: progress;
+}
+.clientes-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: .82rem;
+    line-height: 1.25;
+    font-weight: 750;
+    white-space: nowrap;
+}
+.clientes-badge.es-activo {
+    color: var(--cl-green-dark);
+    background: var(--cl-green-soft);
+    border: 1px solid #bcdcca;
+}
+.clientes-badge.es-inactivo {
+    color: #43576a;
+    background: #ebf0f3;
+    border: 1px solid #cad7de;
+}
+.clientes-badge.es-pendiente {
+    color: var(--cl-warning);
+    background: var(--cl-warning-soft);
+    border: 1px solid #ead5a7;
+}
+
+/* 04. Mensajes, totales y navegadores */
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) [role="status"]:empty,
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) [role="alert"]:empty {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) :is([role="status"],[role="alert"])[data-tipo]:not(:empty) {
+    padding: 11px 13px;
+    margin: 10px 0;
+    border-radius: 9px;
+    border-left: 4px solid var(--cl-teal);
+    background: var(--cl-blue-soft);
+    color: var(--cl-navy);
+    font-size: .9rem;
+    line-height: 1.5;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) :is([role="status"],[role="alert"])[data-tipo="error"]:not(:empty) {
+    border-left-color: var(--cl-error);
+    background: var(--cl-error-soft);
+    color: var(--cl-error);
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) :is([role="status"],[role="alert"])[data-tipo="exito"]:not(:empty) {
+    border-left-color: var(--cl-green);
+    background: var(--cl-green-soft);
+    color: var(--cl-green-dark);
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) :is([role="status"],[role="alert"])[data-tipo="advertencia"]:not(:empty) {
+    border-left-color: #b98224;
+    background: var(--cl-warning-soft);
+    color: var(--cl-warning);
+}
+#contenidoComercial :is(#clientesTotal,#clientesPedidosTotal,#clientesCotizacionesTotal,#clientesAutorizacionesTotal,#clientesVerificacionesTotal,#clientesImpuestosTotal):not(:empty) {
+    width: fit-content;
+    max-width: 100%;
+    margin: 12px 0 8px;
+    padding: 7px 12px;
+    border-left: 3px solid var(--cl-green);
+    border-radius: 7px;
+    background: var(--cl-green-soft);
+    color: var(--cl-green-dark);
+    font-weight: 700;
+    font-size: .9rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+}
+#clientesPaginacion,
+#clientesDetalleModal nav[aria-label^="Paginación"] {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 0 2px;
+    min-width: 0;
+    color: var(--cl-muted);
+    font-size: .88rem;
+}
+#clientesPaginacion:empty,
+#clientesDetalleModal nav[aria-label^="Paginación"]:empty {
+    display: none;
+}
+#clientesPaginacion span,
+#clientesDetalleModal nav[aria-label^="Paginación"] span {
+    margin: 0 3px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 05. Diálogo: puede desplazarse desde la cabecera hasta el último historial. */
+#contenidoComercial #clientesDetalleModal {
+    position: fixed;
+    inset: 0;
+    width: min(1350px,calc(100% - 36px));
+    height: auto;
+    max-width: calc(100% - 36px);
+    max-height: calc(100vh - 36px);
+    max-height: calc(100dvh - 36px);
+    min-width: 0;
+    min-height: 0;
+    margin: auto;
+    padding: clamp(15px,2.1vw,28px);
+    border: 1px solid var(--cl-line);
+    border-top: 4px solid var(--cl-teal);
+    border-radius: 20px;
+    background: linear-gradient(145deg,#f6fafc,#f0f7f4);
+    color: var(--cl-ink);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block-start: 112px;
+    box-shadow: 0 24px 90px rgb(7 30 45 / 32%);
+    scrollbar-color: #8cabba #edf4f6;
+}
+#contenidoComercial #clientesDetalleModal[open] {
+    display: block;
+}
+#clientesDetalleModal::backdrop {
+    background: rgb(9 28 43 / 67%);
+    backdrop-filter: blur(3px);
+}
+.clientes-detalle-cabecera {
+    position: sticky;
+    z-index: 4;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 16px;
+    margin: 0 0 14px;
+    border: 1px solid var(--cl-line);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgb(16 44 101 / 9%);
+}
+#clientesDetalleTitulo {
+    min-width: 0;
+    margin: 0;
+    color: var(--cl-navy);
+    font-size: clamp(20px,2vw,28px);
+    line-height: 1.25;
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+}
+#clientesCerrarDetalle {
+    flex: 0 0 auto;
+}
+#clientesDetalleModal > section {
+    min-width: 0;
+    margin: 16px 0 0;
+    padding: clamp(13px,2vw,24px);
+    border: 1px solid var(--cl-line);
+    border-radius: 15px;
+    background: #fff;
+    color: var(--cl-ink);
+    box-shadow: var(--cl-shadow);
+}
+#clientesDetalleModal h3 {
+    margin: 0 0 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e0eee8;
+    color: var(--cl-navy);
+    font-size: clamp(18px,1.8vw,23px);
+    line-height: 1.35;
+    letter-spacing: -.02em;
+    scroll-margin-top: 110px;
+}
+#clientesDetalleModal h4 {
+    margin: 0 0 8px;
+    color: var(--cl-navy);
+    font-size: 1rem;
+}
+#clientesDetalleModal > section > p:not([role]) {
+    margin: 8px 0 14px;
+    color: var(--cl-muted);
+    line-height: 1.55;
+    font-size: .91rem;
+}
+#clientesDetalleModal .clientes-nota {
+    padding: 12px 14px;
+    border-left: 3px solid var(--cl-teal);
+    background: var(--cl-blue-soft);
+    border-radius: 9px;
+}
+#clientesIdentidad,
+#clientesResumen {
+    display: grid;
+    grid-template-columns: minmax(130px,1fr) minmax(0,2fr);
+    gap: 0;
+    margin: 0;
+    border: 1px solid var(--cl-line);
+    border-radius: 12px;
+    overflow: hidden;
+}
+#clientesIdentidad:empty,
+#clientesResumen:empty {
+    display: none;
+}
+#clientesIdentidad :is(dt,dd),
+#clientesResumen :is(dt,dd) {
+    min-width: 0;
+    margin: 0;
+    padding: 11px 14px;
+    border-bottom: 1px solid #e2ebf0;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+}
+#clientesIdentidad dt,
+#clientesResumen dt {
+    background: #edf5f8;
+    color: var(--cl-text);
+    font-weight: 650;
+}
+#clientesIdentidad dd,
+#clientesResumen dd {
+    background: #fff;
+    color: var(--cl-ink);
+    font-weight: 600;
+}
+#clientesIdentidad dt:nth-last-child(2),
+#clientesIdentidad dd:last-child,
+#clientesResumen dt:nth-last-child(2),
+#clientesResumen dd:last-child {
+    border-bottom: 0;
+}
+#clientesResumen dd {
+    text-align: right;
+    color: var(--cl-navy);
+    font-variant-numeric: tabular-nums;
+}
+.clientes-detalle-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 11px;
+    border: 1px solid var(--cl-line);
+    border-radius: 12px;
+    background: #fff;
+}
+#clientesDetalleModal .clientes-detalle-nav a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    flex: 1 1 132px;
+    padding: 9px 12px;
+    border: 1px solid #c8dadf;
+    border-radius: 9px;
+    background: #f5faf8;
+    color: var(--cl-navy);
+    font-weight: 650;
+    text-decoration: none;
+    text-align: center;
+}
+#clientesDetalleModal .clientes-detalle-nav a:hover {
+    border-color: #84ad9c;
+    background: var(--cl-green-soft);
+    color: var(--cl-green-dark);
+}
+
+/* 06. Tributación */
+#clientesDetalleModal #clientesImpuestosSeccion {
+    border-left: 4px solid var(--cl-teal);
+}
+#clientesImpuestosRevision {
+    margin: 12px 0 18px;
+    padding: 15px;
+    border: 1px solid #bcd8e1;
+    border-left: 4px solid var(--cl-teal);
+    border-radius: 11px;
+    background: var(--cl-blue-soft);
+    color: var(--cl-navy);
+}
+#clientesImpuestosRevisionEstado {
+    margin: 0;
+    font-weight: 650;
+    line-height: 1.5;
+}
+#clientesImpuestosMotivos {
+    margin: 10px 0 0;
+    padding-left: 23px;
+    color: var(--cl-text);
+    line-height: 1.6;
+}
+#clientesImpuestosMotivos:empty {
+    display: none;
+}
+#clientesImpuestosSeccion table {
+    min-width: 1110px;
+}
+#contenidoComercial #clientesImpuestosFilas td {
+    vertical-align: top;
+}
+#contenidoComercial #clientesImpuestosFilas td:nth-child(4),
+#contenidoComercial #clientesImpuestosFilas td:nth-child(5) {
+    min-width: 180px;
+    max-width: 300px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+#clientesImpuestosFilas td:nth-child(6),
+#clientesImpuestosFilas td:nth-child(7) {
+    white-space: nowrap;
+}
+#clientesImpuestosFilas td:nth-child(9) {
+    min-width: 130px;
+}
+.clientes-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+#contenidoComercial #clientesDetalleModal .clientes-acciones button {
+    min-height: 44px;
+    padding: 7px 10px;
+    font-size: .82rem;
+}
+#clientesImpuestoReemplazaAyuda {
+    padding: 10px 12px;
+    background: var(--cl-blue-soft);
+    border-left: 3px solid var(--cl-teal);
+    border-radius: 8px;
+}
+#clientesImpuestosResolverFormulario {
+    padding: 12px;
+    border: 1px solid #b9dbc9;
+    border-radius: 15px;
+    background: #eaf7ef;
+    scroll-margin-top: 110px;
+}
+#clientesImpuestoResolverInfo {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--cl-green-soft);
+    color: var(--cl-green-dark);
+    font-weight: 650;
+}
+#clientesDetalleModal #clientesImpuestosCerrarControles {
+    background: linear-gradient(140deg,#fff,#fff9ee);
+    border-color: #e2d4b5;
+}
+#clientesDetalleModal #clientesImpuestosCerrarControles legend {
+    color: var(--cl-warning);
+}
+#clientesImpuestosFormulario,
+#clientesImpuestosCerrarFormulario {
+    scroll-margin-top: 110px;
+}
+
+/* 07. Historiales */
+#clientesDetalleModal section:has(#clientesPedidos) table {
+    min-width: 580px;
+}
+#clientesDetalleModal section:has(#clientesCotizaciones) table {
+    min-width: 770px;
+}
+#clientesDetalleModal section:has(#clientesAutorizaciones) table {
+    min-width: 690px;
+}
+#clientesDetalleModal section:has(#clientesVerificaciones) table {
+    min-width: 900px;
+}
+#clientesDetalleModal section:has(#clientesAutorizaciones),
+#clientesDetalleModal section:has(#clientesVerificaciones) {
+    border-left: 4px solid var(--cl-green);
+}
+#clientesDetalleModal #clientesPedidos td:nth-child(4),
+#clientesDetalleModal #clientesCotizaciones td:nth-child(5) {
+    color: var(--cl-green-dark);
+    text-align: right;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+/* 08. Adaptación de formularios y diálogos a pantalla y zoom */
+@media (min-width: 1250px) {
+    #clientesControles {
+        grid-template-columns: minmax(110px,1fr) minmax(0,2fr) minmax(110px,1fr) minmax(0,2fr);
+    }
+    #clientesControles > button {
+        grid-column: span 2;
+    }
+    #clientesDetalleModal :is(#clientesPedidosControles,#clientesCotizacionesControles,#clientesAutorizacionesControles,#clientesVerificacionesControles) {
+        grid-template-columns: minmax(100px,1fr) minmax(0,2fr) minmax(100px,1fr) minmax(0,2fr);
+    }
+    #clientesDetalleModal :is(#clientesPedidosControles,#clientesCotizacionesControles,#clientesAutorizacionesControles,#clientesVerificacionesControles) > button {
+        grid-column: span 2;
+    }
+}
+@media (max-width: 800px) {
+    #clientesIndicadores {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 9px;
+    }
+    #clientesIndicadores article {
+        min-height: 84px;
+        padding: 12px;
+    }
+    #contenidoComercial #clientesDetalleModal {
+        width: calc(100% - 24px);
+        max-width: calc(100% - 24px);
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+        padding: 16px;
+    }
+    #clientesDetalleModal > section {
+        margin-top: 13px;
+    }
+    #clientesPaginacion,
+    #clientesDetalleModal nav[aria-label^="Paginación"] {
+        justify-content: center;
+    }
+}
+@media (max-width: 600px) {
+    #contenidoComercial > section.clientes-hero,
+    #contenidoComercial > section.clientes-listado {
+        border-radius: 13px;
+        padding: 16px 12px;
+    }
+    #clientesActualizar {
+        width: 100%;
+    }
+    #clientesControles,
+    #clientesDetalleModal fieldset {
+        grid-template-columns: minmax(0,1fr);
+        gap: 8px;
+        padding: 12px;
+    }
+    #clientesControles label,
+    #clientesDetalleModal fieldset label {
+        margin-top: 3px;
+    }
+    #clientesControles :is(input,select),
+    #clientesDetalleModal fieldset :is(input:not([type="checkbox"]):not([type="hidden"]),select,textarea) {
+        font-size: 16px;
+    }
+    #clientesControles > button,
+    #clientesDetalleModal fieldset > button {
+        width: 100%;
+        justify-self: stretch;
+    }
+    #contenidoComercial #clientesDetalleModal {
+        width: calc(100% - 12px);
+        max-width: calc(100% - 12px);
+        max-height: calc(100vh - 12px);
+        max-height: calc(100dvh - 12px);
+        padding: 10px;
+        border-radius: 14px;
+    }
+    .clientes-detalle-cabecera {
+        padding: 9px 10px;
+        gap: 8px;
+    }
+    #clientesDetalleTitulo {
+        font-size: 19px;
+    }
+    #clientesDetalleModal > section {
+        padding: 12px;
+        border-radius: 12px;
+    }
+    #clientesIdentidad,
+    #clientesResumen {
+        grid-template-columns: minmax(0,1fr);
+    }
+    #clientesIdentidad dt,
+    #clientesResumen dt {
+        padding: 9px 12px 6px;
+        border-bottom: none;
+    }
+    #clientesIdentidad dd,
+    #clientesResumen dd {
+        padding: 9px 12px;
+        text-align: left;
+    }
+    #clientesDetalleModal .clientes-detalle-nav a {
+        flex-basis: 115px;
+        font-size: .87rem;
+    }
+    #contenidoComercial :is(.clientes-listado,#clientesDetalleModal) :is(th,td) {
+        padding: 10px;
+    }
+    #clientesImpuestosResolverFormulario {
+        padding: 8px;
+    }
+}
+@media (max-width: 350px) {
+    #clientesIndicadores {
+        grid-template-columns: minmax(0,1fr);
+    }
+    #clientesDetalleModal .clientes-detalle-nav a {
+        flex-basis: 100%;
+    }
+    .clientes-detalle-cabecera {
+        flex-wrap: wrap;
+    }
+    #clientesCerrarDetalle {
+        width: 100%;
+    }
+}
+/* En pantallas muy bajas o con zoom alto, la cabecera no debe tapar los controles. */
+@media (max-height: 500px) {
+    #contenidoComercial #clientesDetalleModal {
+        scroll-padding-block-start: 12px;
+    }
+    .clientes-detalle-cabecera {
+        position: static;
+    }
+    #clientesDetalleModal h3,
+    #clientesImpuestosFormulario,
+    #clientesImpuestosCerrarFormulario,
+    #clientesImpuestosResolverFormulario {
+        scroll-margin-top: 12px;
+    }
+}
+/* 09. Refinamiento del directorio y expediente comercial.
+   Los formularios existentes usan pares consecutivos label/control.
+   Se mantiene el orden DOM y no se ocultan los campos tributarios. */
+#contenidoComercial > :is(section.clientes-hero,section.clientes-listado) {
+    container-name: clientes-bloque;
+    container-type: inline-size;
+    padding: clamp(14px,1.9vw,26px);
+    margin-bottom: var(--cl-gap);
+}
+#contenidoComercial > section.clientes-hero {
+    background: radial-gradient(ellipse at 96% 0%,#79e4c41a,transparent 48%),var(--cl-gradient);
+    box-shadow: 0 8px 26px #102c6522;
+}
+.clientes-hero-cabecera {
+    padding-bottom: 14px;
+    border-bottom: 1px solid #ffffff33;
+}
+#contenidoComercial #clientesTitulo {
+    align-items: flex-start;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+#clientesTitulo i { margin-top: .15em; }
+#clientesFechaConsulta { margin: 12px 0; }
+
+/* Total y seis indicadores complementarios.
+   El total ocupa una fila cuando no caben las siete tarjetas completas. */
+#clientesIndicadores {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+}
+#clientesIndicadores article {
+    padding: 15px;
+    min-height: 104px;
+    gap: 10px;
+    border: 1px solid #d7e4e9;
+    border-top: 3px solid var(--cl-blue);
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #102c651a;
+}
+#clientesIndicadores article:first-child {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,auto);
+    align-items: center;
+    min-height: 0;
+    background: linear-gradient(105deg,#fff,#edf5ff);
+}
+#clientesIndicadores article:first-child strong { text-align: right; }
+#clientesIndicadores article span {
+    font-size: .9rem;
+    color: var(--cl-text);
+    overflow-wrap: anywhere;
+}
+#clientesIndicadores article strong {
+    font-size: clamp(27px,2.6vw,36px);
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+#clientesIndicadores article:nth-child(2),
+#clientesIndicadores article:nth-child(6) { border-top-color: var(--cl-green); }
+#clientesIndicadores article:nth-child(3),
+#clientesIndicadores article:nth-child(7) { border-top-color: #b98224; }
+#clientesIndicadores article:nth-child(4),
+#clientesIndicadores article:nth-child(5) { border-top-color: var(--cl-teal); }
+#contenidoComercial .clientes-hero > .clientes-nota { margin-top: 12px; }
+
+/* Directorio: una búsqueda amplia y controles alineados por parejas. */
+#clientesListadoTitulo {
+    margin: 0 0 15px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e5edf0;
+    line-height: 1.3;
+}
+#clientesListadoTitulo::after { content: none; }
+#clientesControles,
+#clientesDetalleModal fieldset {
+    padding: clamp(12px,1.5vw,18px);
+    gap: 12px 16px;
+    align-items: center;
+    grid-template-columns: minmax(110px,.8fr) minmax(0,1.2fr);
+    background: #f7fafb;
+}
+#clientesControles > label,
+#clientesDetalleModal fieldset > label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+#clientesControles :is(input,select),
+#clientesDetalleModal fieldset :is(input:not([type="checkbox"]):not([type="hidden"]),select,textarea) {
+    font-size: 1rem;
+    min-inline-size: 0;
+    min-height: 44px;
+}
+#clientesControles :is(input,select):focus,
+#clientesDetalleModal fieldset :is(input,select,textarea):focus {
+    border-color: var(--cl-focus);
+    box-shadow: 0 0 0 3px #155eef16;
+}
+#clientesControles > button,
+#clientesDetalleModal fieldset > button {
+    grid-column: 1/-1;
+    min-height: 44px;
+    justify-self: stretch;
+}
+#clientesControles > button,
+#clientesDetalleModal :is(#clientesPedidosControles,#clientesCotizacionesControles,#clientesAutorizacionesControles,#clientesVerificacionesControles,#clientesImpuestosFiltrosControles) > button { grid-column: auto; }
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) button {
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) button[type="submit"]:not(:disabled) {
+    background: linear-gradient(115deg,#07513c,#087347);
+}
+#contenidoComercial #clientesDetalleModal #clientesImpuestoCerrarGuardar:not(:disabled) {
+    background: linear-gradient(115deg,#79500d,#93611b);
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) button:disabled {
+    color: #526773;
+    background: #e5edf0;
+    border-color: #cedbe2;
+    opacity: 1;
+    transform: none;
+}
+#clientesDetalleModal fieldset > input[type="hidden"] { display: none; }
+#clientesDetalleModal fieldset label:has(> input[type="checkbox"]) {
+    min-height: 48px;
+    line-height: 1.5;
+}
+#clientesDetalleModal fieldset label:has(> input[type="checkbox"]:disabled) {
+    cursor: not-allowed;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) .comercial-tabla-contenedor {
+    scrollbar-width: thin;
+    scrollbar-color: #9aafba #edf2f4;
+    -webkit-overflow-scrolling: touch;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) th {
+    background: #17485f;
+    line-height: 1.35;
+}
+#contenidoComercial :is(.clientes-listado,#clientesDetalleModal) td {
+    line-height: 1.45;
+}
+.clientes-badge { min-height: 27px; font-size: .82rem; }
+#clientesPaginacion > button,
+#clientesDetalleModal nav[aria-label^="Paginación"] > button { min-width: 44px; }
+
+/* Expediente completo: una cabecera que ocupa su propio ancho,
+   con un único desplazamiento vertical y margen para enfocar controles. */
+#contenidoComercial #clientesDetalleModal {
+    --cl-dialog-pad: clamp(14px,1.8vw,24px);
+    container-type: inline-size;
+    container-name: clientes-expediente;
+    padding: 0 var(--cl-dialog-pad) var(--cl-dialog-pad);
+    border-radius: 16px;
+    background: #f5f9fa;
+    scrollbar-width: thin;
+    scrollbar-color: #9aafba #edf2f4;
+    scroll-padding-block-end: 16px;
+}
+#clientesDetalleModal::backdrop { background: rgb(9 25 38 / 70%); }
+#clientesDetalleModal .clientes-detalle-cabecera {
+    padding: 14px var(--cl-dialog-pad);
+    margin: 0 calc(-1 * var(--cl-dialog-pad)) 14px;
+    border: 0;
+    border-bottom: 2px solid #b9d9cf;
+    border-radius: 0;
+    gap: 10px;
+    background: #fff;
+}
+#clientesDetalleModal .clientes-detalle-cabecera > h2 {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: clamp(19px,1.8vw,24px);
+    overflow-wrap: anywhere;
+}
+#clientesCerrarDetalle { min-height: 44px; min-width: 44px; }
+#clientesDetalleModal > section {
+    margin: 14px 0 0;
+    padding: clamp(12px,1.7vw,22px);
+    border-radius: 13px;
+    box-shadow: 0 3px 12px #102c6509;
+}
+#clientesDetalleModal h3 { font-size: clamp(18px,1.7vw,22px); border-bottom-width: 1px; }
+#clientesIdentidad,#clientesResumen {
+    grid-template-columns: minmax(120px,.75fr) minmax(0,1.25fr);
+    border-radius: 11px;
+}
+#clientesIdentidad dt,#clientesResumen dt {
+    background: #f1f6f7;
+    color: var(--cl-text);
+    font-size: .9rem;
+}
+#clientesIdentidad dd,#clientesResumen dd {
+    color: var(--cl-ink);
+    font-size: .95rem;
+}
+#clientesResumen dd { color: var(--cl-navy); }
+#clientesDetalleModal .clientes-detalle-nav {
+    margin-top: 14px;
+    padding: 10px;
+    background: #f7fafb;
+}
+#clientesDetalleModal .clientes-detalle-nav a {
+    min-height: 44px;
+    background: #fff;
+    font-size: .9rem;
+}
+#clientesDetalleModal #clientesImpuestosCerrarControles {
+    background: #fffaf0;
+}
+#clientesImpuestosRevision {
+    background: #eef5fa;
+    border-radius: 11px;
+    padding: 14px;
+}
+#clientesImpuestosResolverFormulario {
+    padding: clamp(10px,1.5vw,16px);
+    background: #f1f8f4;
+}
+#clientesDetalleModal .clientes-acciones { gap: 8px; }
+#contenidoComercial #clientesDetalleModal .clientes-acciones button { min-height: 44px; }
+#clientesDetalleModal :is(#clientesImpuestoJustificacion,#clientesImpuestoResolverJustificacion) {
+    min-height: 112px;
+}
+
+/* Fallback por viewport y consultas del ancho real del contenido.
+   Los botones nunca se insertan entre una etiqueta y su control. */
+@media(min-width: 1500px) {
+    #clientesIndicadores { grid-template-columns: repeat(7,minmax(0,1fr)); }
+    #clientesIndicadores article:first-child {
+        display: flex; grid-column: auto; min-height: 104px; align-items: flex-start;
+    }
+    #clientesIndicadores article:first-child strong { text-align: left; }
+}
+@media(max-width: 800px) {
+    #clientesIndicadores { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    #clientesIndicadores article { min-height: 92px; padding: 12px; }
+    #clientesIndicadores article:first-child { min-height: 0; }
+    #contenidoComercial #clientesDetalleModal { --cl-dialog-pad: 14px; }
+}
+@media(max-width: 600px) {
+    #clientesControles,#clientesDetalleModal fieldset {
+        grid-template-columns: minmax(0,1fr);
+        gap: 8px;
+        padding: 12px;
+    }
+    #clientesControles :is(input,select),
+    #clientesDetalleModal fieldset :is(input:not([type="checkbox"]):not([type="hidden"]),select,textarea) {
+        font-size: 16px;
+    }
+    #contenidoComercial #clientesDetalleModal { --cl-dialog-pad: 10px; }
+    #clientesIdentidad,#clientesResumen { grid-template-columns: minmax(0,1fr); }
+    #clientesDetalleModal .clientes-detalle-cabecera { padding-block: 12px; }
+    #clientesDetalleModal .clientes-detalle-nav a { font-size: .88rem; }
+}
+@media(max-width: 350px) {
+    #clientesIndicadores { grid-template-columns: minmax(0,1fr); }
+}
+@container clientes-bloque (width >= 1260px) {
+    #clientesIndicadores { grid-template-columns: repeat(7,minmax(0,1fr)); }
+    #clientesIndicadores article:first-child {
+        display: flex; grid-column: auto; min-height: 104px; align-items: flex-start;
+    }
+    #clientesIndicadores article:first-child strong { text-align: left; }
+}
+@container clientes-bloque (580px <= width < 1260px) {
+    #clientesIndicadores { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    #clientesIndicadores article:first-child {
+        display: grid; grid-column: 1/-1; min-height: 0; align-items: center;
+    }
+    #clientesIndicadores article:first-child strong { text-align: right; }
+}
+@container clientes-bloque (340px <= width < 580px) {
+    #clientesIndicadores { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container clientes-bloque (width < 340px) {
+    #clientesIndicadores { grid-template-columns: minmax(0,1fr); }
+}
+@container clientes-bloque (width >= 820px) {
+    #clientesControles {
+        grid-template-columns: minmax(110px,.65fr) minmax(0,1.35fr) minmax(110px,.65fr) minmax(0,1.35fr);
+    }
+    #clientesControles > label[for="clientesBuscar"] { grid-column: 1; }
+    #clientesControles > #clientesBuscar { grid-column: 2/-1; }
+    #clientesControles > button { grid-column: span 2; }
+}
+@container clientes-bloque (width < 490px) {
+    #clientesControles { grid-template-columns: minmax(0,1fr); gap: 8px; }
+    #clientesControles > button { grid-column: 1/-1; }
+}
+@container clientes-expediente (width >= 960px) {
+    #clientesDetalleModal :is(#clientesPedidosControles,#clientesCotizacionesControles,#clientesAutorizacionesControles,#clientesVerificacionesControles) {
+        grid-template-columns: minmax(110px,.7fr) minmax(0,1.3fr) minmax(110px,.7fr) minmax(0,1.3fr);
+    }
+    #clientesDetalleModal :is(#clientesPedidosControles,#clientesCotizacionesControles,#clientesAutorizacionesControles,#clientesVerificacionesControles) > button {
+        grid-column: span 2;
+    }
+}
+@container clientes-expediente (width < 560px) {
+    #clientesDetalleModal fieldset { grid-template-columns: minmax(0,1fr); gap: 8px; }
+    #clientesDetalleModal fieldset > button,
+    #clientesDetalleModal :is(#clientesPedidosControles,#clientesCotizacionesControles,#clientesAutorizacionesControles,#clientesVerificacionesControles,#clientesImpuestosFiltrosControles) > button { grid-column: 1/-1; }
+    #clientesIdentidad,#clientesResumen { grid-template-columns: minmax(0,1fr); }
+    #clientesIdentidad dt,#clientesResumen dt { padding: 9px 12px 6px; border-bottom: 0; }
+    #clientesIdentidad dd,#clientesResumen dd { padding: 9px 12px; text-align: left; }
+}
+@media(hover:none) {
+    #contenidoComercial :is(.clientes-hero,.clientes-listado,#clientesDetalleModal) button:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #contenidoComercial :is(.clientes-hero,.clientes-listado,#clientesDetalleModal) *,
+    #contenidoComercial :is(.clientes-hero,.clientes-listado,#clientesDetalleModal) *::before,
+    #contenidoComercial :is(.clientes-hero,.clientes-listado,#clientesDetalleModal) *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+@media (forced-colors: active) {
+    #clientesIndicadores article,
+    .clientes-badge,
+    #clientesDetalleModal,
+    #clientesDetalleModal fieldset {
+        border: 1px solid CanvasText;
+    }
+    #contenidoComercial :is(.clientes-hero,.clientes-listado,#clientesDetalleModal) :is(button,input,select,textarea,a,[tabindex]):focus-visible {
+        outline: 3px solid Highlight;
+    }
+}

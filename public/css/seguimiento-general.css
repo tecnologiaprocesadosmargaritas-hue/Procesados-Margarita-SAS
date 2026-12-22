@@ -3668,3 +3668,242 @@ LISTA EMPLEADOS
     color: white !important;
     transform: translateY(-2px);
 }
+/* ==========================================================
+   AJUSTE PUNTUAL: DESPLIEGUE DE LISTA DE COLABORADORES
+   Mantiene intactos los estilos y la lógica existentes.
+   ========================================================== */
+.dashboard-seguimiento > .panel-empleados {
+    min-height: 0;
+}
+.panel-empleados > .lista-empleados {
+    min-height: 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 1200px) {
+    .dashboard-seguimiento > .panel-empleados {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+    }
+    .panel-empleados > .lista-empleados {
+        flex: none;
+        height: auto;
+        max-height: min(65vh, 650px);
+        overflow-y: auto;
+    }
+}
+@media (max-width: 600px) {
+    .panel-empleados > .lista-empleados {
+        max-height: 55vh;
+    }
+}
+
+
+/* ============================================================
+   AJUSTES RESPONSIVE COMPLEMENTARIOS - 16/12/2026
+   Se añaden al final. No cambian estilos ni lógica existentes.
+   ============================================================ */
+.seguimiento-general-container,
+.seguimiento-general-container .content,
+.dashboard-seguimiento,
+.dashboard-seguimiento > *,
+.panel-detalle,
+.panel-detalle > * {
+    min-width: 0;
+    max-width: 100%;
+}
+.seguimiento-general-container *,
+.seguimiento-general-container *::before,
+.seguimiento-general-container *::after {
+    box-sizing: border-box;
+}
+.dashboard-seguimiento {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+}
+/* La lista no debe desaparecer por la altura de la ventana/zoom. */
+.dashboard-seguimiento > .panel-empleados {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+}
+.panel-empleados > .panel-header,
+.panel-empleados > .buscador-empleados,
+.panel-empleados > .filtros-empleados {
+    flex-shrink: 0;
+}
+.panel-empleados .buscador-empleados input,
+.panel-empleados .filtros-empleados select {
+    max-width: 100%;
+    min-width: 0;
+}
+.panel-empleados > .lista-empleados {
+    flex: 0 1 auto;
+    min-height: 0;
+    height: auto;
+    max-height: 650px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+.panel-empleados .empleado-card,
+.panel-empleados .empleado-info,
+.panel-empleados .info-empleado {
+    min-width: 0;
+}
+.panel-empleados .empleado-info h4,
+.panel-empleados .info-empleado h4,
+.panel-empleados .empleado-info small,
+.panel-empleados .info-empleado span {
+    overflow-wrap: anywhere;
+}
+.tabs-seguimiento {
+    flex-wrap: wrap;
+}
+.tabs-seguimiento > *,
+.acciones-empleado > * {
+    max-width: 100%;
+}
+.capacitacion-item,
+.capacitacion-card,
+.historial-item,
+.empleado-detalle-card {
+    min-width: 0;
+}
+.capacitacion-info,
+.historial-info,
+.capacitacion-titulo {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+#modalAsignarCapacitacion .modal-content {
+    max-width: 100%;
+}
+#modalAsignarCapacitacion .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+}
+@media (max-width: 1400px) {
+    .dashboard-seguimiento {
+        grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    }
+}
+@media (max-width: 1200px) {
+    .dashboard-seguimiento {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .panel-empleados > .lista-empleados {
+        max-height: min(65vh, 650px);
+        max-height: min(65dvh, 650px);
+    }
+}
+@media (max-width: 992px) {
+    .seguimiento-general-container {
+        margin-left: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+    .resumen-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 768px) {
+    .seguimiento-general-container {
+        padding: 16px;
+    }
+    .dashboard-seguimiento {
+        gap: 20px;
+    }
+    .tabs-seguimiento {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .tabs-seguimiento .tab-btn,
+    .tabs-seguimiento .btn-asignar-masivo {
+        flex: 1 1 180px;
+        min-width: 0;
+        white-space: normal;
+    }
+    .panel-empleados > .lista-empleados {
+        max-height: min(60vh, 600px);
+        max-height: min(60dvh, 600px);
+    }
+    .capacitacion-item {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .capacitacion-estado {
+        min-width: 0;
+        text-align: left;
+    }
+    .titulo-card,
+    .seccion-panel-header,
+    .encabezado-selector-capacitacion {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .grid-capacitaciones-individual,
+    .lista-empleados-masivo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #modalAsignarCapacitacion .modal-header,
+    #modalAsignarCapacitacion .modal-body,
+    #modalAsignarCapacitacion .modal-footer {
+        padding: 16px;
+    }
+}
+@media (max-width: 480px) {
+    .seguimiento-general-container {
+        padding: 12px;
+    }
+    .hero-seguimiento {
+        padding: 22px 18px;
+        border-radius: 18px;
+    }
+    .hero-texto h1 {
+        font-size: clamp(24px, 7vw, 34px);
+    }
+    .resumen-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+    .panel-header {
+        padding: 18px;
+    }
+    .buscador-empleados {
+        margin: 14px;
+    }
+    .filtros-empleados {
+        padding: 0 14px 14px;
+    }
+    .panel-empleados > .lista-empleados {
+        max-height: min(55vh, 500px);
+        max-height: min(55dvh, 500px);
+    }
+    .card-empleado,
+    .card-progreso,
+    .card-listado,
+    .panel-detalle-card {
+        padding: 16px;
+    }
+    .estadisticas-progreso {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .acciones-empleado .btn {
+        width: 100%;
+        justify-content: center;
+        height: auto;
+        min-height: 48px;
+        white-space: normal;
+    }
+    .modo-asignacion {
+        flex-wrap: wrap;
+    }
+    .modo-btn {
+        min-width: 0;
+        flex: 1 1 130px;
+    }
+}

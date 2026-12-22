@@ -1,6 +1,12 @@
-
 const express = require('express');
 const router = express.Router();
+
+function fechaLiquidacionValida(valor) {
+    if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor) || valor < '1000-01-01') return false;
+    const fecha = new Date(`${valor}T00:00:00Z`);
+    return Number.isFinite(fecha.getTime()) && fecha.toISOString().slice(0, 10) === valor;
+}
+
 
 const {
     proteger,
@@ -62,7 +68,7 @@ router.get(
     async (req, res) => {
         try {
             const db = req.app.get('db');
-            const buscar = (req.query.buscar || '').trim();
+            const buscar = typeof req.query.buscar === 'string' ? req.query.buscar.trim() : '';
             const inicio = req.query.inicio;
             const fin = req.query.fin;
 
@@ -73,13 +79,12 @@ router.get(
                 });
             }
 
-            const formatoFecha = /^\d{4}-\d{2}-\d{2}$/;
 
             if (
                 !inicio ||
                 !fin ||
-                !formatoFecha.test(inicio) ||
-                !formatoFecha.test(fin) ||
+                !fechaLiquidacionValida(inicio) ||
+                !fechaLiquidacionValida(fin) ||
                 inicio > fin
             ) {
                 return res.status(400).json({
@@ -175,11 +180,10 @@ router.get(
                 req.query.fin || ''
             ).trim();
 
-            const formatoFecha = /^\d{4}-\d{2}-\d{2}$/;
 
             if (
-                !formatoFecha.test(inicio) ||
-                !formatoFecha.test(fin) ||
+                !fechaLiquidacionValida(inicio) ||
+                !fechaLiquidacionValida(fin) ||
                 inicio > fin
             ) {
                 return res.status(400).json({
@@ -343,8 +347,7 @@ router.get(
 
             return res.status(500).json({
                 ok: false,
-                mensaje: 'No fue posible consultar la configuración del período.',
-                error: error.message
+                mensaje: 'No fue posible consultar la configuración del período.'
             });
         }
     }
@@ -372,13 +375,12 @@ router.post(
                 tramos = []
             } = req.body;
 
-            const formatoFecha = /^\d{4}-\d{2}-\d{2}$/;
 
             if (
-                !Number.isInteger(Number(empleado_id)) ||
-                !Number.isInteger(Number(contrato_id)) ||
-                !formatoFecha.test(inicio || '') ||
-                !formatoFecha.test(fin || '') ||
+                (!Number.isSafeInteger(Number(empleado_id)) || Number(empleado_id) <= 0) ||
+                (!Number.isSafeInteger(Number(contrato_id)) || Number(contrato_id) <= 0) ||
+                !fechaLiquidacionValida(inicio || '') ||
+                !fechaLiquidacionValida(fin || '') ||
                 inicio > fin
             ) {
                 return res.status(400).json({
@@ -447,8 +449,9 @@ const vinculacion = contrato.tipo_vinculacion;
         DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
         DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fecha_fin
     FROM nomina_salario_minimo
-WHERE fecha_inicio <= ?
-  AND (fecha_fin IS NULL OR fecha_fin >= ?)
+    WHERE fecha_inicio <= ?
+      AND (fecha_fin IS NULL OR fecha_fin >= ?)
+      AND activo = 1
     ORDER BY fecha_inicio DESC, id DESC
 `, [fin, inicio]);
 
@@ -459,8 +462,9 @@ WHERE fecha_inicio <= ?
         DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
         DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fecha_fin
     FROM nomina_auxilio_transporte
-WHERE fecha_inicio <= ?
-  AND (fecha_fin IS NULL OR fecha_fin >= ?)
+    WHERE fecha_inicio <= ?
+      AND (fecha_fin IS NULL OR fecha_fin >= ?)
+      AND activo = 1
     ORDER BY fecha_inicio DESC, id DESC
 `, [fin, inicio]);
 
@@ -499,13 +503,18 @@ WHERE fecha_inicio <= ?
             }
 
             const dias = Math.round(
-                (new Date(`${fin}T00:00:00`) -
-                 new Date(`${inicio}T00:00:00`)) / 86400000
+                (new Date(`${fin}T00:00:00Z`) -
+                 new Date(`${inicio}T00:00:00Z`)) / 86400000
             ) + 1;
 
             const minimo = Number(salarioMinimo.valor);
             const valorAuxilio = Number(auxilio.valor);
+            if (!Number.isFinite(minimo) || minimo <= 0 || !Number.isFinite(valorAuxilio) || valorAuxilio < 0) {
+                return res.status(400).json({ ok: false, mensaje: 'Los valores de salario mínimo o auxilio no son válidos.' });
+            }
 
+
+            let salarioIndividual = null;
             let salarioMensual = 0;
 let salarioPeriodo = 0;
 let auxilioPeriodo = 0;
@@ -529,9 +538,9 @@ let detalleEtapas = [];
     for (const tramo of tramos) {
 
         if (
-            !['lectiva', 'productiva'].includes(tramo.etapa) ||
-            !formatoFecha.test(tramo.desde || '') ||
-            !formatoFecha.test(tramo.hasta || '') ||
+            !tramo || !['lectiva', 'productiva'].includes(tramo.etapa) ||
+            !fechaLiquidacionValida(tramo.desde || '') ||
+            !fechaLiquidacionValida(tramo.hasta || '') ||
             tramo.desde < inicio ||
             tramo.hasta > fin ||
             tramo.desde > tramo.hasta
@@ -542,15 +551,15 @@ let detalleEtapas = [];
             });
         }
 
-        const desde = new Date(`${tramo.desde}T00:00:00`);
-        const hasta = new Date(`${tramo.hasta}T00:00:00`);
+        const desde = new Date(`${tramo.desde}T00:00:00Z`);
+        const hasta = new Date(`${tramo.hasta}T00:00:00Z`);
 
         let diasTramo = 0;
 
         for (
             let fecha = new Date(desde);
             fecha <= hasta;
-            fecha.setDate(fecha.getDate() + 1)
+            fecha.setUTCDate(fecha.getUTCDate() + 1)
         ) {
 
             const clave = fecha.toISOString().substring(0, 10);
@@ -620,8 +629,31 @@ if (tramo.etapa === 'productiva') {
 
 } else if (vinculacion === 'Dependiente') {
 
-    // El salario base se toma de Configuración de Nómina.
-    salarioMensual = minimo;
+    // Consultar el salario individual vigente durante todo el período.
+    const [salariosIndividuales] = await db.query(`
+        SELECT id, salario, tipo_salario,
+               DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
+               DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fecha_fin
+        FROM nomina_salarios
+        WHERE empleado_id = ? AND activo = 1
+          AND fecha_inicio <= ? AND (fecha_fin IS NULL OR fecha_fin >= ?)
+        ORDER BY fecha_inicio, id
+    `, [empleado_id, fin, inicio]);
+    const individual = salariosIndividuales[0];
+    if (salariosIndividuales.length !== 1 || !individual ||
+        individual.fecha_inicio > inicio || (individual.fecha_fin && individual.fecha_fin < fin)) {
+        return res.status(409).json({ ok: false, codigo: 'SALARIO_VIGENCIA',
+            mensaje: 'Configura un salario individual que cubra todo el período, sin vigencias superpuestas.' });
+    }
+    if (individual.tipo_salario !== 'MENSUAL') {
+        return res.status(422).json({ ok: false, codigo: 'SALARIO_TIPO_PENDIENTE',
+            mensaje: 'El cálculo por día u hora requiere validar los días u horas remunerados. No se aplicará una conversión automática.' });
+    }
+    salarioMensual = Number(individual.salario);
+    if (!Number.isFinite(salarioMensual) || salarioMensual <= 0) {
+        return res.status(422).json({ ok: false, mensaje: 'El salario individual no es válido.' });
+    }
+    salarioIndividual = individual;
 
     // Calcular salario correspondiente a los días del período.
     salarioPeriodo = (salarioMensual / 30) * dias;
@@ -660,6 +692,7 @@ const [novedadesAprobadas] = await db.query(`
         n.cantidad_horas,
         n.motivo,
         n.observacion,
+        n.monto,
         n.estado,
         p.tipo_permiso,
 DATE_FORMAT(p.fecha_permiso, '%Y-%m-%d') AS fecha_permiso,
@@ -872,6 +905,8 @@ ORDER BY fecha_inicio DESC, id DESC
 
 for (const novedad of novedadesAprobadas) {
 
+    // Extraer el valor guardado en observacion:
+    // Ejemplo: Valor: $150000
     const coincidencia = String(novedad.observacion || '')
         .match(/Valor:\s*\$?\s*([\d.,]+)/i);
 
@@ -1300,7 +1335,7 @@ if (tieneBaseSeguridadSocial) {
         )
           AND fecha_inicio <= ?
           AND (fecha_fin IS NULL OR fecha_fin >= ?)
-
+          AND activo = 1
         ORDER BY fecha_inicio DESC, id DESC
     `, [fin, inicio]);
 
@@ -1482,6 +1517,7 @@ const netoPagar = Math.round(
                 },
                 
 calculo: {
+    salario_individual: salarioIndividual,
     salario_mensual: Math.round(salarioMensual),
     salario_periodo: Math.round(salarioPeriodo),
     auxilio_transporte: Math.round(auxilioPeriodo),
@@ -1536,8 +1572,7 @@ estado: 'PRELIQUIDACION'
 
             return res.status(500).json({
                 ok: false,
-                mensaje: 'No fue posible preparar la preliquidación.',
-                error: error.message
+                mensaje: 'No fue posible preparar la preliquidación.'
             });
         }
     }

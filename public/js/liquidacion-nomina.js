@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', () => {
 
     console.log('Liquidación de Nómina inicializada');
@@ -30,12 +29,21 @@ let prestamosEmpleado = [];
 let saldoTotalPrestamos = 0;
 let descuentoPrestamos = 0;
 let distribucionPrestamos = [];
+let revisionValores = 0;
+let preparando = false;
+const escaparHTML = valor => String(valor ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function invalidarValores() {
+    revisionValores++;
+    document.getElementById("btnPrepararLiquidacion").disabled = true;
+    for (const id of ["resumenSalario","resumenDevengados","resumenDescuentos","resumenNetoFinal","resumenNeto","resumenTotal","totalDevengado","totalDeducciones","totalNeto"]) document.getElementById(id).textContent = "—";
+}
 
     const formatoMoneda = valor =>
         new Intl.NumberFormat('es-CO', {
             style: 'currency',
             currency: 'COP',
-            maximumFractionDigits: 0
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
         }).format(valor);
 
 
@@ -82,6 +90,9 @@ let distribucionPrestamos = [];
     }
 
  async function actualizarPeriodo() {
+        invalidarValores();
+        consultaActual++;
+        await cargarSalario();
 
         if (!fechaInicio.value || !fechaFin.value) return;
 
@@ -111,9 +122,8 @@ let distribucionPrestamos = [];
 
 }
 if (
-    !seccionEtapas.hidden &&
     empleadoSeleccionado &&
-    validarTramos()
+    (seccionEtapas.hidden || validarTramos())
 ) {
     await consultarValoresEmpleado();
 }
@@ -340,6 +350,7 @@ async function agregarTramo() {
     }
 
     function validarTramos() {
+        invalidarValores();
 
         const diasPeriodo = obtenerDiasPeriodo();
 
@@ -417,9 +428,15 @@ async function agregarTramo() {
     const btnCambiar = document.getElementById('btnCambiarColaborador');
 
     function limpiarSeleccion() {
+    invalidarValores();
+    consultaActual++;
+    clearTimeout(temporizadorBusqueda);
+    prestamosEmpleado = [];
+    saldoTotalPrestamos = 0;
 
     // Limpiar empleado seleccionado
     empleadoSeleccionado = null;
+    void cargarSalario();
 
     // Limpiar buscador y resultados
     inputBuscar.value = '';
@@ -575,8 +592,12 @@ async function agregarTramo() {
     // ==========================================
 
 async function seleccionarEmpleado(empleado) {
+        invalidarValores();
+        consultaActual++;
+        clearTimeout(temporizadorBusqueda);
 
         empleadoSeleccionado = empleado;
+        void cargarSalario();
 
         inputBuscar.value = empleado.nombre;
 
@@ -656,7 +677,7 @@ botonPreparar.disabled = true;
 // Consultar automáticamente los valores del empleado.
 await consultarValoresEmpleado();
 
-botonPreparar.disabled = false;
+// La consulta habilita el botón únicamente si finaliza correctamente.
 
     }
 
@@ -681,8 +702,8 @@ async function consultarPrestamosEmpleado(empleadoId) {
 
         const contenido = await respuesta.text();
 
-console.log('Estado de consulta de préstamos:', respuesta.status);
-console.log('Respuesta del servidor:', contenido);
+
+
 
 let data;
 
@@ -705,8 +726,8 @@ try {
 
         saldoTotalPrestamos = Number(data.saldo_total || 0);
 
-        console.log('Préstamos activos:', prestamosEmpleado);
-        console.log('Saldo total de préstamos:', saldoTotalPrestamos);
+        
+        
 
         return data;
 
@@ -723,6 +744,8 @@ try {
 // ==========================================
 
 async function consultarValoresEmpleado() {
+    invalidarValores();
+    const revision = revisionValores;
 
     if (!empleadoSeleccionado) return;
 
@@ -753,6 +776,7 @@ async function consultarValoresEmpleado() {
         );
 
         const data = await respuesta.json();
+        if (revision !== revisionValores) return;
 
         if (!respuesta.ok || !data.ok) {
             throw new Error(
@@ -843,7 +867,9 @@ async function consultarValoresEmpleado() {
         ).textContent =
             `${data.periodo.inicio} al ${data.periodo.fin}`;
 
+    document.getElementById("btnPrepararLiquidacion").disabled = preparando || guardandoSalario;
     } catch (error) {
+        if (revision !== revisionValores) return;
 
         console.error(
             'Error consultando valores del colaborador:',
@@ -863,8 +889,11 @@ async function consultarValoresEmpleado() {
     inputBuscar.addEventListener('input', () => {
 
         clearTimeout(temporizadorBusqueda);
+        consultaActual++;
+        invalidarValores();
 
         empleadoSeleccionado = null;
+        void cargarSalario();
 
         document.getElementById(
             'informacionColaborador'
@@ -951,6 +980,7 @@ function mostrarPaso(numero) {
 // =========================================================
 
 async function prepararLiquidacion() {
+    if (preparando || guardandoSalario) return;
 
     if (!empleadoSeleccionado) {
         alert('Selecciona primero un colaborador.');
@@ -978,6 +1008,9 @@ async function prepararLiquidacion() {
 
     boton.disabled = true;
     boton.textContent = 'Preparando...';
+    preparando = true;
+    const revision = revisionValores;
+    const empleadoId = empleadoSeleccionado.empleado_id;
 
     try {
 
@@ -1011,9 +1044,9 @@ if (!respuesta.ok || !data.ok) {
 }
 
 // Consultar todos los préstamos activos del colaborador.
-await consultarPrestamosEmpleado(
-    empleadoSeleccionado.empleado_id
-);
+if (revision !== revisionValores) return;
+await consultarPrestamosEmpleado(empleadoId);
+if (revision !== revisionValores) return;
 
 console.log(
     'Saldo total pendiente de préstamos:',
@@ -1030,7 +1063,8 @@ mostrarPreliquidacion(data);
 
     } finally {
 
-        boton.disabled = false;
+        preparando = false;
+        boton.disabled = revision !== revisionValores;
         boton.innerHTML = 'Preparar liquidación';
 
     }
@@ -1071,10 +1105,10 @@ const formatearFechaPrestamo = fecha => {
 
     const etapasHTML = etapas.map(etapa => `
     <tr>
-        <td>${etapa.etapa}</td>
-        <td>${etapa.desde} al ${etapa.hasta}</td>
-        <td>${etapa.dias}</td>
-        <td>${etapa.porcentaje}%</td>
+        <td>${escaparHTML(etapa.etapa)}</td>
+        <td>${escaparHTML(etapa.desde)} al ${escaparHTML(etapa.hasta)}</td>
+        <td>${escaparHTML(etapa.dias)}</td>
+        <td>${escaparHTML(etapa.porcentaje)}%</td>
         <td>${moneda(etapa.valor)}</td>
         <td>${moneda(etapa.auxilio)}</td>
     </tr>
@@ -1125,11 +1159,11 @@ const formatearFechaPrestamo = fecha => {
 
     return `
         <tr>
-            <td>${novedad.tipo || '-'}</td>
-            <td>${novedad.fecha_inicio || '-'}</td>
-            <td>${novedad.fecha_fin || '-'}</td>
+            <td>${escaparHTML(novedad.tipo || '-')}</td>
+            <td>${escaparHTML(novedad.fecha_inicio || '-')}</td>
+            <td>${escaparHTML(novedad.fecha_fin || '-')}</td>
             <td>${detalleConcepto}</td>
-            <td>${tratamientoTexto}</td>
+            <td>${novedad.tratamiento === 'INFORMATIVO' ? 'Informativo' : tratamientoTexto}</td>
             <td>${valorNovedad !== null && valorNovedad !== undefined
                 ? moneda(valorNovedad)
                 : 'Por determinar'}</td>
@@ -1238,7 +1272,7 @@ document.getElementById('salarioColaborador').textContent =
 
 // Fecha del período
 document.getElementById('resumenFecha').textContent =
-    `${data.periodo.inicio} al ${data.periodo.fin}`;
+    `${escaparHTML(data.periodo.inicio)} al ${escaparHTML(data.periodo.fin)}`;
 
 
     
@@ -1261,17 +1295,17 @@ panel.innerHTML = `
         </div>
         <div class="liq-datos-principales">
             <span>COLABORADOR</span>
-            <strong>${data.empleado.nombre}</strong>
-            <small>Documento: ${data.empleado.numero_documento}</small>
+            <strong>${escaparHTML(data.empleado.nombre)}</strong>
+            <small>Documento: ${escaparHTML(data.empleado.numero_documento)}</small>
         </div>
         <div class="liq-datos-secundarios">
             <div>
                 <span>PERÍODO</span>
-                <strong>${data.periodo.inicio} al ${data.periodo.fin}</strong>
+                <strong>${escaparHTML(data.periodo.inicio)} al ${escaparHTML(data.periodo.fin)}</strong>
             </div>
             <div>
                 <span>VINCULACIÓN</span>
-                <strong>${data.contrato.tipo_vinculacion}</strong>
+                <strong>${escaparHTML(data.contrato.tipo_vinculacion)}</strong>
             </div>
         </div>
     </div>
@@ -1472,7 +1506,7 @@ panel.innerHTML = `
                 <input
                     type="text"
                     id="descuentoPrestamosInput"
-                    inputmode="numeric"
+                    inputmode="decimal"
                     autocomplete="off"
                     min="0"
                     max="${saldoTotalPrestamos}"
@@ -1541,42 +1575,26 @@ const inputDescuento = document.getElementById(
 if (inputDescuento) {
 
     inputDescuento.addEventListener('focus', () => {
-    inputDescuento.value =
-        inputDescuento.value.replace(/\D/g, '');
-});
-
-inputDescuento.addEventListener('blur', () => {
-    const digitos = inputDescuento.value.replace(/\D/g, '');
-    let valor = Number(digitos || 0);
-
-    valor = Math.min(valor, saldoTotalPrestamos);
-
-    inputDescuento.value = formatoMoneda(valor);
-});
-
+        inputDescuento.value = descuentoPrestamos ? String(descuentoPrestamos).replace('.', ',') : '';
+    });
+    inputDescuento.addEventListener('blur', () => {
+        inputDescuento.value = formatoMoneda(descuentoPrestamos);
+    });
     inputDescuento.addEventListener('input', () => {
-
-        const digitos = inputDescuento.value.replace(/\D/g, '');
-
-let valor = Number(digitos || 0);
-
-        // No permitir descuentos negativos.
-        valor = Math.max(valor, 0);
-
-        // No superar el saldo total pendiente.
-        valor = Math.min(valor, saldoTotalPrestamos);
-
+        const texto = inputDescuento.value;
+        if (!/^\d*(,\d{0,2})?$/.test(texto)) {
+            inputDescuento.value = descuentoPrestamos ? String(descuentoPrestamos).replace('.', ',') : '';
+            return;
+        }
+        let valor = Math.min(Math.round((Number(texto.replace(',', '.')) || 0) * 100), Math.round(saldoTotalPrestamos * 100)) / 100;
         descuentoPrestamos = valor;
+        if (Number(texto.replace(',', '.')) > saldoTotalPrestamos) inputDescuento.value = String(valor).replace('.', ',');
 
-        inputDescuento.value = digitos
-    ? String(valor)
-    : '';
-
-        let restante = valor;
+        let restante = Math.round(valor * 100);
 
         distribucionPrestamos = prestamosEmpleado.map(prestamo => {
 
-            const saldo = Number(prestamo.saldo_pendiente || 0);
+            const saldo = Math.round(Number(prestamo.saldo_pendiente || 0) * 100);
 
             const aplicado = Math.min(restante, saldo);
 
@@ -1584,9 +1602,9 @@ let valor = Number(digitos || 0);
 
             return {
                 prestamo_id: prestamo.id,
-                saldo_anterior: saldo,
-                valor_aplicado: aplicado,
-                saldo_nuevo: saldo - aplicado
+                saldo_anterior: saldo / 100,
+                valor_aplicado: aplicado / 100,
+                saldo_nuevo: (saldo - aplicado) / 100
             };
         });
 
@@ -1612,8 +1630,8 @@ let valor = Number(digitos || 0);
         }
 
         // Actualizar deducciones y neto.
-        totalDeducciones = totalDeduccionesBase + valor;
-        netoPagar = netoPagarBase - valor;
+        totalDeducciones = Math.round((totalDeduccionesBase + valor) * 100) / 100;
+        netoPagar = Math.round((netoPagarBase - valor) * 100) / 100;
 
         const netoVisual = document.getElementById('liqNetoVisual');
 
@@ -1890,6 +1908,78 @@ panel.scrollIntoView({
     // ==========================================
     // INICIALIZACIÓN
     // ==========================================
+
+    // Gestión salarial: comparte la API de Configuración de Nómina.
+    const sal = id => document.getElementById(id + 'SalarioLiquidacion');
+    let consultaSalario = 0, guardandoSalario = false, historialSalario = [];
+    const rutaSalario = '/api/nomina/configuracion/salarios-colaboradores/';
+    async function cargarSalario() {
+        const turno = ++consultaSalario;
+        const empleado = empleadoSeleccionado;
+        const panel = sal('gestion');
+        if (!panel) return;
+        panel.hidden = !empleado || empleado.tipo_vinculacion !== 'Dependiente';
+        sal('form').hidden = true;
+        sal('historial').hidden = true;
+        historialSalario = [];
+        sal('btnEditar').disabled = sal('btnHistorial').disabled = true;
+        if (panel.hidden) return;
+        sal('estado').textContent = 'Consultando salario individual...';
+        try {
+            const r = await fetch(rutaSalario + empleado.empleado_id, {credentials:'same-origin', cache:'no-store'});
+            const d = await r.json();
+            if (turno !== consultaSalario) return;
+            if (!r.ok || !d.ok || !Array.isArray(d.data)) throw new Error(d.mensaje || 'No fue posible consultar el salario.');
+            historialSalario = d.data;
+            const vigente = historialSalario.find(x => Number(x.activo) === 1 && x.fecha_inicio <= fechaInicio.value && (!x.fecha_fin || x.fecha_fin >= fechaInicio.value));
+            sal('estado').textContent = vigente ? `${formatoMoneda(Number(vigente.salario))} · ${vigente.tipo_salario} · Desde ${vigente.fecha_inicio}` : 'Sin salario configurado para el inicio del período.';
+            sal('btnEditar').disabled = sal('btnHistorial').disabled = guardandoSalario;
+        } catch(e) { if (turno === consultaSalario) sal('estado').textContent = e.message; }
+    }
+    if (sal('gestion')) {
+        sal('btnEditar').addEventListener('click', () => {
+            const v = historialSalario.find(x => Number(x.activo) === 1 && x.fecha_inicio <= fechaInicio.value && (!x.fecha_fin || x.fecha_fin >= fechaInicio.value));
+            sal('valor').value = v?.salario ?? '';
+            sal('tipo').value = v?.tipo_salario ?? 'MENSUAL';
+            sal('vigencia').value = fechaInicio.value;
+            sal('observacion').value = v?.observacion ?? '';
+            sal('form').hidden = false;
+        });
+        sal('btnCancelar').addEventListener('click', () => { sal('form').hidden = true; });
+        sal('btnHistorial').addEventListener('click', () => {
+            const h = sal('historial');
+            h.hidden = !h.hidden;
+            h.replaceChildren();
+            if (!historialSalario.length) h.textContent = 'Sin historial salarial.';
+            for (const x of historialSalario) {
+                const fila = document.createElement('p');
+                fila.textContent = `${formatoMoneda(Number(x.salario))} · ${x.tipo_salario} · ${x.fecha_inicio} a ${x.fecha_fin || 'Sin fecha final'} · ${Number(x.activo) === 1 ? 'Activo' : 'Inactivo'}`;
+                h.appendChild(fila);
+            }
+        });
+        sal('form').addEventListener('submit', async e => {
+            e.preventDefault();
+            if (guardandoSalario || !empleadoSeleccionado || !sal('form').reportValidity()) return;
+            const id = empleadoSeleccionado.empleado_id;
+            const turno = consultaSalario;
+            guardandoSalario = true;
+            sal('btnGuardar').disabled = true;
+            invalidarValores();
+            try {
+                const r = await fetch(rutaSalario + id, {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({salario:sal('valor').value,tipo_salario:sal('tipo').value,fecha_inicio:sal('vigencia').value,observacion:sal('observacion').value})});
+                const d = await r.json();
+                if (!r.ok || !d.ok) throw new Error(d.mensaje || 'No fue posible guardar el salario.');
+                if (turno === consultaSalario) sal('form').hidden = true;
+                alert(d.mensaje || 'Salario guardado.');
+            } catch(e) { alert(e.message); }
+            finally {
+                guardandoSalario = false;
+                sal('btnGuardar').disabled = false;
+                await cargarSalario();
+                if (empleadoSeleccionado && (seccionEtapas.hidden || validarTramos())) await consultarValoresEmpleado();
+            }
+        });
+    }
 
     limpiarSeleccion();
 

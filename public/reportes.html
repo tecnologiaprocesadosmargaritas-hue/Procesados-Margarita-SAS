@@ -121,8 +121,8 @@
             <article class="rep-kpi rep-kpi--blue">
                 <div class="rep-kpi-info">
                     <span class="rep-kpi-label">Novedades</span>
-                    <strong id="kpiNovedades" class="rep-kpi-value">0</strong>
-                    <small id="kpiNovedadesSub" class="rep-kpi-sub">Sin datos</small>
+                    <strong id="kpiNovedades" class="rep-kpi-value">—</strong>
+                    <small id="kpiNovedadesSub" class="rep-kpi-sub">Cargando…</small>
                 </div>
                 <div class="rep-kpi-icon">
                     <i class="fas fa-file-pen"></i>
@@ -132,8 +132,8 @@
             <article class="rep-kpi rep-kpi--green">
                 <div class="rep-kpi-info">
                     <span class="rep-kpi-label">Préstamos activos</span>
-                    <strong id="kpiPrestamos" class="rep-kpi-value">0</strong>
-                    <small id="kpiPrestamosSub" class="rep-kpi-sub">Saldo: $0</small>
+                    <strong id="kpiPrestamos" class="rep-kpi-value">—</strong>
+                    <small id="kpiPrestamosSub" class="rep-kpi-sub">Cargando…</small>
                 </div>
                 <div class="rep-kpi-icon">
                     <i class="fas fa-hand-holding-dollar"></i>
@@ -143,8 +143,8 @@
             <article class="rep-kpi rep-kpi--amber">
                 <div class="rep-kpi-info">
                     <span class="rep-kpi-label">Producción mes</span>
-                    <strong id="kpiProduccion" class="rep-kpi-value">0</strong>
-                    <small id="kpiProduccionSub" class="rep-kpi-sub">$0 pagados</small>
+                    <strong id="kpiProduccion" class="rep-kpi-value">—</strong>
+                    <small id="kpiProduccionSub" class="rep-kpi-sub">Cargando…</small>
                 </div>
                 <div class="rep-kpi-icon">
                     <i class="fas fa-industry"></i>
@@ -154,8 +154,8 @@
             <article class="rep-kpi rep-kpi--violet">
                 <div class="rep-kpi-info">
                     <span class="rep-kpi-label">Descuentos mes</span>
-                    <strong id="kpiDescuentos" class="rep-kpi-value">0</strong>
-                    <small id="kpiDescuentosSub" class="rep-kpi-sub">$0 descontados</small>
+                    <strong id="kpiDescuentos" class="rep-kpi-value">—</strong>
+                    <small id="kpiDescuentosSub" class="rep-kpi-sub">Cargando…</small>
                 </div>
                 <div class="rep-kpi-icon">
                     <i class="fas fa-money-check-dollar"></i>
@@ -165,9 +165,9 @@
             <!-- NUEVO KPI: GASTOS DIARIOS -->
             <article class="rep-kpi rep-kpi--red">
                 <div class="rep-kpi-info">
-                    <span class="rep-kpi-label">Gastos del Mes</span>
-                    <strong id="kpiGastos" class="rep-kpi-value">0</strong>
-                    <small id="kpiGastosSub" class="rep-kpi-sub">$0 gastados</small>
+                    <span class="rep-kpi-label">Movimientos del mes</span>
+                    <strong id="kpiGastos" class="rep-kpi-value">—</strong>
+                    <small id="kpiGastosSub" class="rep-kpi-sub">Cargando…</small>
                 </div>
                 <div class="rep-kpi-icon">
                     <i class="fas fa-cash-register"></i>
@@ -278,6 +278,8 @@
                             <option value="APROBADA">Aprobada</option>
                             <option value="RECHAZADA">Rechazada</option>
                             <option value="EN_HISTORIAL">En historial</option>
+                            <option value="PROCESADA">Procesada</option>
+                            <option value="ANULADA">Anulada</option>
                             <option value="ACTIVO">Activo</option>
                             <option value="PAGADO">Pagado</option>
                             <option value="ANULADO">Anulado</option>
@@ -414,7 +416,7 @@
          ========================================================= -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/sidebar.js"></script>
-    <script src="/js/reportes.js"></script>
+    <script src="/js/reportes.js?v=2"></script>
 
 </body>
 

@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", async () => {
 
     const contenedor = document.getElementById("contenedorModulos");
@@ -44,6 +43,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         // ============================================
 
         if (rol.includes("super") || rol.includes("admin")) {
+
+            // Consultar el permiso comercial sin afectar los demás módulos.
+            let accesoComercial = false;
+
+            try {
+                const respuestaMenu = await fetch('/api/sidebar/menu?tipo=ERP', {
+                    credentials: 'include',
+                    cache: 'no-store'
+                });
+
+                if (respuestaMenu.ok) {
+                    const datosMenu = await respuestaMenu.json();
+                    accesoComercial = datosMenu.success === true &&
+                        Array.isArray(datosMenu.menu) &&
+                        datosMenu.menu.some(modulo => modulo.ruta === '/comercial');
+                }
+            } catch (error) {
+                console.warn('No fue posible consultar el permiso comercial.', error);
+            }
 
             html += `
 
@@ -92,6 +110,22 @@ document.addEventListener("DOMContentLoaded", async () => {
                     </small>
 
                 </div>
+
+                ${accesoComercial ? `
+                    <div
+                        class="modulo-card comercial"
+                        onclick="irGestionComercial()">
+
+                        <i class="fas fa-store icono-modulo"></i>
+
+                        <span>Gestión Comercial</span>
+
+                        <small>
+                            Productos, materiales y pedidos
+                        </small>
+
+                    </div>
+                ` : ''}
 
                 <!-- =====================================
                      MÓDULOS EN DESARROLLO
@@ -304,5 +338,15 @@ function irmisNovedades() {
 function irCronogramaTransformin() {
 
     window.location.href = "/cronograma-transformin";
+
+}
+
+// ============================================
+// GESTIÓN COMERCIAL
+// ============================================
+
+function irGestionComercial() {
+
+    window.location.href = "/comercial";
 
 }

@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="same-origin">
+    <title>Ventas | Procesados Margarita S.A.S.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style1.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/tienda-recursos/compartidos/css/comercial-base.css">
+    <link rel="stylesheet" href="/tienda-recursos/modulos/ventas/ventas.css">
+</head>
+<body class="comercial-body" data-pagina="comercial">
+    <div id="sidebarContainer"></div>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <main id="contenidoComercial" class="comercial-main">
+        <header class="comercial-top">
+            <button id="btnOpenSidebar" type="button" aria-label="Abrir o cerrar menú lateral" aria-controls="sidebarContainer">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+            <nav aria-label="Ubicación">
+                <a href="/comercial">Gestión Comercial</a>
+                <span aria-hidden="true"> / </span>
+                <span aria-current="page">Ventas</span>
+            </nav>
+        </header>
+
+        <section class="ventas-hero" aria-labelledby="ventasTitulo">
+            <div class="ventas-hero-contenido">
+                <h1 id="ventasTitulo">Ventas</h1>
+                <p>Gestiona pedidos, cotizaciones, pagos y entregas en un mismo módulo.</p>
+            </div>
+            <div class="ventas-hero-acciones">
+                <button type="button" id="ventasActualizar" class="ventas-boton ventas-boton-hero" disabled>
+                    <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Actualizar información
+                </button>
+                <p id="ventasFecha">Sin consulta realizada.</p>
+            </div>
+        </section>
+
+        <noscript>
+            <p role="alert">Habilita JavaScript para consultar y administrar Ventas. No se pueden realizar operaciones sin los controles del módulo.</p>
+        </noscript>
+
+        <div id="ventasContenido" class="ventas-contenido" aria-busy="false">
+            <p id="ventasMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de cargar información comercial.</p>
+            <div id="ventasAlertas" class="ventas-alertas" role="status" aria-live="polite" hidden>
+                <ul id="ventasAlertasLista"></ul>
+            </div>
+
+            <!-- Indicadores devueltos por /resumen: no son cifras contables. -->
+            <section id="ventasIndicadores" class="ventas-indicadores" aria-label="Resumen actual de operaciones" hidden>
+                <article class="ventas-indicador ventas-indicador-pedidos">
+                    <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                    <span>Pedidos pendientes</span>
+                    <strong id="ventasIndicadorPedidos">—</strong>
+                    <button id="ventasIrPedidosPendientes" type="button" class="ventas-enlace" disabled>Revisar pedidos</button>
+                </article>
+                <article class="ventas-indicador ventas-indicador-cotizaciones">
+                    <i class="fa-solid fa-file-invoice" aria-hidden="true"></i>
+                    <span>Cotizaciones vigentes</span>
+                    <strong id="ventasIndicadorCotizaciones">—</strong>
+                    <button id="ventasIrCotizacionesVigentes" type="button" class="ventas-enlace" disabled>Ver cotizaciones</button>
+                </article>
+                <article class="ventas-indicador ventas-indicador-pagos">
+                    <i class="fa-solid fa-money-check-dollar" aria-hidden="true"></i>
+                    <span>Pagos por verificar</span>
+                    <strong id="ventasIndicadorPagos">—</strong>
+                    <button id="ventasIrPagosPendientes" type="button" class="ventas-enlace" disabled>Verificar pagos</button>
+                </article>
+                <article class="ventas-indicador ventas-indicador-entregas">
+                    <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
+                    <span>Pedidos listos para entrega</span>
+                    <strong id="ventasIndicadorEntregas">—</strong>
+                    <button id="ventasIrEntregas" type="button" class="ventas-enlace" disabled>Consultar entregas</button>
+                </article>
+            </section>
+
+            <div class="ventas-navegacion" id="ventasNavegacion" role="tablist" aria-label="Áreas de Ventas">
+                <button id="ventasTabPedidos" type="button" role="tab" data-vista="PEDIDOS" aria-selected="true" aria-controls="ventasVistaPedidos" tabindex="0" disabled>
+                    <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Pedidos
+                </button>
+                <button id="ventasTabCotizaciones" type="button" role="tab" data-vista="COTIZACIONES" aria-selected="false" aria-controls="ventasVistaCotizaciones" tabindex="-1" disabled>
+                    <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Cotizaciones
+                </button>
+                <button id="ventasTabPagos" type="button" role="tab" data-vista="PAGOS" aria-selected="false" aria-controls="ventasVistaPagos" tabindex="-1" disabled>
+                    <i class="fa-solid fa-wallet" aria-hidden="true"></i> Pagos
+                </button>
+            </div>
+            <section id="ventasVistaPedidos" class="ventas-vista comercial-card" role="tabpanel" aria-labelledby="ventasTabPedidos" tabindex="0">
+                <div class="ventas-seccion-cabecera">
+                    <div><h2>Pedidos</h2><p>Consulta las solicitudes de la tienda y gestiona su confirmación, preparación y entrega.</p></div>
+                </div>
+                <form id="ventasPedidosFiltros" class="ventas-filtros" method="get" data-ruta="pedidos" autocomplete="off">
+                    <fieldset id="ventasPedidosFiltrosCampos" disabled>
+                        <legend>Filtros de búsqueda</legend>
+                        <div class="ventas-filtros-grid">
+                            <div class="ventas-campo">
+                                <label for="ventasPedidosBuscar">Buscar</label>
+                                <input id="ventasPedidosBuscar" name="buscar" type="search" maxlength="150" placeholder="Número, cliente o correo" autocomplete="off">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasPedidosEstado">Estado</label>
+                                <select id="ventasPedidosEstado" name="estado" >
+                                    <option value="">Todos</option>
+                                    <option value="PENDIENTE">Pendiente</option>
+                                    <option value="EN_COTIZACION">En cotización</option>
+                                    <option value="COTIZADO">Cotizado</option>
+                                    <option value="CONFIRMADO">Confirmado</option>
+                                    <option value="EN_PREPARACION">En preparación</option>
+                                    <option value="LISTO_PARA_ENTREGA">Listo para entrega</option>
+                                    <option value="DESPACHADO">Despachado</option>
+                                    <option value="ENTREGADO">Entregado</option>
+                                    <option value="CANCELADO">Cancelado</option>
+                                    <option value="RECHAZADO">Rechazado</option>
+                                </select>
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasPedidosDesde">Registrado desde</label>
+                                <input id="ventasPedidosDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasPedidosHasta">Registrado hasta</label>
+                                <input id="ventasPedidosHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasPedidosSede">Sede</label>
+                                <select id="ventasPedidosSede" name="sede_id" >
+                                    <option value="">Todas las sedes</option>
+                                </select>
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasPedidosCliente">ID cliente</label>
+                                <input id="ventasPedidosCliente" name="cliente_id" type="number" min="1" max="2147483647" step="1">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasPedidosLimite">Registros por página</label>
+                                <select id="ventasPedidosLimite" name="limite" >
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="ventas-filtros-acciones">
+                            <button id="ventasPedidosBuscarBoton" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscar</button>
+                            <button id="ventasPedidosLimpiar" type="reset" class="ventas-boton ventas-boton-secundario"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i> Limpiar filtros</button>
+                        </div>
+                    </fieldset>
+                </form>
+                <p id="ventasPedidosMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+                <div id="ventasPedidosResultados" class="ventas-resultados" aria-busy="false">
+                    <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Pedidos">
+                        <table class="ventas-tabla">
+                            <caption>Pedidos</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Pedido</th>
+                                    <th scope="col">Cliente</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Solicitud</th>
+                                    <th scope="col">Modalidad de entrega</th>
+                                    <th scope="col">Total de venta (COP)</th>
+                                    <th scope="col">Fecha de registro</th>
+                                    <th scope="col">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventasPedidosFilas">
+                                <tr><td colspan="8">Pendiente de consulta.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <nav id="ventasPedidosPaginacion" class="ventas-paginacion" aria-label="Páginas de pedidos">
+                        <button id="ventasPedidosAnterior" class="ventas-boton ventas-boton-secundario" type="button" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Anterior</button>
+                        <span id="ventasPedidosPagina" role="status" aria-live="polite">Sin resultados consultados.</span>
+                        <button id="ventasPedidosSiguiente" class="ventas-boton ventas-boton-secundario" type="button" disabled><i class="fa-solid fa-chevron-right" aria-hidden="true"></i> Siguiente</button>
+                    </nav>
+                </div>
+            </section>
+            <section id="ventasVistaCotizaciones" class="ventas-vista comercial-card" role="tabpanel" aria-labelledby="ventasTabCotizaciones" tabindex="0" hidden>
+                <div class="ventas-seccion-cabecera">
+                    <div><h2>Cotizaciones</h2><p>Valora solicitudes, consulta versiones y registra la respuesta de cada oferta.</p></div>
+                </div>
+                <form id="ventasCotizacionesFiltros" class="ventas-filtros" method="get" data-ruta="cotizaciones" autocomplete="off">
+                    <fieldset id="ventasCotizacionesFiltrosCampos" disabled>
+                        <legend>Filtros de búsqueda</legend>
+                        <div class="ventas-filtros-grid">
+                            <div class="ventas-campo">
+                                <label for="ventasCotizacionesBuscar">Buscar</label>
+                                <input id="ventasCotizacionesBuscar" name="buscar" type="search" maxlength="150" placeholder="Número, cliente o correo" autocomplete="off">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasCotizacionesEstado">Estado</label>
+                                <select id="ventasCotizacionesEstado" name="estado" >
+                                    <option value="">Todos</option>
+                                    <option value="SOLICITADA">Solicitada</option>
+                                    <option value="BORRADOR">Borrador</option>
+                                    <option value="ENVIADA">Emitida</option>
+                                    <option value="ACEPTADA">Aceptada</option>
+                                    <option value="RECHAZADA">Rechazada</option>
+                                    <option value="VENCIDA">Vencida</option>
+                                    <option value="CANCELADA">Cancelada</option>
+                                    <option value="SUSTITUIDA">Sustituida</option>
+                                </select>
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasCotizacionesDesde">Registrado desde</label>
+                                <input id="ventasCotizacionesDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasCotizacionesHasta">Registrado hasta</label>
+                                <input id="ventasCotizacionesHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasCotizacionesPedido">ID pedido</label>
+                                <input id="ventasCotizacionesPedido" name="pedido_id" type="number" min="1" max="2147483647" step="1">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasCotizacionesCliente">ID cliente</label>
+                                <input id="ventasCotizacionesCliente" name="cliente_id" type="number" min="1" max="2147483647" step="1">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasCotizacionesLimite">Registros por página</label>
+                                <select id="ventasCotizacionesLimite" name="limite" >
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="ventas-filtros-acciones">
+                            <button id="ventasCotizacionesBuscarBoton" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscar</button>
+                            <button id="ventasCotizacionesLimpiar" type="reset" class="ventas-boton ventas-boton-secundario"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i> Limpiar filtros</button>
+                        </div>
+                    </fieldset>
+                </form>
+                <p id="ventasCotizacionesMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+                <div id="ventasCotizacionesResultados" class="ventas-resultados" aria-busy="false">
+                    <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Cotizaciones">
+                        <table class="ventas-tabla">
+                            <caption>Cotizaciones</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Cotización</th>
+                                    <th scope="col">Versión</th>
+                                    <th scope="col">Pedido ID</th>
+                                    <th scope="col">Cliente</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Total de venta (COP)</th>
+                                    <th scope="col">Vence</th>
+                                    <th scope="col">Fecha de registro</th>
+                                    <th scope="col">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventasCotizacionesFilas">
+                                <tr><td colspan="9">Pendiente de consulta.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <nav id="ventasCotizacionesPaginacion" class="ventas-paginacion" aria-label="Páginas de cotizaciones">
+                        <button id="ventasCotizacionesAnterior" class="ventas-boton ventas-boton-secundario" type="button" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Anterior</button>
+                        <span id="ventasCotizacionesPagina" role="status" aria-live="polite">Sin resultados consultados.</span>
+                        <button id="ventasCotizacionesSiguiente" class="ventas-boton ventas-boton-secundario" type="button" disabled><i class="fa-solid fa-chevron-right" aria-hidden="true"></i> Siguiente</button>
+                    </nav>
+                </div>
+            </section>
+            <section id="ventasVistaPagos" class="ventas-vista comercial-card" role="tabpanel" aria-labelledby="ventasTabPagos" tabindex="0" hidden>
+                <div class="ventas-seccion-cabecera">
+                    <div><h2>Pagos</h2><p>Consulta los pagos recibidos y su verificación financiera. Registra pagos desde la ficha de un pedido.</p></div>
+                </div>
+                <form id="ventasPagosFiltros" class="ventas-filtros" method="get" data-ruta="pagos" autocomplete="off">
+                    <fieldset id="ventasPagosFiltrosCampos" disabled>
+                        <legend>Filtros de búsqueda</legend>
+                        <div class="ventas-filtros-grid">
+                            <div class="ventas-campo">
+                                <label for="ventasPagosBuscar">Buscar</label>
+                                <input id="ventasPagosBuscar" name="buscar" type="search" maxlength="150" placeholder="Pedido, cliente o referencia" autocomplete="off">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasPagosEstado">Estado</label>
+                                <select id="ventasPagosEstado" name="estado" >
+                                    <option value="">Todos</option>
+                                    <option value="PENDIENTE">Pendiente</option>
+                                    <option value="VERIFICADO">Verificado</option>
+                                    <option value="RECHAZADO">Rechazado</option>
+                                    <option value="ANULADO">Anulado</option>
+                                </select>
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasPagosDesde">Registrado desde</label>
+                                <input id="ventasPagosDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasPagosHasta">Registrado hasta</label>
+                                <input id="ventasPagosHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasPagosPedido">ID pedido</label>
+                                <input id="ventasPagosPedido" name="pedido_id" type="number" min="1" max="2147483647" step="1">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasPagosMetodo">Método de pago</label>
+                                <input id="ventasPagosMetodo" name="metodo" type="text" maxlength="50" list="ventasMetodosHistoricos" autocomplete="off">
+                            </div>
+                            <div class="ventas-campo">
+                                <label for="ventasPagosLimite">Registros por página</label>
+                                <select id="ventasPagosLimite" name="limite" >
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="ventas-filtros-acciones">
+                            <button id="ventasPagosBuscarBoton" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscar</button>
+                            <button id="ventasPagosLimpiar" type="reset" class="ventas-boton ventas-boton-secundario"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i> Limpiar filtros</button>
+                        </div>
+                    </fieldset>
+                </form>
+                <p id="ventasPagosMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+                <div id="ventasPagosResultados" class="ventas-resultados" aria-busy="false">
+                    <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Pagos">
+                        <table class="ventas-tabla">
+                            <caption>Pagos</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Pago ID</th>
+                                    <th scope="col">Pedido</th>
+                                    <th scope="col">Cliente</th>
+                                    <th scope="col">Método / referencia</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Monto (moneda)</th>
+                                    <th scope="col">Fecha de pago</th>
+                                    <th scope="col">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventasPagosFilas">
+                                <tr><td colspan="8">Pendiente de consulta.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <nav id="ventasPagosPaginacion" class="ventas-paginacion" aria-label="Páginas de pagos">
+                        <button id="ventasPagosAnterior" class="ventas-boton ventas-boton-secundario" type="button" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Anterior</button>
+                        <span id="ventasPagosPagina" role="status" aria-live="polite">Sin resultados consultados.</span>
+                        <button id="ventasPagosSiguiente" class="ventas-boton ventas-boton-secundario" type="button" disabled><i class="fa-solid fa-chevron-right" aria-hidden="true"></i> Siguiente</button>
+                    </nav>
+                </div>
+            </section>
+            <datalist id="ventasMetodosHistoricos"></datalist>
+        </div>
+    </main>
+
+    <!-- Las fichas muestran únicamente datos recuperados por API.
+    ventas.js habilitará las acciones según el estado, permisos y versión
+    de control devuelta por el servidor. No se autoriza nada desde HTML. -->
+    <dialog id="ventasPedidoDialogo" class="ventas-dialogo" aria-labelledby="ventasPedidoTitulo" aria-describedby="ventasPedidoMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasPedidoTitulo"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Detalle de pedido</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar detalle de pedido" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasPedidoMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <div id="ventasPedidoFicha" class="ventas-ficha" aria-busy="false" hidden>
+            <div class="ventas-ficha-cabecera">
+                <div>
+                    <h3 id="ventasPedidoNumero">—</h3>
+                    <p id="ventasPedidoEstado" class="ventas-estado" role="status">—</p>
+                </div>
+                <p id="ventasPedidoCreado">—</p>
+            </div>
+            <div id="ventasPedidoAvisos" class="ventas-alertas" role="status" hidden>
+                <ul id="ventasPedidoAvisosLista"></ul>
+            </div>
+            <div class="ventas-acciones-registro" aria-label="Acciones del pedido">
+                <button id="ventasPedidoActualizar" class="ventas-boton ventas-boton-secundario" type="button" disabled><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Actualizar ficha</button>
+                <button id="ventasPedidoNuevaCotizacion" class="ventas-boton" type="button" disabled hidden><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> Crear cotización</button>
+                <button id="ventasPedidoConfirmar" class="ventas-boton" type="button" disabled hidden><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Confirmar y reservar</button>
+                <button id="ventasPedidoEstadoCambiar" class="ventas-boton" type="button" disabled hidden><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Continuar seguimiento</button>
+                <button id="ventasPedidoRegistrarPago" class="ventas-boton" type="button" disabled hidden><i class="fa-solid fa-wallet" aria-hidden="true"></i> Registrar pago</button>
+                <button id="ventasPedidoComprobante" class="ventas-boton ventas-boton-secundario" type="button" disabled hidden><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Comprobante del pedido</button>
+                <button id="ventasPedidoRechazar" class="ventas-boton ventas-boton-peligro" type="button" disabled hidden><i class="fa-solid fa-ban" aria-hidden="true"></i> Rechazar pedido</button>
+            </div>
+            <section id="ventasPedidoTitular" class="ventas-ficha-seccion" aria-labelledby="ventasPedidoTitularTitulo">
+                <h3 id="ventasPedidoTitularTitulo">Cliente</h3>
+                <dl class="ventas-datos">
+                    <div class="ventas-dato"><dt>ID cliente</dt><dd id="ventasPedidoClienteId">—</dd></div>
+                    <div class="ventas-dato"><dt>Nombre</dt><dd id="ventasPedidoNombreCliente">—</dd></div>
+                    <div class="ventas-dato"><dt>Correo electrónico</dt><dd id="ventasPedidoCorreoCliente">—</dd></div>
+                    <div class="ventas-dato"><dt>Teléfono</dt><dd id="ventasPedidoTelefonoCliente">—</dd></div>
+                    <div class="ventas-dato"><dt>Tipo de documento</dt><dd id="ventasPedidoTipoDocumento">—</dd></div>
+                    <div class="ventas-dato"><dt>Documento</dt><dd id="ventasPedidoNumeroDocumento">—</dd></div>
+                    <div class="ventas-dato"><dt>Razón social</dt><dd id="ventasPedidoRazonSocial">—</dd></div>
+                </dl>
+            </section>
+            <section id="ventasPedidoCondicionesEntrega" class="ventas-ficha-seccion" aria-labelledby="ventasPedidoCondicionesEntregaTitulo">
+                <h3 id="ventasPedidoCondicionesEntregaTitulo">Datos de entrega</h3>
+                <dl class="ventas-datos">
+                    <div class="ventas-dato"><dt>Modalidad</dt><dd id="ventasPedidoModalidad">—</dd></div>
+                    <div class="ventas-dato"><dt>Sede</dt><dd id="ventasPedidoSede">—</dd></div>
+                    <div class="ventas-dato"><dt>Departamento</dt><dd id="ventasPedidoDepartamento">—</dd></div>
+                    <div class="ventas-dato"><dt>Ciudad</dt><dd id="ventasPedidoCiudad">—</dd></div>
+                    <div class="ventas-dato"><dt>Dirección</dt><dd id="ventasPedidoDireccion">—</dd></div>
+                    <div class="ventas-dato"><dt>Requiere cotización</dt><dd id="ventasPedidoRequiereCotizacion">—</dd></div>
+                    <div class="ventas-dato"><dt>Observaciones</dt><dd id="ventasPedidoObservaciones">—</dd></div>
+                </dl>
+            </section>
+            <section id="ventasPedidoArticulos" class="ventas-ficha-seccion" aria-labelledby="ventasPedidoArticulosTitulo">
+                <h3 id="ventasPedidoArticulosTitulo">Artículos solicitados</h3>
+                <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Detalle del pedido">
+                    <table class="ventas-tabla">
+                        <caption>Detalle del pedido</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Artículo / código</th>
+                                <th scope="col">Cantidad</th>
+                                <th scope="col">Unidad</th>
+                                <th scope="col">Modalidad</th>
+                                <th scope="col">Cantidad base</th>
+                                <th scope="col">Precio por base</th>
+                                <th scope="col">IVA incluido</th>
+                                <th scope="col">Tarifa IVA</th>
+                                <th scope="col">Subtotal</th>
+                                <th scope="col">Descuento</th>
+                                <th scope="col">IVA</th>
+                                <th scope="col">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ventasPedidoDetalleFilas">
+                            <tr><td colspan="12">Pendiente de consulta.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section id="ventasPedidoLiquidacion" class="ventas-ficha-seccion" aria-labelledby="ventasPedidoLiquidacionTitulo">
+                <h3 id="ventasPedidoLiquidacionTitulo">Liquidación comercial</h3>
+                <dl class="ventas-datos ventas-totales" id="ventasPedidoTotales">
+                    <div class="ventas-dato"><dt>Moneda</dt><dd id="ventasPedidoMoneda">—</dd></div>
+                    <div class="ventas-dato"><dt>Subtotal</dt><dd id="ventasPedidoSubtotal">—</dd></div>
+                    <div class="ventas-dato"><dt>Descuento</dt><dd id="ventasPedidoDescuento">—</dd></div>
+                    <div class="ventas-dato"><dt>Costo de envío</dt><dd id="ventasPedidoCostoEnvio">—</dd></div>
+                    <div class="ventas-dato"><dt>IVA</dt><dd id="ventasPedidoIVA">—</dd></div>
+                    <div class="ventas-dato"><dt>Total de venta</dt><dd id="ventasPedidoTotal">—</dd></div>
+                    <div class="ventas-dato"><dt>ReteFuente</dt><dd id="ventasPedidoReteFuente">—</dd></div>
+                    <div class="ventas-dato"><dt>ReteICA</dt><dd id="ventasPedidoReteICA">—</dd></div>
+                    <div class="ventas-dato"><dt>Total retenciones</dt><dd id="ventasPedidoRetenciones">—</dd></div>
+                    <div class="ventas-dato"><dt>Neto por pagar</dt><dd id="ventasPedidoNeto">—</dd></div>
+                </dl>
+                <p id="ventasPedidoLiquidacionEstado" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Liquidación pendiente de consulta.</p>
+                <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Conceptos tributarios registrados">
+                    <table class="ventas-tabla">
+                        <caption>Conceptos tributarios registrados</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Concepto</th>
+                                <th scope="col">Decisión</th>
+                                <th scope="col">Alcance</th>
+                                <th scope="col">Base</th>
+                                <th scope="col">Tarifa / escala</th>
+                                <th scope="col">Monto</th>
+                                <th scope="col">Justificación</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ventasPedidoImpuestosFilas">
+                            <tr><td colspan="7">Pendiente de consulta.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section id="ventasPedidoConciliacion" class="ventas-ficha-seccion" aria-labelledby="ventasPedidoConciliacionTitulo">
+                <h3 id="ventasPedidoConciliacionTitulo">Saldo y conciliación de pagos</h3>
+                <dl class="ventas-datos ventas-totales">
+                    <div class="ventas-dato"><dt>Pagos verificados</dt><dd id="ventasPedidoPagosVerificados">—</dd></div>
+                    <div class="ventas-dato"><dt>Pagos pendientes de revisión</dt><dd id="ventasPedidoPagosPendientes">—</dd></div>
+                    <div class="ventas-dato"><dt>Reembolsos completados</dt><dd id="ventasPedidoReembolsos">—</dd></div>
+                    <div class="ventas-dato"><dt>Recibido neto</dt><dd id="ventasPedidoRecibidoNeto">—</dd></div>
+                    <div class="ventas-dato"><dt>Saldo por pagar</dt><dd id="ventasPedidoSaldoPendiente">—</dd></div>
+                    <div class="ventas-dato"><dt>Disponible para registrar</dt><dd id="ventasPedidoSaldoRegistrar">—</dd></div>
+                    <div class="ventas-dato"><dt>Excedente</dt><dd id="ventasPedidoExcedente">—</dd></div>
+                </dl>
+                <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Pagos asociados">
+                    <table class="ventas-tabla">
+                        <caption>Pagos asociados</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Método</th>
+                                <th scope="col">Referencia</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Monto</th>
+                                <th scope="col">Fecha de pago</th>
+                                <th scope="col">Ingreso ID</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ventasPedidoPagosFilas">
+                            <tr><td colspan="8">Pendiente de consulta.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <details id="ventasPedidoCotizaciones" class="ventas-desplegable">
+                <summary>Cotizaciones relacionadas</summary>
+                <div class="ventas-desplegable-contenido">
+                    <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Cotizaciones asociadas">
+                        <table class="ventas-tabla">
+                            <caption>Cotizaciones asociadas</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Número</th>
+                                    <th scope="col">Versión</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Total</th>
+                                    <th scope="col">Vence</th>
+                                    <th scope="col">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventasPedidoCotizacionesFilas">
+                                <tr><td colspan="6">Pendiente de consulta.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+            <details id="ventasPedidoEntregas" class="ventas-desplegable" open>
+                <summary>Seguimiento de entrega</summary>
+                <div class="ventas-desplegable-contenido">
+                    <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Entregas del pedido">
+                        <table class="ventas-tabla">
+                            <caption>Entregas del pedido</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Modalidad</th>
+                                    <th scope="col">Sede</th>
+                                    <th scope="col">Transportadora</th>
+                                    <th scope="col">Guía</th>
+                                    <th scope="col">Programada</th>
+                                    <th scope="col">Despacho</th>
+                                    <th scope="col">Entrega</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventasPedidoEntregasFilas">
+                                <tr><td colspan="9">Pendiente de consulta.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+            <details id="ventasPedidoInventario" class="ventas-desplegable">
+                <summary>Reservas y movimientos de inventario</summary>
+                <div class="ventas-desplegable-contenido">
+                    <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Movimientos del pedido">
+                        <table class="ventas-tabla">
+                            <caption>Movimientos del pedido</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Inventario ID</th>
+                                    <th scope="col">Detalle ID</th>
+                                    <th scope="col">Tipo</th>
+                                    <th scope="col">Cantidad</th>
+                                    <th scope="col">Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventasPedidoInventarioFilas">
+                                <tr><td colspan="6">Pendiente de consulta.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+            <details id="ventasPedidoHistorial" class="ventas-desplegable">
+                <summary>Historial de estados</summary>
+                <div class="ventas-desplegable-contenido">
+                    <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Últimos cambios de estado">
+                        <table class="ventas-tabla">
+                            <caption>Últimos cambios de estado</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Fecha</th>
+                                    <th scope="col">Estado anterior</th>
+                                    <th scope="col">Estado nuevo</th>
+                                    <th scope="col">Actor</th>
+                                    <th scope="col">Usuario ID</th>
+                                    <th scope="col">Observación</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventasPedidoHistorialFilas">
+                                <tr><td colspan="6">Pendiente de consulta.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+            <details id="ventasPedidoIncidencias" class="ventas-desplegable">
+                <summary>Cancelaciones y devoluciones</summary>
+                <div class="ventas-desplegable-contenido">
+                    <p class="ventas-aviso ventas-aviso-info">La resolución de cancelaciones y reembolsos se gestiona en Servicio al Cliente.</p>
+                    <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Cancelaciones">
+                        <table class="ventas-tabla">
+                            <caption>Cancelaciones</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Actor</th>
+                                    <th scope="col">Motivo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventasPedidoCancelacionesFilas">
+                                <tr><td colspan="4">Pendiente de consulta.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Devoluciones y reembolsos">
+                        <table class="ventas-tabla">
+                            <caption>Devoluciones y reembolsos</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Tipo</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Pago ID</th>
+                                    <th scope="col">Cantidad</th>
+                                    <th scope="col">Monto de reembolso</th>
+                                    <th scope="col">Movimiento financiero ID</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventasPedidoDevolucionesFilas">
+                                <tr><td colspan="7">Pendiente de consulta.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+        </div>
+    </dialog>
+    <dialog id="ventasCotizacionDialogo" class="ventas-dialogo" aria-labelledby="ventasCotizacionTitulo" aria-describedby="ventasCotizacionMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasCotizacionTitulo"><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> Detalle de cotización</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar detalle de cotización" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasCotizacionMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <div id="ventasCotizacionFicha" class="ventas-ficha" aria-busy="false" hidden>
+            <div class="ventas-ficha-cabecera">
+                <div>
+                    <h3 id="ventasCotizacionNumero">—</h3>
+                    <p id="ventasCotizacionEstado" class="ventas-estado" role="status">—</p>
+                </div>
+                <p id="ventasCotizacionVersion">—</p>
+            </div>
+            <div class="ventas-acciones-registro" aria-label="Acciones de cotización">
+                <button id="ventasCotizacionActualizar" class="ventas-boton ventas-boton-secundario" type="button" disabled><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Actualizar ficha</button>
+                <button id="ventasCotizacionAbrirPedido" class="ventas-boton" type="button" disabled hidden><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Abrir pedido vinculado</button>
+                <button id="ventasCotizacionValorar" class="ventas-boton" type="button" disabled hidden><i class="fa-solid fa-calculator" aria-hidden="true"></i> Valorar borrador</button>
+                <button id="ventasCotizacionEmitir" class="ventas-boton" type="button" disabled hidden><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Emitir cotización</button>
+                <button id="ventasCotizacionResolver" class="ventas-boton" type="button" disabled hidden><i class="fa-solid fa-list-check" aria-hidden="true"></i> Registrar decisión</button>
+                <button id="ventasCotizacionNuevaVersion" class="ventas-boton" type="button" disabled hidden><i class="fa-solid fa-copy" aria-hidden="true"></i> Crear nueva versión</button>
+                <button id="ventasCotizacionPDF" class="ventas-boton ventas-boton-secundario" type="button" disabled hidden><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Descargar cotización PDF</button>
+            </div>
+            <p id="ventasCotizacionBloqueo" class="ventas-aviso ventas-aviso-advertencia" role="status" hidden></p>
+            <section id="ventasCotizacionIdentificacion" class="ventas-ficha-seccion" aria-labelledby="ventasCotizacionIdentificacionTitulo">
+                <h3 id="ventasCotizacionIdentificacionTitulo">Datos comerciales</h3>
+                <dl class="ventas-datos">
+                    <div class="ventas-dato"><dt>Pedido vinculado</dt><dd id="ventasCotizacionPedidoId">—</dd></div>
+                    <div class="ventas-dato"><dt>ID cliente</dt><dd id="ventasCotizacionClienteId">—</dd></div>
+                    <div class="ventas-dato"><dt>Cliente</dt><dd id="ventasCotizacionNombreCliente">—</dd></div>
+                    <div class="ventas-dato"><dt>Correo</dt><dd id="ventasCotizacionCorreoCliente">—</dd></div>
+                    <div class="ventas-dato"><dt>Teléfono</dt><dd id="ventasCotizacionTelefonoCliente">—</dd></div>
+                    <div class="ventas-dato"><dt>Fecha de registro</dt><dd id="ventasCotizacionCreada">—</dd></div>
+                    <div class="ventas-dato"><dt>Fecha de emisión</dt><dd id="ventasCotizacionEnviada">—</dd></div>
+                    <div class="ventas-dato"><dt>Vigencia hasta</dt><dd id="ventasCotizacionVence">—</dd></div>
+                    <div class="ventas-dato"><dt>Fecha de decisión</dt><dd id="ventasCotizacionRespondida">—</dd></div>
+                    <div class="ventas-dato"><dt>Condiciones comerciales</dt><dd id="ventasCotizacionCondiciones">—</dd></div>
+                    <div class="ventas-dato"><dt>Observaciones</dt><dd id="ventasCotizacionObservaciones">—</dd></div>
+                </dl>
+            </section>
+            <section id="ventasCotizacionArticulos" class="ventas-ficha-seccion" aria-labelledby="ventasCotizacionArticulosTitulo">
+                <h3 id="ventasCotizacionArticulosTitulo">Detalle de artículos</h3>
+                <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Artículos de la cotización">
+                    <table class="ventas-tabla">
+                        <caption>Artículos de la cotización</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Artículo / código</th>
+                                <th scope="col">Cantidad</th>
+                                <th scope="col">Unidad</th>
+                                <th scope="col">Modalidad</th>
+                                <th scope="col">Cantidad base</th>
+                                <th scope="col">Precio por base</th>
+                                <th scope="col">IVA incluido</th>
+                                <th scope="col">Tarifa IVA</th>
+                                <th scope="col">Subtotal</th>
+                                <th scope="col">Descuento</th>
+                                <th scope="col">IVA</th>
+                                <th scope="col">Total</th>
+                                <th scope="col">Observación</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ventasCotizacionDetalleFilas">
+                            <tr><td colspan="13">Pendiente de consulta.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section id="ventasCotizacionLiquidacion" class="ventas-ficha-seccion" aria-labelledby="ventasCotizacionLiquidacionTitulo">
+                <h3 id="ventasCotizacionLiquidacionTitulo">Liquidación de la oferta</h3>
+                <dl class="ventas-datos ventas-totales" id="ventasCotizacionTotales">
+                    <div class="ventas-dato"><dt>Moneda</dt><dd id="ventasCotizacionMoneda">—</dd></div>
+                    <div class="ventas-dato"><dt>Subtotal</dt><dd id="ventasCotizacionSubtotal">—</dd></div>
+                    <div class="ventas-dato"><dt>Descuento</dt><dd id="ventasCotizacionDescuento">—</dd></div>
+                    <div class="ventas-dato"><dt>Costo de envío</dt><dd id="ventasCotizacionCostoEnvio">—</dd></div>
+                    <div class="ventas-dato"><dt>IVA</dt><dd id="ventasCotizacionIVA">—</dd></div>
+                    <div class="ventas-dato"><dt>Total de venta</dt><dd id="ventasCotizacionTotal">—</dd></div>
+                    <div class="ventas-dato"><dt>ReteFuente</dt><dd id="ventasCotizacionReteFuente">—</dd></div>
+                    <div class="ventas-dato"><dt>ReteICA</dt><dd id="ventasCotizacionReteICA">—</dd></div>
+                    <div class="ventas-dato"><dt>Total retenciones</dt><dd id="ventasCotizacionRetenciones">—</dd></div>
+                    <div class="ventas-dato"><dt>Neto por pagar</dt><dd id="ventasCotizacionNeto">—</dd></div>
+                </dl>
+                <p id="ventasCotizacionLiquidacionEstado" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Liquidación pendiente de consulta.</p>
+                <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Conceptos tributarios registrados">
+                    <table class="ventas-tabla">
+                        <caption>Conceptos tributarios registrados</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Concepto</th>
+                                <th scope="col">Decisión</th>
+                                <th scope="col">Alcance</th>
+                                <th scope="col">Base</th>
+                                <th scope="col">Tarifa / escala</th>
+                                <th scope="col">Monto</th>
+                                <th scope="col">Justificación</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ventasCotizacionImpuestosFilas">
+                            <tr><td colspan="7">Pendiente de consulta.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <details id="ventasCotizacionVersiones" class="ventas-desplegable" open>
+                <summary>Historial de versiones</summary>
+                <div class="ventas-desplegable-contenido">
+                    <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Versiones de la solicitud">
+                        <table class="ventas-tabla">
+                            <caption>Versiones de la solicitud</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Versión</th>
+                                    <th scope="col">Número</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Total</th>
+                                    <th scope="col">Emitida</th>
+                                    <th scope="col">Vence</th>
+                                    <th scope="col">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventasCotizacionVersionesFilas">
+                                <tr><td colspan="7">Pendiente de consulta.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+            <details id="ventasCotizacionNotificaciones" class="ventas-desplegable">
+                <summary>Envío por correo</summary>
+                <div class="ventas-desplegable-contenido">
+                    <p class="ventas-aviso ventas-aviso-info">Una cotización emitida no equivale a un correo entregado. Consulta el resultado del envío.</p>
+                    <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Notificaciones de emisión">
+                        <table class="ventas-tabla">
+                            <caption>Notificaciones de emisión</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Intentos</th>
+                                    <th scope="col">Máximo de intentos</th>
+                                    <th scope="col">Fecha de envío</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventasCotizacionNotificacionesFilas">
+                                <tr><td colspan="5">Pendiente de consulta.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+        </div>
+    </dialog>
+    <dialog id="ventasPagoDialogo" class="ventas-dialogo" aria-labelledby="ventasPagoTitulo" aria-describedby="ventasPagoMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasPagoTitulo"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Detalle de pago</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar detalle de pago" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasPagoMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <div id="ventasPagoFicha" class="ventas-ficha" aria-busy="false" hidden>
+            <div class="ventas-ficha-cabecera">
+                <div><h3 id="ventasPagoNumero">—</h3><p class="ventas-estado" id="ventasPagoEstado" role="status">—</p></div>
+                <strong id="ventasPagoMontoPrincipal">—</strong>
+            </div>
+            <div class="ventas-acciones-registro" aria-label="Acciones del pago">
+                <button id="ventasPagoActualizar" class="ventas-boton ventas-boton-secundario" type="button" disabled><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Actualizar ficha</button>
+                <button id="ventasPagoAbrirPedido" class="ventas-boton" type="button" disabled hidden><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> Abrir pedido</button>
+                <button id="ventasPagoDescargarComprobante" class="ventas-boton ventas-boton-secundario" type="button" disabled hidden><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Descargar soporte privado</button>
+                <button id="ventasPagoVerificar" class="ventas-boton" type="button" disabled hidden><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Verificar recepción</button>
+                <button id="ventasPagoResolver" class="ventas-boton ventas-boton-peligro" type="button" disabled hidden><i class="fa-solid fa-ban" aria-hidden="true"></i> Rechazar o anular</button>
+            </div>
+            <p id="ventasPagoAviso" class="ventas-aviso ventas-aviso-advertencia" role="status" hidden></p>
+            <section id="ventasPagoDatos" class="ventas-ficha-seccion" aria-labelledby="ventasPagoDatosTitulo">
+                <h3 id="ventasPagoDatosTitulo">Registro del pago</h3>
+                <dl class="ventas-datos">
+                    <div class="ventas-dato"><dt>ID pedido</dt><dd id="ventasPagoPedidoId">—</dd></div>
+                    <div class="ventas-dato"><dt>Número de pedido</dt><dd id="ventasPagoPedidoNumero">—</dd></div>
+                    <div class="ventas-dato"><dt>Cliente</dt><dd id="ventasPagoCliente">—</dd></div>
+                    <div class="ventas-dato"><dt>Método</dt><dd id="ventasPagoMetodo">—</dd></div>
+                    <div class="ventas-dato"><dt>Referencia</dt><dd id="ventasPagoReferencia">—</dd></div>
+                    <div class="ventas-dato"><dt>Moneda</dt><dd id="ventasPagoMoneda">—</dd></div>
+                    <div class="ventas-dato"><dt>Monto</dt><dd id="ventasPagoMonto">—</dd></div>
+                    <div class="ventas-dato"><dt>Fecha de pago</dt><dd id="ventasPagoFecha">—</dd></div>
+                    <div class="ventas-dato"><dt>Fecha de registro</dt><dd id="ventasPagoCreado">—</dd></div>
+                    <div class="ventas-dato"><dt>Verificado por (ID)</dt><dd id="ventasPagoVerificadoPor">—</dd></div>
+                    <div class="ventas-dato"><dt>Fecha de verificación</dt><dd id="ventasPagoFechaVerificacion">—</dd></div>
+                    <div class="ventas-dato"><dt>Ingreso asociado (ID)</dt><dd id="ventasPagoGastoId">—</dd></div>
+                    <div class="ventas-dato"><dt>Soporte asociado</dt><dd id="ventasPagoTieneComprobante">—</dd></div>
+                    <div class="ventas-dato"><dt>Observación</dt><dd id="ventasPagoObservacion">—</dd></div>
+                </dl>
+            </section>
+            <section id="ventasPagoSaldo" class="ventas-ficha-seccion" aria-labelledby="ventasPagoSaldoTitulo">
+                <h3 id="ventasPagoSaldoTitulo">Conciliación del pedido</h3>
+                <dl class="ventas-datos ventas-totales">
+                    <div class="ventas-dato"><dt>Neto por pagar</dt><dd id="ventasPagoNeto">—</dd></div>
+                    <div class="ventas-dato"><dt>Pagos verificados</dt><dd id="ventasPagoVerificados">—</dd></div>
+                    <div class="ventas-dato"><dt>Pagos pendientes</dt><dd id="ventasPagoPendientes">—</dd></div>
+                    <div class="ventas-dato"><dt>Reembolsos</dt><dd id="ventasPagoReembolsos">—</dd></div>
+                    <div class="ventas-dato"><dt>Recibido neto</dt><dd id="ventasPagoRecibidoNeto">—</dd></div>
+                    <div class="ventas-dato"><dt>Saldo por pagar</dt><dd id="ventasPagoSaldoPendiente">—</dd></div>
+                    <div class="ventas-dato"><dt>Disponible para registrar</dt><dd id="ventasPagoSaldoRegistrar">—</dd></div>
+                    <div class="ventas-dato"><dt>Excedente</dt><dd id="ventasPagoExcedente">—</dd></div>
+                </dl>
+                <p id="ventasPagoLiquidacionEstado" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Liquidación pendiente de consulta.</p>
+            </section>
+            <p class="ventas-aviso ventas-aviso-info">La verificación manual registra un ingreso en Gastos Diarios. No constituye una validación automática de la transacción bancaria.</p>
+        </div>
+    </dialog>
+    <!-- Formularios de operación. Los identificadores y versiones se asignan
+    desde las fichas actuales; las confirmaciones nunca vienen marcadas.
+    Las rutas son relativas a /api/tienda/admin/ventas.
+    ventas.js interceptará submit antes de habilitar cualquier campo.
+    El campo oculto id sustituye :id en la ruta y NO integra el JSON.
+    version_control se obtiene de la ficha correspondiente. Booleanos como
+    confirmar_reserva e incluye_iva se envían como true/false, no cadenas.
+    Los importes y cantidades se envían como cadenas decimales exactas.
+    En la creación de pagos, conservar idempotencia UUID v4 en reintentos. -->
+    <dialog id="ventasCrearCotizacionDialogo" class="ventas-dialogo" aria-labelledby="ventasCrearCotizacionTitulo" aria-describedby="ventasCrearCotizacionMensaje">
+    <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasCrearCotizacionTitulo"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i> Crear borrador de cotización</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar crear borrador de cotización" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasCrearCotizacionMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <form id="ventasCrearCotizacionFormulario" class="ventas-formulario" method="post" data-metodo="POST" data-ruta="pedidos/:id/cotizaciones" autocomplete="off">
+            <fieldset id="ventasCrearCotizacionCampos" class="ventas-form-campos" disabled>
+                <legend class="ventas-leyenda">Confirmar operación</legend>
+                <input type="hidden" name="id" value="">
+                <input type="hidden" name="version_control" value="">
+
+                <p id="ventasCrearCotizacionPedido" class="ventas-contexto">Pedido: —</p>
+                <p class="ventas-aviso ventas-aviso-info">Se conservarán los artículos y cantidades de la solicitud original.</p>
+                <div class="ventas-campo ventas-campo-amplio">
+                    <label for="ventasCrearCotizacionObservaciones">Observaciones (opcional)</label>
+                    <textarea id="ventasCrearCotizacionObservaciones" name="observaciones" rows="4" maxlength="1000"></textarea>
+                </div>
+                <p id="ventasCrearCotizacionError" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <footer class="ventas-form-acciones">
+                    <button type="button" class="ventas-boton ventas-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="ventasCrearCotizacionGuardar" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Crear borrador</button>
+                </footer>
+            </fieldset>
+        </form>
+    </dialog>
+    <dialog id="ventasConfirmarPedidoDialogo" class="ventas-dialogo" aria-labelledby="ventasConfirmarPedidoTitulo" aria-describedby="ventasConfirmarPedidoMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasConfirmarPedidoTitulo"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Confirmar pedido y reservar inventario</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar confirmar pedido y reservar inventario" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasConfirmarPedidoMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <form id="ventasConfirmarPedidoFormulario" class="ventas-formulario" method="post" data-metodo="POST" data-ruta="pedidos/:id/confirmar" autocomplete="off">
+            <fieldset id="ventasConfirmarPedidoCampos" class="ventas-form-campos" disabled>
+                <legend class="ventas-leyenda">Confirmar operación</legend>
+                <input type="hidden" name="id" value="">
+                <input type="hidden" name="version_control" value="">
+
+                <p id="ventasConfirmarPedidoContexto" class="ventas-contexto">Pedido: —</p>
+                <dl class="ventas-datos ventas-totales">
+                    <div class="ventas-dato"><dt>Neto por pagar</dt><dd id="ventasConfirmarPedidoNeto">—</dd></div>
+                </dl>
+                <div class="ventas-campo">
+                    <label for="ventasConfirmarPedidoSede">Sede de preparación y entrega</label>
+                    <select id="ventasConfirmarPedidoSede" name="sede_id" required>
+                        <option value="">Selecciona una sede activa</option>
+                    </select>
+                </div>
+                <div class="ventas-campo">
+                    <label for="ventasConfirmarPedidoModalidad">Modalidad de entrega</label>
+                    <select id="ventasConfirmarPedidoModalidad" name="modalidad_entrega" required>
+                        <option value="">Selecciona la modalidad</option>
+                        <option value="RECOGIDA">Recogida en sede</option>
+                        <option value="DOMICILIO">Domicilio</option>
+                    </select>
+                </div>
+                <div class="ventas-campo ventas-campo-amplio">
+                    <label for="ventasConfirmarPedidoMotivo">Motivo de confirmación</label>
+                    <textarea id="ventasConfirmarPedidoMotivo" name="motivo" rows="3" minlength="5" maxlength="1000" required></textarea>
+                </div>
+                <p class="ventas-aviso ventas-aviso-advertencia">La confirmación reserva las existencias en la sede elegida. No registra un pago ni descuenta todavía la salida física.</p>
+                <label class="ventas-confirmacion" for="ventasConfirmarPedidoReserva">
+                    <input type="checkbox" id="ventasConfirmarPedidoReserva" name="confirmar_reserva" value="true" required>
+                    <span>Confirmo que se puede preparar el pedido y autorizo la reserva del inventario.</span>
+                </label>
+                <p id="ventasConfirmarPedidoError" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <footer class="ventas-form-acciones">
+                    <button type="button" class="ventas-boton ventas-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="ventasConfirmarPedidoGuardar" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Confirmar y reservar</button>
+                </footer>
+            </fieldset>
+        </form>
+    </dialog>
+    <dialog id="ventasRechazarPedidoDialogo" class="ventas-dialogo" aria-labelledby="ventasRechazarPedidoTitulo" aria-describedby="ventasRechazarPedidoMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasRechazarPedidoTitulo"><i class="fa-solid fa-ban" aria-hidden="true"></i> Rechazar pedido</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar rechazar pedido" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasRechazarPedidoMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <form id="ventasRechazarPedidoFormulario" class="ventas-formulario" method="post" data-metodo="POST" data-ruta="pedidos/:id/rechazar" autocomplete="off">
+            <fieldset id="ventasRechazarPedidoCampos" class="ventas-form-campos" disabled>
+                <legend class="ventas-leyenda">Confirmar operación</legend>
+                <input type="hidden" name="id" value="">
+                <input type="hidden" name="version_control" value="">
+
+                <p id="ventasRechazarPedidoContexto" class="ventas-contexto">Pedido: —</p>
+                <p class="ventas-aviso ventas-aviso-advertencia">No uses esta operación para cancelar pedidos confirmados, devolver artículos o reembolsar pagos.</p>
+                <div class="ventas-campo ventas-campo-amplio">
+                    <label for="ventasRechazarPedidoMotivo">Motivo del rechazo</label>
+                    <textarea id="ventasRechazarPedidoMotivo" name="motivo" rows="4" minlength="5" maxlength="1000" required></textarea>
+                </div>
+                <label class="ventas-confirmacion" for="ventasRechazarPedidoConfirmacion">
+                    <input type="checkbox" id="ventasRechazarPedidoConfirmacion" name="confirmar_rechazo" value="true" required>
+                    <span>Confirmo el rechazo del pedido y el motivo registrado.</span>
+                </label>
+                <p id="ventasRechazarPedidoError" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <footer class="ventas-form-acciones">
+                    <button type="button" class="ventas-boton ventas-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="ventasRechazarPedidoGuardar" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Rechazar pedido</button>
+                </footer>
+            </fieldset>
+        </form>
+    </dialog>
+    <dialog id="ventasEstadoPedidoDialogo" class="ventas-dialogo" aria-labelledby="ventasEstadoPedidoTitulo" aria-describedby="ventasEstadoPedidoMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasEstadoPedidoTitulo"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Actualizar seguimiento del pedido</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar actualizar seguimiento del pedido" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasEstadoPedidoMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <form id="ventasEstadoPedidoFormulario" class="ventas-formulario" method="post" data-metodo="PATCH" data-ruta="pedidos/:id/estado" autocomplete="off">
+            <fieldset id="ventasEstadoPedidoCampos" class="ventas-form-campos" disabled>
+                <legend class="ventas-leyenda">Confirmar operación</legend>
+                <input type="hidden" name="id" value="">
+                <input type="hidden" name="version_control" value="">
+
+                <p id="ventasEstadoPedidoContexto" class="ventas-contexto">Pedido: —</p>
+                <dl class="ventas-datos">
+                    <div class="ventas-dato"><dt>Estado actual</dt><dd id="ventasEstadoPedidoActual">—</dd></div>
+                </dl>
+                <div class="ventas-campo">
+                    <label for="ventasEstadoPedidoNuevo">Siguiente estado permitido</label>
+                    <select id="ventasEstadoPedidoNuevo" name="estado" required>
+                        <option value="">Selecciona una transición</option>
+                    </select>
+                </div>
+                <div id="ventasEstadoPedidoTransporte" class="ventas-form-grid" hidden>
+                    <div class="ventas-campo">
+                        <label for="ventasEstadoPedidoTransportadora">Transportadora (si corresponde)</label>
+                        <input id="ventasEstadoPedidoTransportadora" name="transportadora" type="text" maxlength="150" disabled>
+                    </div>
+                    <div class="ventas-campo">
+                        <label for="ventasEstadoPedidoGuia">Guía (si corresponde)</label>
+                        <input id="ventasEstadoPedidoGuia" name="guia" type="text" maxlength="150" disabled>
+                    </div>
+                </div><div class="ventas-campo ventas-campo-amplio">
+                    <label for="ventasEstadoPedidoMotivo">Motivo o evidencia del cambio</label>
+                    <textarea id="ventasEstadoPedidoMotivo" name="motivo" rows="3" minlength="5" maxlength="1000" required></textarea>
+                </div>
+                <p class="ventas-aviso ventas-aviso-advertencia">El servidor comprobará la conciliación del pago y las reservas. El despacho o la recogida pueden descontar la salida física de inventario.</p>
+                <p id="ventasEstadoPedidoEfecto" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <label class="ventas-confirmacion" for="ventasEstadoPedidoConfirmacion">
+                    <input type="checkbox" id="ventasEstadoPedidoConfirmacion" name="confirmar_movimiento" value="true" required>
+                    <span>Confirmo que el estado y el movimiento corresponden a la operación realizada.</span>
+                </label>
+                <p id="ventasEstadoPedidoError" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <footer class="ventas-form-acciones">
+                    <button type="button" class="ventas-boton ventas-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="ventasEstadoPedidoGuardar" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Guardar seguimiento</button>
+                </footer>
+            </fieldset>
+        </form>
+    </dialog>
+    <dialog id="ventasLiquidarCotizacionDialogo" class="ventas-dialogo" aria-labelledby="ventasLiquidarCotizacionTitulo" aria-describedby="ventasLiquidarCotizacionMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasLiquidarCotizacionTitulo"><i class="fa-solid fa-calculator" aria-hidden="true"></i> Valorar cotización</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar valorar cotización" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasLiquidarCotizacionMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <div id="ventasLiquidarCotizacionContexto" class="ventas-contexto" hidden>
+            <p>Cotización: <strong id="ventasLiquidarCotizacionNumero">—</strong></p>
+            <p>Cliente: <strong id="ventasLiquidarCotizacionCliente">—</strong></p>
+        </div>
+        <section id="ventasLiquidarCotizacionFiscal" class="ventas-ficha-seccion" aria-labelledby="ventasLiquidarCotizacionFiscalTitulo" hidden>
+            <h3 id="ventasLiquidarCotizacionFiscalTitulo">Condiciones tributarias del cliente</h3>
+            <p id="ventasLiquidarCotizacionFiscalEstado" role="status" aria-live="polite">Pendiente de consulta.</p>
+            <ul id="ventasLiquidarCotizacionFiscalMotivos" class="ventas-lista-alerta" hidden></ul>
+            <div class="comercial-tabla-contenedor ventas-tabla-contenedor" tabindex="0" role="region" aria-label="Condiciones vigentes">
+                <table class="ventas-tabla">
+                    <caption>Condiciones vigentes</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Concepto</th>
+                            <th scope="col">Decisión</th>
+                            <th scope="col">Tarifa</th>
+                            <th scope="col">Base mínima</th>
+                            <th scope="col">Jurisdicción</th>
+                            <th scope="col">Alcance</th>
+                            <th scope="col">Justificación</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ventasLiquidarCotizacionFiscalFilas">
+                        <tr><td colspan="7">Pendiente de consulta.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button id="ventasLiquidarCotizacionRecargarFiscal" class="ventas-boton ventas-boton-secundario" type="button" disabled>Actualizar condiciones</button>
+            <p>No se aplicarán tarifas estimadas. Si falta una condición validada, resuélvela en la gestión de clientes y actualiza la consulta.</p>
+        </section>
+        <form id="ventasLiquidarCotizacionFormulario" class="ventas-formulario" method="post" data-metodo="PUT" data-ruta="cotizaciones/:id/liquidacion" autocomplete="off">
+            <fieldset id="ventasLiquidarCotizacionCampos" class="ventas-form-campos" disabled>
+                <legend class="ventas-leyenda">Valoración del borrador</legend>
+                <input type="hidden" name="id" value="">
+                <input type="hidden" name="version_control" value="">
+
+                <section id="ventasLiquidarCotizacionLineasSeccion" class="ventas-ficha-seccion" aria-labelledby="ventasLiquidarCotizacionLineasTitulo">
+                    <h3 id="ventasLiquidarCotizacionLineasTitulo">Precios de los artículos</h3>
+                    <p>Selecciona un precio vigente de catálogo o registra un precio manual justificado. El precio se aplica por cantidad base; no se pueden alterar los artículos ni las cantidades originales del pedido.</p>
+                    <div id="ventasLiquidarCotizacionLineas" class="ventas-lineas" aria-busy="false">
+                        <p>Pendiente de cargar las líneas de la cotización.</p>
+                    </div>
+                </section>
+                <section class="ventas-ficha-seccion" aria-labelledby="ventasLiquidarCotizacionEnvioTitulo">
+                    <h3 id="ventasLiquidarCotizacionEnvioTitulo">Envío y retenciones</h3>
+                    <div class="ventas-form-grid">
+                        <div class="ventas-campo">
+                            <label for="ventasLiquidarCotizacionCostoEnvio">Costo de envío (COP)</label>
+                            <input id="ventasLiquidarCotizacionCostoEnvio" name="costo_envio" type="text" inputmode="decimal" maxlength="16" pattern="[0-9]{1,13}([.,][0-9]{1,2})?" required autocomplete="off">
+                        </div>
+                        <div id="ventasLiquidarCotizacionEnvioFiscal" class="ventas-campo-grupo" hidden>
+                            <div class="ventas-campo">
+                                <label for="ventasLiquidarCotizacionIVAEnvio">IVA del envío</label>
+                                <select id="ventasLiquidarCotizacionIVAEnvio" name="iva_envio" disabled>
+                                    <option value="">Selecciona la condición</option>
+                                    <option value="APLICA">Aplica</option>
+                                    <option value="NO_APLICA">No aplica</option>
+                                </select>
+                            </div>
+                            <div class="ventas-campo ventas-campo-amplio">
+                                <label for="ventasLiquidarCotizacionJustificacionEnvio">Justificación del IVA del envío</label>
+                                <textarea id="ventasLiquidarCotizacionJustificacionEnvio" name="justificacion_envio" rows="3" minlength="5" maxlength="1000" disabled></textarea>
+                            </div>
+                        </div>
+                        <div class="ventas-campo">
+                            <label for="ventasLiquidarCotizacionBaseReteFuente">Base ReteFuente (COP)</label>
+                            <input id="ventasLiquidarCotizacionBaseReteFuente" name="base_retefuente" type="text" inputmode="decimal" maxlength="16" pattern="[0-9]{1,13}([.,][0-9]{1,2})?" autocomplete="off">
+                        </div>
+                        <div class="ventas-campo">
+                            <label for="ventasLiquidarCotizacionBaseReteICA">Base ReteICA (COP)</label>
+                            <input id="ventasLiquidarCotizacionBaseReteICA" name="base_reteica" type="text" inputmode="decimal" maxlength="16" pattern="[0-9]{1,13}([.,][0-9]{1,2})?" autocomplete="off">
+                        </div>
+                    </div>
+                    <p class="ventas-ayuda">Las bases de retención se requieren cuando la condición vigente indica que aplican. Si no aplican, deja la base vacía o en cero.</p>
+                </section>
+                <section class="ventas-ficha-seccion" aria-labelledby="ventasLiquidarCotizacionTerminosTitulo">
+                    <h3 id="ventasLiquidarCotizacionTerminosTitulo">Condiciones de la oferta</h3>
+                    <div class="ventas-campo ventas-campo-amplio">
+                        <label for="ventasLiquidarCotizacionCondiciones">Condiciones comerciales (opcional)</label>
+                        <textarea id="ventasLiquidarCotizacionCondiciones" name="condiciones" rows="5" maxlength="16000"></textarea>
+                    </div>
+                    <div class="ventas-campo ventas-campo-amplio">
+                        <label for="ventasLiquidarCotizacionObservaciones">Observaciones para la oferta (opcional)</label>
+                        <textarea id="ventasLiquidarCotizacionObservaciones" name="observaciones" rows="4" maxlength="16000"></textarea>
+                    </div>
+                </section>
+                <section id="ventasLiquidarCotizacionEstimacion" class="ventas-ficha-seccion" aria-labelledby="ventasLiquidarCotizacionEstimacionTitulo" hidden>
+                    <h3 id="ventasLiquidarCotizacionEstimacionTitulo">Estimación del borrador</h3>
+                    <p>Los importes son orientativos hasta que el servidor valide y guarde la liquidación.</p>
+                    <dl class="ventas-datos ventas-totales">
+                        <div class="ventas-dato"><dt>Subtotal</dt><dd id="ventasLiquidarCotizacionEstimadoSubtotal">—</dd></div>
+                        <div class="ventas-dato"><dt>Descuento</dt><dd id="ventasLiquidarCotizacionEstimadoDescuento">—</dd></div>
+                        <div class="ventas-dato"><dt>Envío</dt><dd id="ventasLiquidarCotizacionEstimadoEnvio">—</dd></div>
+                        <div class="ventas-dato"><dt>IVA</dt><dd id="ventasLiquidarCotizacionEstimadoIVA">—</dd></div>
+                        <div class="ventas-dato"><dt>Total de venta</dt><dd id="ventasLiquidarCotizacionEstimadoTotal">—</dd></div>
+                        <div class="ventas-dato"><dt>Retenciones</dt><dd id="ventasLiquidarCotizacionEstimadoRetenciones">—</dd></div>
+                        <div class="ventas-dato"><dt>Neto por pagar</dt><dd id="ventasLiquidarCotizacionEstimadoNeto">—</dd></div>
+                    </dl>
+                    <p id="ventasLiquidarCotizacionEstimacionAviso" role="status" hidden></p>
+                </section>
+                <p id="ventasLiquidarCotizacionError" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <footer class="ventas-form-acciones">
+                    <button type="button" class="ventas-boton ventas-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="ventasLiquidarCotizacionGuardar" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-calculator" aria-hidden="true"></i> Guardar liquidación</button>
+                </footer>
+            </fieldset>
+        </form>
+    </dialog>
+    <dialog id="ventasEmitirCotizacionDialogo" class="ventas-dialogo" aria-labelledby="ventasEmitirCotizacionTitulo" aria-describedby="ventasEmitirCotizacionMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasEmitirCotizacionTitulo"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Emitir cotización</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar emitir cotización" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasEmitirCotizacionMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <form id="ventasEmitirCotizacionFormulario" class="ventas-formulario" method="post" data-metodo="POST" data-ruta="cotizaciones/:id/emitir" autocomplete="off">
+            <fieldset id="ventasEmitirCotizacionCampos" class="ventas-form-campos" disabled>
+                <legend class="ventas-leyenda">Confirmar operación</legend>
+                <input type="hidden" name="id" value="">
+                <input type="hidden" name="version_control" value="">
+
+                <p id="ventasEmitirCotizacionContexto" class="ventas-contexto">Cotización: —</p>
+                <dl class="ventas-datos ventas-totales">
+                    <div class="ventas-dato"><dt>Correo del cliente</dt><dd id="ventasEmitirCotizacionCorreo">—</dd></div>
+                    <div class="ventas-dato"><dt>Total de venta (COP)</dt><dd id="ventasEmitirCotizacionTotal">—</dd></div>
+                    <div class="ventas-dato"><dt>Neto por pagar (COP)</dt><dd id="ventasEmitirCotizacionNeto">—</dd></div>
+                </dl>
+                <div class="ventas-campo">
+                    <label for="ventasEmitirCotizacionVigencia">Vigencia en días</label>
+                    <input id="ventasEmitirCotizacionVigencia" name="vigencia_dias" type="number" min="1" max="90" step="1" required>
+                </div>
+                <p class="ventas-aviso ventas-aviso-advertencia">La emisión fijará los importes de la oferta y la fecha de vencimiento. Se creará una notificación pendiente; el envío depende de la configuración del servicio de correo.</p>
+                <p id="ventasEmitirCotizacionCorreoEstado" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <label class="ventas-confirmacion" for="ventasEmitirCotizacionConfirmacion">
+                    <input type="checkbox" id="ventasEmitirCotizacionConfirmacion" name="confirmar_emision" value="true" required>
+                    <span>Confirmo que he revisado la liquidación y autorizo emitir esta versión.</span>
+                </label>
+                <p id="ventasEmitirCotizacionError" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <footer class="ventas-form-acciones">
+                    <button type="button" class="ventas-boton ventas-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="ventasEmitirCotizacionGuardar" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Emitir cotización</button>
+                </footer>
+            </fieldset>
+        </form>
+    </dialog>
+    <dialog id="ventasResolverCotizacionDialogo" class="ventas-dialogo" aria-labelledby="ventasResolverCotizacionTitulo" aria-describedby="ventasResolverCotizacionMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasResolverCotizacionTitulo"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Registrar decisión de cotización</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar registrar decisión de cotización" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasResolverCotizacionMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <form id="ventasResolverCotizacionFormulario" class="ventas-formulario" method="post" data-metodo="POST" data-ruta="cotizaciones/:id/resolver" autocomplete="off">
+            <fieldset id="ventasResolverCotizacionCampos" class="ventas-form-campos" disabled>
+                <legend class="ventas-leyenda">Confirmar operación</legend>
+                <input type="hidden" name="id" value="">
+                <input type="hidden" name="version_control" value="">
+
+                <p id="ventasResolverCotizacionContexto" class="ventas-contexto">Cotización: —</p>
+                <dl class="ventas-datos">
+                    <div class="ventas-dato"><dt>Estado actual</dt><dd id="ventasResolverCotizacionEstadoActual">—</dd></div>
+                    <div class="ventas-dato"><dt>Vigencia hasta</dt><dd id="ventasResolverCotizacionVence">—</dd></div>
+                </dl>
+                <div class="ventas-campo">
+                    <label for="ventasResolverCotizacionEstado">Decisión</label>
+                    <select id="ventasResolverCotizacionEstado" name="estado" required>
+                        <option value="">Selecciona una decisión permitida</option>
+                    </select>
+                </div>
+                <div class="ventas-campo ventas-campo-amplio">
+                    <label for="ventasResolverCotizacionMotivo">Motivo y evidencia de la decisión</label>
+                    <textarea id="ventasResolverCotizacionMotivo" name="motivo" rows="4" minlength="5" maxlength="1000" required></textarea>
+                </div>
+                <p class="ventas-aviso ventas-aviso-advertencia">Registra la decisión comprobada del cliente o la razón administrativa de cierre. La aceptación registrada por el administrador no equivale a una aceptación por código de seguridad y no confirma el pedido ni genera un pago.</p>
+                <label class="ventas-confirmacion" for="ventasResolverCotizacionConfirmacion">
+                    <input type="checkbox" id="ventasResolverCotizacionConfirmacion" name="confirmar_resolucion" value="true" required>
+                    <span>Confirmo la resolución y su respaldo documental.</span>
+                </label>
+                <p id="ventasResolverCotizacionError" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <footer class="ventas-form-acciones">
+                    <button type="button" class="ventas-boton ventas-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="ventasResolverCotizacionGuardar" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Registrar decisión</button>
+                </footer>
+            </fieldset>
+        </form>
+    </dialog>
+    <dialog id="ventasVersionCotizacionDialogo" class="ventas-dialogo" aria-labelledby="ventasVersionCotizacionTitulo" aria-describedby="ventasVersionCotizacionMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasVersionCotizacionTitulo"><i class="fa-solid fa-copy" aria-hidden="true"></i> Crear nueva versión</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar crear nueva versión" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasVersionCotizacionMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <form id="ventasVersionCotizacionFormulario" class="ventas-formulario" method="post" data-metodo="POST" data-ruta="cotizaciones/:id/versiones" autocomplete="off">
+            <fieldset id="ventasVersionCotizacionCampos" class="ventas-form-campos" disabled>
+                <legend class="ventas-leyenda">Confirmar operación</legend>
+                <input type="hidden" name="id" value="">
+                <input type="hidden" name="version_control" value="">
+
+                <p id="ventasVersionCotizacionContexto" class="ventas-contexto">Cotización: —</p>
+                <p class="ventas-aviso ventas-aviso-advertencia">Se conservará la versión anterior y se creará un borrador. Una oferta aceptada no se puede sustituir desde esta operación.</p>
+                <div class="ventas-campo ventas-campo-amplio">
+                    <label for="ventasVersionCotizacionMotivo">Motivo de la nueva versión</label>
+                    <textarea id="ventasVersionCotizacionMotivo" name="motivo" rows="4" minlength="5" maxlength="1000" required></textarea>
+                </div>
+                <p id="ventasVersionCotizacionError" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <footer class="ventas-form-acciones">
+                    <button type="button" class="ventas-boton ventas-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="ventasVersionCotizacionGuardar" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Crear versión</button>
+                </footer>
+            </fieldset>
+        </form>
+    </dialog>
+    <dialog id="ventasRegistrarPagoDialogo" class="ventas-dialogo" aria-labelledby="ventasRegistrarPagoTitulo" aria-describedby="ventasRegistrarPagoMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasRegistrarPagoTitulo"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Registrar pago</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar registrar pago" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasRegistrarPagoMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <form id="ventasRegistrarPagoFormulario" class="ventas-formulario" method="post" data-metodo="POST" data-ruta="pagos" autocomplete="off">
+            <fieldset id="ventasRegistrarPagoCampos" class="ventas-form-campos" disabled>
+                <legend class="ventas-leyenda">Confirmar operación</legend>
+                <input type="hidden" name="pedido_id" value="">
+                <input type="hidden" name="version_control" value="">
+                <input type="hidden" name="idempotencia" value="">
+
+                <p id="ventasRegistrarPagoContexto" class="ventas-contexto">Pedido: —</p>
+                <dl class="ventas-datos ventas-totales">
+                    <div class="ventas-dato"><dt>Monto disponible para registrar (COP)</dt><dd id="ventasRegistrarPagoDisponible">—</dd></div>
+                    <div class="ventas-dato"><dt>Saldo por pagar (COP)</dt><dd id="ventasRegistrarPagoSaldo">—</dd></div>
+                </dl>
+                <div class="ventas-campo">
+                    <label for="ventasRegistrarPagoMetodo">Método de pago</label>
+                    <input id="ventasRegistrarPagoMetodo" name="metodo" type="text" maxlength="50" list="ventasMetodosHistoricos" required autocomplete="off">
+                </div>
+                <div class="ventas-campo">
+                    <label for="ventasRegistrarPagoReferencia">Referencia del pago</label>
+                    <input id="ventasRegistrarPagoReferencia" name="referencia" type="text" maxlength="150" required autocomplete="off">
+                </div>
+                <div class="ventas-campo">
+                    <label for="ventasRegistrarPagoMonto">Monto recibido (COP)</label>
+                    <input id="ventasRegistrarPagoMonto" name="monto" type="text" inputmode="decimal" maxlength="16" pattern="[0-9]{1,13}([.,][0-9]{1,2})?" required autocomplete="off">
+                </div>
+                <div class="ventas-campo">
+                    <label for="ventasRegistrarPagoFecha">Fecha y hora del pago (Colombia)</label>
+                    <input id="ventasRegistrarPagoFecha" name="fecha_pago" type="datetime-local" min="1000-01-01T00:00:00" max="9999-12-31T23:59:59" step="1" required>
+                </div>
+                <div class="ventas-campo ventas-campo-amplio">
+                    <label for="ventasRegistrarPagoObservacion">Observación (opcional)</label>
+                    <textarea id="ventasRegistrarPagoObservacion" name="observacion" rows="4" maxlength="500"></textarea>
+                </div>
+                <p class="ventas-aviso ventas-aviso-info">El pago quedará pendiente de verificación. Este formulario no registra ingresos ni carga archivos de comprobante.</p>
+                <p id="ventasRegistrarPagoError" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <footer class="ventas-form-acciones">
+                    <button type="button" class="ventas-boton ventas-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="ventasRegistrarPagoGuardar" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Registrar pago</button>
+                </footer>
+            </fieldset>
+        </form>
+    </dialog>
+    <dialog id="ventasVerificarPagoDialogo" class="ventas-dialogo" aria-labelledby="ventasVerificarPagoTitulo" aria-describedby="ventasVerificarPagoMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasVerificarPagoTitulo"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Verificar recepción del pago</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar verificar recepción del pago" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasVerificarPagoMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <form id="ventasVerificarPagoFormulario" class="ventas-formulario" method="post" data-metodo="POST" data-ruta="pagos/:id/verificar" autocomplete="off">
+            <fieldset id="ventasVerificarPagoCampos" class="ventas-form-campos" disabled>
+                <legend class="ventas-leyenda">Confirmar operación</legend>
+                <input type="hidden" name="id" value="">
+                <input type="hidden" name="version_control" value="">
+
+                <p id="ventasVerificarPagoContexto" class="ventas-contexto">Pago: —</p>
+                <dl class="ventas-datos ventas-totales">
+                    <div class="ventas-dato"><dt>Monto (COP)</dt><dd id="ventasVerificarPagoMonto">—</dd></div>
+                    <div class="ventas-dato"><dt>Método</dt><dd id="ventasVerificarPagoMetodo">—</dd></div>
+                    <div class="ventas-dato"><dt>Referencia</dt><dd id="ventasVerificarPagoReferencia">—</dd></div>
+                    <div class="ventas-dato"><dt>Fecha del pago</dt><dd id="ventasVerificarPagoFecha">—</dd></div>
+                </dl>
+                <div class="ventas-campo ventas-campo-amplio">
+                    <label for="ventasVerificarPagoMotivo">Describe cómo confirmaste la recepción</label>
+                    <textarea id="ventasVerificarPagoMotivo" name="motivo" rows="4" minlength="5" maxlength="1000" required></textarea>
+                </div>
+                <p class="ventas-aviso ventas-aviso-advertencia">Se registrará un ingreso por el monto recibido en Gastos Diarios. No es una certificación bancaria. Si ya se registró manualmente, detén la operación y realiza la conciliación.</p>
+                <label class="ventas-confirmacion" for="ventasVerificarPagoRecepcion">
+                    <input type="checkbox" id="ventasVerificarPagoRecepcion" name="confirmar_recepcion" value="true" required>
+                    <span>Confirmo que se recibió efectivamente el dinero.</span>
+                </label>
+                <label class="ventas-confirmacion" for="ventasVerificarPagoNoContabilizado">
+                    <input type="checkbox" id="ventasVerificarPagoNoContabilizado" name="confirmar_no_contabilizado" value="true" required>
+                    <span>Confirmo que este ingreso no está registrado previamente en Gastos Diarios.</span>
+                </label>
+                <p id="ventasVerificarPagoError" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <footer class="ventas-form-acciones">
+                    <button type="button" class="ventas-boton ventas-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="ventasVerificarPagoGuardar" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Verificar y registrar ingreso</button>
+                </footer>
+            </fieldset>
+        </form>
+    </dialog>
+    <dialog id="ventasResolverPagoDialogo" class="ventas-dialogo" aria-labelledby="ventasResolverPagoTitulo" aria-describedby="ventasResolverPagoMensaje">
+        <header class="ventas-dialogo-cabecera">
+            <h2 id="ventasResolverPagoTitulo"><i class="fa-solid fa-ban" aria-hidden="true"></i> Rechazar o anular pago</h2>
+            <form method="dialog" class="ventas-cerrar-formulario">
+                <button type="submit" class="ventas-icono-boton" aria-label="Cerrar rechazar o anular pago" value="cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </form>
+        </header>
+        <p id="ventasResolverPagoMensaje" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+        <form id="ventasResolverPagoFormulario" class="ventas-formulario" method="post" data-metodo="POST" data-ruta="pagos/:id/resolver" autocomplete="off">
+            <fieldset id="ventasResolverPagoCampos" class="ventas-form-campos" disabled>
+                <legend class="ventas-leyenda">Confirmar operación</legend>
+                <input type="hidden" name="id" value="">
+                <input type="hidden" name="version_control" value="">
+
+                <p id="ventasResolverPagoContexto" class="ventas-contexto">Pago: —</p>
+                <div class="ventas-campo">
+                    <label for="ventasResolverPagoEstado">Decisión</label>
+                    <select id="ventasResolverPagoEstado" name="estado" required>
+                        <option value="">Selecciona la decisión</option>
+                        <option value="RECHAZADO">Rechazar</option>
+                        <option value="ANULADO">Anular</option>
+                    </select>
+                </div>
+                <div class="ventas-campo ventas-campo-amplio">
+                    <label for="ventasResolverPagoMotivo">Motivo de la decisión</label>
+                    <textarea id="ventasResolverPagoMotivo" name="motivo" rows="4" minlength="5" maxlength="1000" required></textarea>
+                </div>
+                <p class="ventas-aviso ventas-aviso-advertencia">Solo se resuelven pagos pendientes. Un pago verificado requiere el flujo de devolución o reembolso.</p>
+                <label class="ventas-confirmacion" for="ventasResolverPagoConfirmacion">
+                    <input type="checkbox" id="ventasResolverPagoConfirmacion" name="confirmar_resolucion" value="true" required>
+                    <span>Confirmo la decisión; no se generará ningún ingreso ni reembolso.</span>
+                </label>
+                <p id="ventasResolverPagoError" class="ventas-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                <footer class="ventas-form-acciones">
+                    <button type="button" class="ventas-boton ventas-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="ventasResolverPagoGuardar" type="submit" class="ventas-boton ventas-boton-primario" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Guardar resolución</button>
+                </footer>
+            </fieldset>
+        </form>
+    </dialog>
+    <!-- Plantilla repetible: cada control se identifica por data-campo dentro de
+    la línea (no por ID global). ventas.js debe completar data-linea-id,
+    construir el JSON lineas[], habilitar el precio manual cuando corresponda
+    y usar textContent para los textos recuperados de MySQL. -->
+    <template id="ventasPlantillaLineaCotizacion">
+    <fieldset class="ventas-linea-editor" data-linea-id="">
+    <legend data-campo="nombre">Artículo</legend>
+    <dl class="ventas-datos ventas-linea-datos">
+                <div><dt>Código</dt><dd data-campo="codigo">—</dd></div>
+                <div><dt>Unidad</dt><dd data-campo="unidad">—</dd></div>
+                <div><dt>Cantidad</dt><dd data-campo="cantidad">—</dd></div>
+                <div><dt>Modalidad</dt><dd data-campo="modalidad">—</dd></div>
+                <div><dt>Cantidad base</dt><dd data-campo="cantidad_base">—</dd></div>
+                <div><dt>Tarifa IVA validada</dt><dd data-campo="porcentaje_iva">—</dd></div>
+            </dl>
+            <div class="ventas-form-grid">
+                <label class="ventas-campo">
+                    Precio de catálogo
+                    <select data-campo="precio_id" disabled>
+                        <option value="">Precio manual justificado</option>
+                    </select>
+                </label>
+                <label class="ventas-campo">
+                    Precio por cantidad base (COP)
+                    <input type="text" data-campo="precio_unitario" inputmode="decimal" maxlength="16" pattern="[0-9]{1,13}([.,][0-9]{1,2})?" autocomplete="off" disabled>
+                </label>
+                <label class="ventas-campo">
+                    ¿El precio incluye IVA?
+                    <select data-campo="incluye_iva" required disabled>
+                        <option value="">Selecciona</option>
+                        <option value="true">Sí</option>
+                        <option value="false">No</option>
+                    </select>
+                </label>
+                <label class="ventas-campo">
+                    Descuento sobre base (COP)
+                    <input type="text" data-campo="descuento" inputmode="decimal" maxlength="16" pattern="[0-9]{1,13}([.,][0-9]{1,2})?" value="0.00" autocomplete="off" required disabled>
+                </label>
+                <label class="ventas-campo ventas-campo-amplio">
+                    Justificación del precio manual u observación de la línea
+                    <textarea data-campo="observacion" maxlength="500" rows="3" disabled></textarea>
+                </label>
+            </div>
+            <p class="ventas-mensaje" data-campo="mensaje" role="status" hidden></p>
+            <dl class="ventas-datos ventas-linea-resumen" hidden data-campo="estimacion">
+                <div><dt>Base antes del descuento</dt><dd data-campo="subtotal">—</dd></div>
+                <div><dt>IVA</dt><dd data-campo="impuesto">—</dd></div>
+                <div><dt>Total de la línea</dt><dd data-campo="total">—</dd></div>
+            </dl>
+        </fieldset>
+    </template>
+
+    <!-- La aplicación conserva su autenticación y menú lateral originales.
+    Los scripts compartidos deben cargarse antes de ventas.js. -->
+    <script src="/js/auth.js"></script>
+    <script src="/js/sidebar.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-api.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-utils.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-ui.js"></script>
+    <script src="/tienda-recursos/modulos/ventas/ventas.js"></script>
+</body>
+</html>

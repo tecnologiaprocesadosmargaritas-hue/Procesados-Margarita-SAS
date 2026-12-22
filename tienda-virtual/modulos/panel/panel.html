@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Gestión Comercial | Procesados Margarita S.A.S.</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style1.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/tienda-recursos/compartidos/css/comercial-base.css">
+    <link rel="stylesheet" href="/tienda-recursos/modulos/panel/panel.css">
+</head>
+
+<body data-pagina="comercial" class="comercial-body">
+
+    <div id="sidebarContainer"></div>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <main id="contenidoComercial" class="comercial-main">
+
+        <!-- CABECERA DEL ERP -->
+
+        <header class="comercial-top">
+            <button id="btnOpenSidebar"
+                    type="button"
+                    aria-label="Abrir o cerrar menú lateral"
+                    aria-controls="sidebarContainer">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+
+            <nav aria-label="Ubicación">
+                <a href="/comercial">Gestión Comercial</a>
+                / Panel
+            </nav>
+        </header>
+
+        <noscript>
+            <p class="panel-nota" role="alert">
+                Activa JavaScript para consultar y administrar las operaciones comerciales.
+            </p>
+        </noscript>
+
+        <!-- PRESENTACIÓN DEL PANEL -->
+
+        <section class="panel-hero" aria-labelledby="panelTitulo">
+
+            <div class="panel-hero-contenido">
+                <div>
+                    <h1 id="panelTitulo">Gestión Comercial</h1>
+
+                    <p>
+                        Consulta y administra las operaciones comerciales
+                        de Procesados Margarita S.A.S.
+                    </p>
+                </div>
+
+                <div class="panel-hero-acciones">
+                    <a href="/tienda"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="panel-boton panel-boton-secundario">
+                        <i class="fas fa-store" aria-hidden="true"></i>
+                        Ver tienda virtual
+                    </a>
+
+                    <button id="panelActualizar"
+                            type="button"
+                            class="panel-boton"
+                            disabled>
+                        <i class="fas fa-arrows-rotate" aria-hidden="true"></i>
+                        Actualizar
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel-estado-consulta">
+                <p id="panelMensaje"
+                   role="status"
+                   aria-live="polite">
+                    Cargando información comercial...
+                </p>
+
+                <p id="panelFecha">Sin consulta realizada.</p>
+            </div>
+
+        </section>
+
+        <!-- RESUMEN OPERATIVO -->
+
+        <section id="panelIndicadores"
+                 class="panel-indicadores"
+                 hidden
+                 aria-labelledby="panelIndicadoresTitulo">
+
+            <div class="panel-seccion-cabecera">
+                <h2 id="panelIndicadoresTitulo">
+                    <i class="fas fa-chart-simple" aria-hidden="true"></i>
+                    Resumen de operaciones
+                </h2>
+                <p>Estado actual de las operaciones comerciales.</p>
+            </div>
+
+            <div id="panelIndicadoresLista"
+                 class="panel-indicadores-lista">
+            </div>
+        </section>
+
+        <!-- MÓDULOS AUTORIZADOS -->
+
+        <section id="panelAccesos"
+                 class="panel-seccion"
+                 hidden
+                 aria-labelledby="panelAccesosTitulo">
+
+            <div class="panel-seccion-cabecera">
+                <h2 id="panelAccesosTitulo">
+                    <i class="fas fa-layer-group" aria-hidden="true"></i>
+                    Áreas comerciales
+                </h2>
+            </div>
+
+            <nav id="panelAccesosLista"
+                 class="panel-areas"
+                 aria-label="Módulos comerciales autorizados">
+            </nav>
+        </section>
+
+        <!-- ALERTAS OPERATIVAS -->
+
+        <section id="panelAlertas"
+                 class="panel-seccion"
+                 hidden
+                 aria-labelledby="panelAlertasTitulo">
+
+            <div class="panel-seccion-cabecera">
+                <h2 id="panelAlertasTitulo">
+                    <i class="fas fa-bell" aria-hidden="true"></i>
+                    Alertas y pendientes
+                </h2>
+            </div>
+
+            <div id="panelAlertasLista"
+                 class="panel-alertas-lista"
+                 aria-live="polite">
+            </div>
+        </section>
+
+        <!-- REPORTES Y FILTROS -->
+
+        <section id="panelReportes"
+                 class="panel-seccion panel-reportes"
+                 hidden
+                 aria-labelledby="panelReportesTitulo">
+
+            <div class="panel-seccion-cabecera">
+                <h2 id="panelReportesTitulo">
+                    <i class="fas fa-chart-line" aria-hidden="true"></i>
+                    Análisis y reportes comerciales
+                </h2>
+            </div>
+
+            <form id="panelReporteFormulario"
+                  class="panel-filtros"
+                  autocomplete="off"
+                  aria-describedby="panelReporteAlcance">
+
+                <div class="panel-campo">
+                    <label for="panelReporteDesde">
+                        Fecha inicial
+                    </label>
+
+                    <input id="panelReporteDesde"
+                           name="desde"
+                           type="date"
+                           min="1000-01-01"
+                           max="9999-12-31">
+                </div>
+
+                <div class="panel-campo">
+                    <label for="panelReporteHasta">
+                        Fecha final
+                    </label>
+
+                    <input id="panelReporteHasta"
+                           name="hasta"
+                           type="date"
+                           min="1000-01-01"
+                           max="9999-12-31">
+                </div>
+
+                <div class="panel-campo">
+                    <label for="panelReporteSede">
+                        ID de sede (opcional)
+                    </label>
+
+                    <input id="panelReporteSede"
+                           name="sede_id"
+                           type="number"
+                           min="1"
+                           max="2147483647"
+                           step="1"
+                           placeholder="Todas las sedes"
+                           list="panelSedes">
+
+                    <datalist id="panelSedes"></datalist>
+                </div>
+
+                <div class="panel-filtros-acciones">
+                    <button id="panelReporteConsultar"
+                            type="submit"
+                            class="panel-boton"
+                            disabled>
+                        <i class="fas fa-magnifying-glass"
+                           aria-hidden="true"></i>
+                        Consultar
+                    </button>
+
+                    <button id="panelReporteLimpiar"
+                            type="button"
+                            class="panel-boton panel-boton-secundario"
+                            disabled>
+                        <i class="fas fa-filter-circle-xmark"
+                           aria-hidden="true"></i>
+                        Limpiar filtros
+                    </button>
+                </div>
+
+            </form>
+
+            <p id="panelReporteAlcance" class="panel-nota">
+                Las fechas se aplican según el tipo de reporte.
+                El catálogo y el inventario representan su estado actual.
+                El filtro de sede solo se aplica a los reportes compatibles.
+            </p>
+
+            <div class="panel-exportaciones">
+                <button id="panelReporteExcel"
+                        type="button"
+                        class="panel-boton panel-boton-excel"
+                        disabled>
+                    <i class="fas fa-file-excel" aria-hidden="true"></i>
+                    Exportar Excel
+                </button>
+
+                <button id="panelReportePDF"
+                        type="button"
+                        class="panel-boton panel-boton-pdf"
+                        disabled>
+                    <i class="fas fa-file-pdf" aria-hidden="true"></i>
+                    Exportar PDF
+                </button>
+            </div>
+
+            <p id="panelReporteMensaje"
+               role="status"
+               aria-live="polite"
+               hidden>
+            </p>
+
+            <p id="panelReportePeriodo" hidden></p>
+
+            <!-- GRÁFICAS -->
+
+            <section id="panelGraficas"
+                     class="panel-graficas"
+                     aria-labelledby="panelGraficasTitulo"
+                     hidden>
+
+                <h3 id="panelGraficasTitulo">
+                    Comportamiento mensual
+                </h3>
+
+                <div class="panel-graficas-grid">
+
+                    <article id="panelGraficaPedidos"
+                             class="panel-grafica"
+                             hidden>
+
+                        <h3>Pedidos registrados por mes</h3>
+
+                        <div id="panelGraficaPedidosContenido"
+                             class="panel-grafica-contenido">
+                        </div>
+
+                    </article>
+
+                    <article id="panelGraficaPagos"
+                             class="panel-grafica"
+                             hidden>
+
+                        <h3>Pagos verificados por mes</h3>
+
+                        <div id="panelGraficaPagosContenido"
+                             class="panel-grafica-contenido">
+                        </div>
+
+                    </article>
+
+                </div>
+            </section>
+
+            <!-- RESULTADOS DE REPORTES -->
+
+            <div id="panelReporteResultados"
+                 class="panel-reportes-resultados"
+                 aria-busy="false">
+            </div>
+
+            <ul id="panelReporteNotas"
+                class="panel-notas"
+                hidden>
+            </ul>
+
+        </section>
+
+        <!-- SEGUIMIENTO OPERATIVO -->
+
+        <section id="panelSeguimiento"
+                 class="panel-seccion"
+                 hidden
+                 aria-labelledby="panelDetalleTitulo">
+
+            <div class="panel-seccion-cabecera">
+                <h2 id="panelDetalleTitulo"
+                    class="panel-detalle-titulo">
+                    <i class="fas fa-list-check" aria-hidden="true"></i>
+                    Seguimiento detallado
+                </h2>
+            </div>
+
+            <div id="panelResultados"
+                 class="panel-detalles"
+                 aria-labelledby="panelDetalleTitulo"
+                 aria-busy="false">
+
+                <!-- PRODUCTOS -->
+
+                <section id="panel-productos"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-productos-titulo">
+
+                    <h3 id="panel-productos-titulo">Productos</h3>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-productos-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Activo</th>
+                                    <th scope="col">Visible</th>
+                                    <th scope="col">Cantidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-productos-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- MATERIALES -->
+
+                <section id="panel-materiales"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-materiales-titulo">
+
+                    <h3 id="panel-materiales-titulo">Materiales</h3>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-materiales-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Activo</th>
+                                    <th scope="col">Visible</th>
+                                    <th scope="col">Cantidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-materiales-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- PEDIDOS -->
+
+                <section id="panel-pedidos"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-pedidos-titulo">
+
+                    <h3 id="panel-pedidos-titulo">Pedidos</h3>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-pedidos-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Cantidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-pedidos-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- COTIZACIONES -->
+
+                <section id="panel-cotizaciones"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-cotizaciones-titulo">
+
+                    <h3 id="panel-cotizaciones-titulo">Cotizaciones</h3>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-cotizaciones-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Cantidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-cotizaciones-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- COTIZACIONES PRÓXIMAS A VENCER -->
+
+                <section id="panel-cotizaciones_por_vencer"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-cotizaciones_por_vencer-titulo">
+
+                    <h3 id="panel-cotizaciones_por_vencer-titulo">
+                        Cotizaciones próximas a vencer
+                    </h3>
+
+                    <p id="panelDiasAlerta"></p>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-cotizaciones_por_vencer-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Número</th>
+                                    <th scope="col">Vencimiento</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-cotizaciones_por_vencer-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- COTIZACIONES VENCIDAS -->
+
+                <section id="panel-cotizaciones_vencidas_pendientes"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-cotizaciones_vencidas_pendientes-titulo">
+
+                    <h3 id="panel-cotizaciones_vencidas_pendientes-titulo">
+                        Cotizaciones vencidas pendientes
+                    </h3>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-cotizaciones_vencidas_pendientes-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Cantidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-cotizaciones_vencidas_pendientes-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- CLIENTES -->
+
+                <section id="panel-clientes"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-clientes-titulo">
+
+                    <h3 id="panel-clientes-titulo">Clientes</h3>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-clientes-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Activo</th>
+                                    <th scope="col">Cantidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-clientes-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- PAGOS -->
+
+                <section id="panel-pagos"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-pagos-titulo">
+
+                    <h3 id="panel-pagos-titulo">
+                        Pagos por estado y moneda
+                    </h3>
+
+                    <p class="panel-nota">
+                        Los pagos registrados no equivalen
+                        a ingresos contables conciliados.
+                    </p>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-pagos-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Moneda</th>
+                                    <th scope="col">Cantidad</th>
+                                    <th scope="col">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-pagos-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- INVENTARIO -->
+
+                <section id="panel-inventario"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-inventario-titulo">
+
+                    <h3 id="panel-inventario-titulo">
+                        Inventario por sede y unidad
+                    </h3>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-inventario-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Sede</th>
+                                    <th scope="col">Unidad</th>
+                                    <th scope="col">Registros</th>
+                                    <th scope="col">Existencia</th>
+                                    <th scope="col">Reservado</th>
+                                    <th scope="col">Disponible</th>
+                                    <th scope="col">Stock bajo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-inventario-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ALERTAS DE INVENTARIO -->
+
+                <section id="panel-stock_bajo"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-stock_bajo-titulo">
+
+                    <h3 id="panel-stock_bajo-titulo">
+                        Alertas de stock bajo
+                    </h3>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-stock_bajo-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Sede</th>
+                                    <th scope="col">Artículo</th>
+                                    <th scope="col">Producto ID</th>
+                                    <th scope="col">Material ID</th>
+                                    <th scope="col">Variante ID</th>
+                                    <th scope="col">Unidad</th>
+                                    <th scope="col">Existencia</th>
+                                    <th scope="col">Reservado</th>
+                                    <th scope="col">Disponible</th>
+                                    <th scope="col">Mínimo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-stock_bajo-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ENTREGAS INTEGRADAS EN VENTAS -->
+
+                <section id="panel-entregas"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-entregas-titulo">
+
+                    <h3 id="panel-entregas-titulo">
+                        Seguimiento de entregas
+                    </h3>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-entregas-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Cantidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-entregas-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- CANCELACIONES -->
+
+                <section id="panel-cancelaciones"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-cancelaciones-titulo">
+
+                    <h3 id="panel-cancelaciones-titulo">Cancelaciones</h3>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-cancelaciones-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Cantidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-cancelaciones-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- DEVOLUCIONES -->
+
+                <section id="panel-devoluciones"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-devoluciones-titulo">
+
+                    <h3 id="panel-devoluciones-titulo">
+                        Devoluciones y reembolsos
+                    </h3>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-devoluciones-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Tipo</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Cantidad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-devoluciones-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ACTIVIDAD COMERCIAL -->
+
+                <section id="panel-actividad"
+                         class="panel-detalle"
+                         hidden
+                         aria-labelledby="panel-actividad-titulo">
+
+                    <h3 id="panel-actividad-titulo">
+                        Actividades recientes
+                    </h3>
+
+                    <div class="comercial-tabla-contenedor">
+                        <table aria-labelledby="panel-actividad-titulo">
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Acción</th>
+                                    <th scope="col">Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody id="panel-actividad-filas"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- INTEGRACIÓN CON EL ERP -->
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/sidebar.js"></script>
+
+    <!-- COMPONENTES COMERCIALES COMPARTIDOS -->
+
+    <script src="/tienda-recursos/compartidos/js/comercial-api.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-utils.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-ui.js"></script>
+
+    <!-- CONTROLADOR DEL PANEL -->
+
+    <script src="/tienda-recursos/modulos/panel/panel.js"></script>
+
+</body>
+</html>

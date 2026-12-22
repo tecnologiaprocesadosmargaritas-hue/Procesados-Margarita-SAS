@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Variables de Estado ---
     let _guardando = false;
+    let solicitudListado = 0;
+    let solicitudDetalle = 0;
 
     const estadoApp = {
         novedades: [],
@@ -204,6 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
        ======================================================== */
 
     async function cargarNovedades() {
+        const solicitud = ++solicitudListado;
         try {
             mostrarCargando();
 
@@ -218,15 +221,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const resultado = await respuesta.json();
 
-            estadoApp.novedades = Array.isArray(resultado)
-                ? resultado
-                : (resultado.novedades || resultado.data || []);
+            if (solicitud !== solicitudListado) return;
+            const lista = Array.isArray(resultado) ? resultado : (resultado.novedades || resultado.data);
+            if (resultado.success === false || !Array.isArray(lista)) throw new Error('Respuesta inválida de novedades.');
+            estadoApp.novedades = lista;
 
             cargarTiposFiltro();
             actualizarKPIs();
             aplicarFiltros();
 
         } catch (error) {
+            if (solicitud !== solicitudListado) return;
             console.error('❌ Error cargando novedades:', error);
             mostrarError('No fue posible conectar con el servidor.');
         }
@@ -807,6 +812,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const dataHE = await resHE.json();
                     const dataRec = await resRec.json();
+                    if (!resHE.ok || !resRec.ok || !Array.isArray(dataHE.data) || !Array.isArray(dataRec.data)) throw new Error('No se pudieron cargar las horas y recargos.');
 
                     sel.innerHTML = '<option value="">Selecciona...</option>';
 
@@ -972,7 +978,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const archivo = DOM.inputSoporte?.files?.[0];
             const requiere = ['1','true'].includes(opt.dataset.requiereSoporte);
             if (requiere && !archivo) throw new Error('Adjunta el soporte obligatorio.');
-            if (archivo && (!/\.(pdf|jpe?g|png)$/i.test(archivo.name) || archivo.size > 10 * 1048576)) throw new Error('Adjunta un PDF, JPG o PNG de máximo 10 MB.');
+            if (archivo && (!/\.(pdf|jpe?g|png)$/i.test(archivo.name) || archivo.size <= 0 || archivo.size > 10 * 1048576)) throw new Error('Adjunta un PDF, JPG o PNG no vacío de máximo 10 MB.');
             const opciones = { method: 'POST', credentials: 'include' };
             if (['ausencia','incapacidad'].includes(endpoint)) {
                 const form = new FormData();
@@ -980,7 +986,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (archivo) form.append('soporte', archivo);
                 opciones.body = form;
             } else {
-                if (requiere) throw new Error('La ruta no admite soportes. Contacta al administrador.');
+                if (requiere || archivo) throw new Error('La ruta no admite soportes. Contacta al administrador.');
                 opciones.headers = { 'Content-Type': 'application/json' };
                 opciones.body = JSON.stringify(datos);
             }
@@ -1019,8 +1025,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // FIX #3: evitar desfase UTC
-            const d1 = new Date(fIni.value + 'T00:00:00');
-            const d2 = new Date(fFin.value + 'T00:00:00');
+            const d1 = new Date(fIni.value + 'T00:00:00Z');
+            const d2 = new Date(fFin.value + 'T00:00:00Z');
 
             if (d2 >= d1) {
                 dias.value =
@@ -1064,6 +1070,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function verNovedad(id) {
+        if (!/^\d+$/.test(String(id)) || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) return;
+        const solicitud = ++solicitudDetalle;
         const modalElement = document.getElementById('modalDetalleNovedad');
         if (!modalElement || typeof bootstrap === 'undefined') return;
 
@@ -1082,6 +1090,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // FIX #8: credentials
             const res = await fetch(`/api/nomina/novedades/${id}`, { credentials: 'include' });
             const data = await res.json();
+            if (solicitud !== solicitudDetalle) return;
             if (!res.ok || !data.success) throw new Error('Error al cargar');
 
             const n = data.novedad || {};
@@ -1140,6 +1149,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
         } catch (error) {
+            if (solicitud !== solicitudDetalle) return;
             if (elCont) elCont.innerHTML = `<div class="col-12"><div class="alert alert-danger">Error al cargar detalle: ${escaparHTML(error.message)}</div></div>`;
         }
     }
@@ -1148,7 +1158,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!estadoApp.novedadesFiltradas.length) return mostrarToast('No hay datos para exportar', 'warning');
 
         // FIX #4: escapar comillas internas
-        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const esc = (v) => {
+            let texto = String(v ?? '');
+            if (/^[\s]*[=+@-]|^[\t\r\n]/.test(texto)) texto = "'" + texto;
+            return `"${texto.replace(/"/g, '""')}"`;
+        };
         let csv = "Tipo,Fecha,Cantidad,Estado\n";
 
         estadoApp.novedadesFiltradas.forEach(n => {
