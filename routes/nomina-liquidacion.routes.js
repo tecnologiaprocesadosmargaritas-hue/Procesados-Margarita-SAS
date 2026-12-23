@@ -558,11 +558,11 @@ let detalleEtapas = [];
 
         if (
             !['lectiva', 'productiva'].includes(tramo.etapa) ||
-            !formatoFecha.test(tramo.desde || '') ||
-            !formatoFecha.test(tramo.hasta || '') ||
-            tramo.desde < inicio ||
-            tramo.hasta > fin ||
-            tramo.desde > tramo.hasta
+!fechaLiquidacionValida(tramo.desde || '') ||
+!fechaLiquidacionValida(tramo.hasta || '') ||
+tramo.desde < inicio ||
+tramo.hasta > fin ||
+tramo.desde > tramo.hasta
         ) {
             return res.status(400).json({
                 ok: false,
