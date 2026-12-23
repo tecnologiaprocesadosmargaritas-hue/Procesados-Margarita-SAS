@@ -30,6 +30,7 @@ let prestamosEmpleado = [];
 let saldoTotalPrestamos = 0;
 let descuentoPrestamos = 0;
 let distribucionPrestamos = [];
+let datosPreliquidacion = null;
 
     const formatoMoneda = valor =>
         new Intl.NumberFormat('es-CO', {
@@ -660,64 +661,7 @@ botonPreparar.disabled = false;
 
     }
 
-    // ==========================================
-// CONSULTAR PRÉSTAMOS ACTIVOS
-// ==========================================
 
-async function consultarPrestamosEmpleado(empleadoId) {
-
-    try {
-
-        const respuesta = await fetch(
-    `/nomina/prestamos/empleado/${empleadoId}/consolidado`,
-            {
-                method: 'GET',
-                credentials: 'same-origin',
-                headers: {
-                    'Accept': 'application/json'
-                }
-            }
-        );
-
-        const contenido = await respuesta.text();
-
-console.log('Estado de consulta de préstamos:', respuesta.status);
-console.log('Respuesta del servidor:', contenido);
-
-let data;
-
-try {
-    data = JSON.parse(contenido);
-} catch (error) {
-    throw new Error(
-        'El servidor no devolvió JSON. Revisa la ruta de préstamos. Respuesta: ' +
-        contenido.substring(0, 300)
-    );
-}
-
-        if (!respuesta.ok || !data.ok) {
-            throw new Error(
-                data.error || 'No fue posible consultar los préstamos.'
-            );
-        }
-
-        prestamosEmpleado = data.prestamos || [];
-
-        saldoTotalPrestamos = Number(data.saldo_total || 0);
-
-        console.log('Préstamos activos:', prestamosEmpleado);
-        console.log('Saldo total de préstamos:', saldoTotalPrestamos);
-
-        return data;
-
-    } catch (error) {
-
-        console.error('Error consultando préstamos:', error);
-
-        throw error;
-
-    }
-}
     // ==========================================
 // CONSULTAR VALORES AUTOMÁTICAMENTE
 // ==========================================
@@ -911,10 +855,15 @@ function mostrarPaso(numero) {
     const paso1 = document.querySelector('.layout-liquidacion');
     const paso2 = document.getElementById('contenidoPaso2');
     const paso3 = document.getElementById('contenidoPaso3');
+    const paso4 = document.getElementById('contenidoPaso4');
 
     paso1.hidden = numero !== 1;
     paso2.hidden = numero !== 2;
     paso3.hidden = numero !== 3;
+
+    if (paso4) {
+        paso4.hidden = numero !== 4;
+    }
 
     const indicadores = [
         'indicadorPaso1',
@@ -926,6 +875,8 @@ function mostrarPaso(numero) {
     indicadores.forEach((id, indice) => {
 
         const indicador = document.getElementById(id);
+
+        if (!indicador) return;
 
         indicador.classList.toggle(
             'activo',
@@ -1010,13 +961,20 @@ if (!respuesta.ok || !data.ok) {
     );
 }
 
-// Consultar todos los préstamos activos del colaborador.
-await consultarPrestamosEmpleado(
-    empleadoSeleccionado.empleado_id
+datosPreliquidacion = data;
+
+// Obtener las cuotas pendientes desde la preliquidación.
+prestamosEmpleado = data.prestamos?.detalle || [];
+
+saldoTotalPrestamos = prestamosEmpleado.reduce(
+    (total, cuota) =>
+        total + Number(cuota.saldo_cuota || 0),
+    0
 );
 
+console.log('Cuotas pendientes:', prestamosEmpleado);
 console.log(
-    'Saldo total pendiente de préstamos:',
+    'Saldo total pendiente:',
     formatoMoneda(saldoTotalPrestamos)
 );
 
@@ -1443,7 +1401,7 @@ panel.innerHTML = `
                 </div>
                 <strong id="valorDescuentoPrestamos">${moneda(0)}</strong>
             </div>
-        </div>
+        </div><strong id="totalPrestamosSeleccionados">${moneda(0)}</strong>
 
         <div class="liq-total-fila deduccion-total">
             <span>Total deducciones</span>
@@ -1451,76 +1409,86 @@ panel.innerHTML = `
         </div>
     </div>
 
-    <div class="liq-seccion liq-seccion-prestamos">
-        <div class="liq-titulo-seccion">
-            <div class="liq-icono prestamo">
-                <i class="fas fa-hand-holding-dollar"></i>
-            </div>
-            <div>
-                <h4>Préstamos activos</h4>
-                <p>Administra cuánto deseas descontar en esta quincena.</p>
-            </div>
-        </div>
 
-        <div class="liq-prestamo-resumen">
-            <div>
-                <span>Saldo total pendiente</span>
-                <strong>${moneda(saldoTotalPrestamos)}</strong>
-            </div>
-            <div class="liq-campo-descuento">
-                <label for="descuentoPrestamosInput">Descuento para esta quincena</label>
-                <input
-                    type="text"
-                    id="descuentoPrestamosInput"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    min="0"
-                    max="${saldoTotalPrestamos}"
-                    placeholder="$ 0"
-                    value=""
-                >
-                <small>El descuento no puede superar el saldo pendiente.</small>
-            </div>
+<div class="liq-seccion liq-seccion-prestamos">
+    <div class="liq-titulo-seccion">
+        <div class="liq-icono prestamo">
+            <i class="fas fa-hand-holding-dollar"></i>
         </div>
-
-        ${prestamosEmpleado.length > 0 ? `
-            <div class="table-responsive liq-tabla-contenedor">
-                <table class="table liq-tabla">
-                    <thead>
-                        <tr>
-                            <th>Fecha</th>
-                            <th>Valor inicial</th>
-                            <th>Saldo pendiente</th>
-                            <th>Descuento quincenal</th>
-                            <th>Nuevo saldo</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tablaDistribucionPrestamos">
-                        ${prestamosEmpleado.map(prestamo => `
-                            <tr>
-                                <td>${formatearFechaPrestamo(prestamo.fecha_prestamo)}</td>
-                                <td>${moneda(
-                                    Number(prestamo.valor_prestamo || 0) +
-                                    Number(prestamo.valor_interes || 0)
-                                )}</td>
-                                <td>${moneda(prestamo.saldo_pendiente)}</td>
-                                <td>${moneda(0)}</td>
-                                <td>${moneda(prestamo.saldo_pendiente)}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
-            </div>
-        ` : `
-            <div class="liq-vacio">
-                <div><i class="fas fa-circle-check"></i></div>
-                <strong>Sin préstamos pendientes</strong>
-                <span>El colaborador no tiene préstamos activos con saldo pendiente.</span>
-            </div>
-        `}
+        <div>
+            <h4>Préstamos activos</h4>
+            <p>Selecciona las cuotas que deseas descontar en esta quincena.</p>
+        </div>
     </div>
 
-    <div class="liq-neto-final">
+    <div class="liq-prestamo-resumen">
+        <div>
+            <span>Saldo total pendiente de cuotas</span>
+            <strong>${moneda(saldoTotalPrestamos)}</strong>
+        </div>
+        <div>
+            <span>Total seleccionado para descuento</span>
+            <strong id="valorDescuentoPrestamos">${moneda(0)}</strong>
+        </div>
+    </div>
+
+    ${prestamosEmpleado.length > 0 ? `
+        <div class="table-responsive liq-tabla-contenedor">
+            <table class="table liq-tabla">
+                <thead>
+                    <tr>
+                        <th>Seleccionar</th>
+                        <th>Cuota</th>
+                        <th>Fecha programada</th>
+                        <th>Valor de cuota</th>
+                        <th>Saldo pendiente</th>
+                        <th>Descuento</th>
+                        <th>Saldo restante</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaDistribucionPrestamos">
+                    ${prestamosEmpleado.map(cuota => `
+                        <tr data-cuota-id="${cuota.cuota_id}">
+                            <td>
+                                <input
+                                    type="checkbox"
+                                    class="check-cuota-prestamo"
+                                    data-cuota-id="${cuota.cuota_id}"
+                                >
+                            </td>
+                            <td>${cuota.numero_cuota}</td>
+                            <td>${formatearFechaPrestamo(cuota.fecha_programada)}</td>
+                            <td>${moneda(cuota.valor_cuota)}</td>
+                            <td>${moneda(cuota.saldo_cuota)}</td>
+                            <td>
+                                <input
+                                    type="number"
+                                    class="form-control input-valor-cuota"
+                                    data-cuota-id="${cuota.cuota_id}"
+                                    min="1"
+                                    max="${cuota.valor_propuesto}"
+                                    step="1"
+                                    value="${cuota.valor_propuesto}"
+                                    disabled
+                                >
+                            </td>
+                            <td id="saldo-restante-${cuota.cuota_id}">
+                                ${moneda(cuota.saldo_cuota)}
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    ` : `
+        <div class="liq-vacio">
+            <div><i class="fas fa-circle-check"></i></div>
+            <strong>Sin cuotas pendientes</strong>
+            <span>El colaborador no tiene cuotas pendientes por pagar.</span>
+        </div>
+    `}
+</div>
+
         <div>
             <span>VALOR NETO ESTIMADO A PAGAR</span>
             <small>Devengados menos deducciones y descuentos simulados.</small>
@@ -1530,125 +1498,189 @@ panel.innerHTML = `
 `;
 
 
-    // =============================================
-// SIMULACIÓN DE DESCUENTOS DE PRÉSTAMOS
-// =============================================
 
-const inputDescuento = document.getElementById(
-    'descuentoPrestamosInput'
+ // =============================================
+ // SELECCIÓN Y SIMULACIÓN DE CUOTAS DE PRÉSTAMOS
+ // =============================================
+
+const checksCuotas = document.querySelectorAll(
+    '.check-cuota-prestamo'
 );
 
-if (inputDescuento) {
+const inputsCuotas = document.querySelectorAll(
+    '.input-valor-cuota'
+);
 
-    inputDescuento.addEventListener('focus', () => {
-    inputDescuento.value =
-        inputDescuento.value.replace(/\D/g, '');
-});
+function actualizarDescuentosPrestamos() {
 
-inputDescuento.addEventListener('blur', () => {
-    const digitos = inputDescuento.value.replace(/\D/g, '');
-    let valor = Number(digitos || 0);
+    distribucionPrestamos = [];
 
-    valor = Math.min(valor, saldoTotalPrestamos);
+    const saldosDisponibles = {};
 
-    inputDescuento.value = formatoMoneda(valor);
-});
+    prestamosEmpleado.forEach(cuota => {
+        const prestamoId = Number(cuota.prestamo_id);
 
-    inputDescuento.addEventListener('input', () => {
+        if (saldosDisponibles[prestamoId] === undefined) {
+            saldosDisponibles[prestamoId] =
+                Number(cuota.saldo_pendiente_prestamo || 0);
+        }
+    });
 
-        const digitos = inputDescuento.value.replace(/\D/g, '');
+    checksCuotas.forEach(check => {
 
-let valor = Number(digitos || 0);
+        const cuotaId = Number(check.dataset.cuotaId);
 
-        // No permitir descuentos negativos.
-        valor = Math.max(valor, 0);
-
-        // No superar el saldo total pendiente.
-        valor = Math.min(valor, saldoTotalPrestamos);
-
-        descuentoPrestamos = valor;
-
-        inputDescuento.value = digitos
-    ? String(valor)
-    : '';
-
-        let restante = valor;
-
-        distribucionPrestamos = prestamosEmpleado.map(prestamo => {
-
-            const saldo = Number(prestamo.saldo_pendiente || 0);
-
-            const aplicado = Math.min(restante, saldo);
-
-            restante -= aplicado;
-
-            return {
-                prestamo_id: prestamo.id,
-                saldo_anterior: saldo,
-                valor_aplicado: aplicado,
-                saldo_nuevo: saldo - aplicado
-            };
-        });
-
-        const tabla = document.getElementById(
-            'tablaDistribucionPrestamos'
+        const cuota = prestamosEmpleado.find(
+            c => Number(c.cuota_id) === cuotaId
         );
 
-        if (tabla) {
-            tabla.innerHTML = distribucionPrestamos.map((item, index) => `
-                <tr>
-                    <td>${formatearFechaPrestamo(
-                        prestamosEmpleado[index].fecha_prestamo
-                    )}</td>
-                    <td>${moneda(
-                        Number(prestamosEmpleado[index].valor_prestamo || 0) +
-                        Number(prestamosEmpleado[index].valor_interes || 0)
-                    )}</td>
-                    <td>${moneda(item.saldo_anterior)}</td>
-                    <td>${moneda(item.valor_aplicado)}</td>
-                    <td>${moneda(item.saldo_nuevo)}</td>
-                </tr>
-            `).join('');
+        if (!cuota) return;
+
+        const input = document.querySelector(
+            `.input-valor-cuota[data-cuota-id="${cuotaId}"]`
+        );
+
+        const celdaSaldo = document.getElementById(
+            `saldo-restante-${cuotaId}`
+        );
+
+        if (!check.checked) {
+
+            input.disabled = true;
+            celdaSaldo.textContent = moneda(cuota.saldo_cuota);
+
+            return;
         }
 
-        // Actualizar deducciones y neto.
-        totalDeducciones = totalDeduccionesBase + valor;
-        netoPagar = netoPagarBase - valor;
+        input.disabled = false;
 
-        const netoVisual = document.getElementById('liqNetoVisual');
+        const prestamoId = Number(cuota.prestamo_id);
 
-if (netoVisual) {
-    netoVisual.textContent = moneda(netoPagar);
-}
+        const saldoPrestamoDisponible =
+            saldosDisponibles[prestamoId];
 
-        // Actualizar el desglose de deducciones.
-document.getElementById('valorDescuentoPrestamos').textContent =
-    moneda(valor);
+        const saldoCuota = Number(cuota.saldo_cuota || 0);
 
-document.getElementById('totalDeduccionesPreliquidacion').textContent =
-    moneda(totalDeducciones);
+        const valorMaximo = Math.min(
+            Number(cuota.valor_propuesto || 0),
+            saldoPrestamoDisponible,
+            saldoCuota
+        );
 
-        document.getElementById('totalDeducciones').textContent =
-            moneda(totalDeducciones);
+        let valorAplicado = Number(input.value || 0);
 
-        document.getElementById('totalNeto').textContent =
-            moneda(netoPagar);
+        if (!Number.isFinite(valorAplicado)) {
+            valorAplicado = 0;
+        }
 
-        document.getElementById('resumenDescuentos').textContent =
-            moneda(totalDeducciones);
+        valorAplicado = Math.max(0, Math.min(
+            valorAplicado,
+            valorMaximo
+        ));
 
-        document.getElementById('resumenNetoFinal').textContent =
-            moneda(netoPagar);
+        input.max = valorMaximo;
+        input.value = valorAplicado > 0
+            ? valorAplicado
+            : '';
 
-        document.getElementById('resumenNeto').textContent =
-            moneda(netoPagar);
+        saldosDisponibles[prestamoId] -= valorAplicado;
 
-        document.getElementById('resumenTotal').textContent =
-            moneda(netoPagar);
+        distribucionPrestamos.push({
+    seleccionado: true,
+    prestamo_id: cuota.prestamo_id,
+    cuota_id: cuota.cuota_id,
+    numero_cuota: cuota.numero_cuota,
+    fecha_programada: cuota.fecha_programada,
+    saldo_anterior: saldoCuota,
+    valor_aplicado: valorAplicado,
+    saldo_nuevo: saldoCuota - valorAplicado
+});
 
+        celdaSaldo.textContent = moneda(
+            saldoCuota - valorAplicado
+        );
     });
+
+    descuentoPrestamos = distribucionPrestamos.reduce(
+        (total, item) => total + Number(item.valor_aplicado || 0),
+        0
+    );
+
+    // Actualizar deducciones y neto.
+    totalDeducciones = totalDeduccionesBase + descuentoPrestamos;
+
+    netoPagar = netoPagarBase - descuentoPrestamos;
+
+    const actualizarTexto = (id, valor) => {
+        const elemento = document.getElementById(id);
+
+        if (elemento) {
+            elemento.textContent = moneda(valor);
+        }
+    };
+
+    actualizarTexto('valorDescuentoPrestamos', descuentoPrestamos);
+    actualizarTexto('totalDeduccionesPreliquidacion', totalDeducciones);
+    actualizarTexto('totalDeducciones', totalDeducciones);
+    actualizarTexto('totalNeto', netoPagar);
+    actualizarTexto('resumenDescuentos', totalDeducciones);
+    actualizarTexto('resumenNetoFinal', netoPagar);
+    actualizarTexto('resumenNeto', netoPagar);
+    actualizarTexto('resumenTotal', netoPagar);
+    actualizarTexto('liqNetoVisual', netoPagar);
 }
 
+// Al seleccionar una cuota, habilitar su valor de descuento.
+checksCuotas.forEach(check => {
+
+    check.addEventListener('change', () => {
+
+        const cuotaId = Number(check.dataset.cuotaId);
+
+        const cuota = prestamosEmpleado.find(
+            c => Number(c.cuota_id) === cuotaId
+        );
+
+        const input = document.querySelector(
+            `.input-valor-cuota[data-cuota-id="${cuotaId}"]`
+        );
+
+        if (check.checked && cuota) {
+            input.value = Number(cuota.valor_propuesto);
+        } else {
+            input.value = Number(cuota.valor_propuesto);
+        }
+
+        actualizarDescuentosPrestamos();
+    });
+});
+
+// Cuando se modifica el valor de una cuota.
+inputsCuotas.forEach(input => {
+
+    input.addEventListener('input', () => {
+        actualizarDescuentosPrestamos();
+    });
+
+    input.addEventListener('blur', () => {
+
+        if (input.value === '' || Number(input.value) <= 0) {
+
+            const check = document.querySelector(
+                `.check-cuota-prestamo[data-cuota-id="${input.dataset.cuotaId}"]`
+            );
+
+            if (check && check.checked) {
+                input.value = 1;
+            }
+        }
+
+        actualizarDescuentosPrestamos();
+    });
+});
+
+// Iniciar sin cuotas seleccionadas.
+actualizarDescuentosPrestamos();
 
 // =============================================
 // PASAR AL PASO 3: CONFIRMACIÓN DEL PAGO
@@ -1681,24 +1713,25 @@ btnContinuarPago.onclick = () => {
     }).join('');
 
     const distribucionHTML = distribucionPrestamos.length
-        ? distribucionPrestamos.map((item, index) => `
+    ? distribucionPrestamos
+        .filter(item => Number(item.valor_aplicado) > 0)
+        .map(item => `
             <tr>
-                <td>${formatearFechaPrestamo(
-                    prestamosEmpleado[index].fecha_prestamo
-                )}</td>
+                <td>${item.numero_cuota}</td>
+                <td>${formatearFechaPrestamo(item.fecha_programada)}</td>
                 <td>${moneda(item.saldo_anterior)}</td>
                 <td>${moneda(item.valor_aplicado)}</td>
                 <td>${moneda(item.saldo_nuevo)}</td>
             </tr>
         `).join('')
-        : `
-            <tr>
-                <td colspan="4" class="text-center">
-                    No se aplicaron descuentos de préstamos.
-                </td>
-            </tr>
-        `;
-
+    : `
+        <tr>
+            <td colspan="5" class="text-center">
+                No se aplicaron descuentos de préstamos.
+            </td>
+        </tr>
+    `;
+        
     const totalPrestamos = Number(descuentoPrestamos || 0);
     const totalFinalDeducciones = Number(totalDeducciones);
     const netoFinal = Number(netoPagar);
@@ -1841,10 +1874,11 @@ btnContinuarPago.onclick = () => {
                 <table class="table liq-tabla">
                     <thead>
                         <tr>
-                            <th>Fecha del préstamo</th>
-                            <th>Saldo anterior</th>
-                            <th>Descuento aplicado</th>
-                            <th>Nuevo saldo</th>
+                            <th>Cuota</th>
+<th>Fecha programada</th>
+<th>Saldo anterior</th>
+<th>Descuento aplicado</th>
+<th>Saldo restante</th>
                         </tr>
                     </thead>
                     <tbody>${distribucionHTML}</tbody>
@@ -1862,17 +1896,6 @@ btnContinuarPago.onclick = () => {
             <strong>${moneda(netoFinal)}</strong>
         </div>
     `;
-
-    // La fecha de pago inicia con la fecha actual local.
-    const hoy = new Date();
-    const fechaLocal = [
-        hoy.getFullYear(),
-        String(hoy.getMonth() + 1).padStart(2, '0'),
-        String(hoy.getDate()).padStart(2, '0')
-    ].join('-');
-
-    document.getElementById('fechaPago').value = fechaLocal;
-
     mostrarPaso(3);
 };
 
@@ -1884,9 +1907,6 @@ panel.scrollIntoView({
 });
 
 }
-
-
-
     // ==========================================
     // INICIALIZACIÓN
     // ==========================================
@@ -1905,15 +1925,351 @@ document.getElementById('btnVolverPaso1')
         mostrarPaso(1);
     });
 
-// El paso 3 todavía está en construcción.
-document.getElementById('btnVolverPaso2')
+// ==========================================
+// GENERAR COMPROBANTE DE PAGO
+// ==========================================
+function generarComprobante() {
+
+    if (!resultadoPagoRegistrado || !datosPreliquidacion) {
+        console.error('No hay datos confirmados para generar el comprobante.');
+        return;
+    }
+
+    const empleado = datosPreliquidacion.empleado || {};
+    const contrato = datosPreliquidacion.contrato || {};
+    const periodo = datosPreliquidacion.periodo || {};
+    const calculo = datosPreliquidacion.calculo || {};
+    const pago = resultadoPagoRegistrado;
+
+    const cuotasSeleccionadas = distribucionPrestamos
+        .filter(c => Number(c.valor_aplicado) > 0);
+
+    const descuentoPrestamos = cuotasSeleccionadas.reduce(
+        (total, cuota) => total + Number(cuota.valor_aplicado || 0), 0
+    );
+
+    const totalDevengados = Number(calculo.total_devengados || 0);
+    const netoPagado = Number(pago.valor_pagado || 0);
+    const totalDeduccionesFinal = totalDevengados - netoPagado;
+
+    const moneda = valor => formatoMoneda(Number(valor || 0));
+
+    const fecha = valor => {
+        if (!valor) return '-';
+        const [anio, mes, dia] = String(valor).substring(0, 10).split('-');
+        return `${dia}/${mes}/${anio}`;
+    };
+
+    const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, caracter => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[caracter]);
+
+    const medioPago = pago.medio_pago === 'TRANSFERENCIA'
+        ? 'Transferencia bancaria'
+        : 'Efectivo';
+
+    // Recuperar el logo que ya utiliza el ERP en su interfaz.
+    const imagenLogo = document.querySelector('img')?.src || '';
+
+    const contenedor = document.getElementById('comprobantePago');
+
+    contenedor.innerHTML = `
+        <div class="comprobante-nomina">
+
+            <header class="comp-header">
+
+                <div class="comp-empresa">
+                    ${imagenLogo ? `
+                        <img src="${imagenLogo}" class="comp-logo" alt="Logo Procesados Margarita">
+                    ` : ''}
+
+                    <div class="comp-empresa-info">
+                        <h2>PROCESADOS MARGARITA S.A.S.</h2>
+                        <span>Comprobante de pago de nómina</span>
+                    </div>
+                </div>
+
+                <div class="comp-consecutivo">
+                    <span class="comp-etiqueta">COMPROBANTE No.</span>
+                    <strong>${escapar(pago.referencia || '-')}</strong>
+                    <span class="comp-estado">PAGADA</span>
+                </div>
+
+            </header>
+
+            <div class="comp-franja"></div>
+
+            <section class="comp-seccion">
+                <h3>Información del colaborador</h3>
+
+                <div class="comp-grid">
+                    <div class="comp-dato">
+                        <span>Nombre completo</span>
+                        <strong>${escapar(empleado.nombre || '-')}</strong>
+                    </div>
+
+                    <div class="comp-dato">
+                        <span>Documento de identidad</span>
+                        <strong>${escapar(empleado.numero_documento || '-')}</strong>
+                    </div>
+
+                    <div class="comp-dato">
+                        <span>Tipo de vinculación</span>
+                        <strong>${escapar(contrato.tipo_vinculacion || '-')}</strong>
+                    </div>
+
+                    <div class="comp-dato">
+                        <span>Tipo de contrato</span>
+                        <strong>${escapar(contrato.tipo_contrato || '-')}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="comp-periodo">
+                <div>
+                    <span>Período liquidado</span>
+                    <strong>${fecha(periodo.inicio)} al ${fecha(periodo.fin)}</strong>
+                </div>
+
+                <div>
+                    <span>Fecha de pago</span>
+                    <strong>${fecha(pago.fecha_pago)}</strong>
+                </div>
+
+                <div>
+                    <span>Medio de pago</span>
+                    <strong>${medioPago}</strong>
+                </div>
+            </section>
+
+            <section class="comp-seccion">
+                <h3>Detalle de la liquidación</h3>
+
+                <table class="tabla-comprobante">
+                    <thead>
+                        <tr>
+                            <th>Concepto</th>
+                            <th class="comp-valor">Valor</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Salario del período</td>
+                            <td class="comp-valor">${moneda(calculo.salario_periodo)}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Auxilio de transporte</td>
+                            <td class="comp-valor">${moneda(calculo.auxilio_transporte)}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Otros devengados</td>
+                            <td class="comp-valor">${moneda(calculo.otros_devengados)}</td>
+                        </tr>
+
+                        <tr class="fila-total">
+                            <td>Total devengados</td>
+                            <td class="comp-valor">${moneda(totalDevengados)}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Deducciones de nómina</td>
+                            <td class="comp-valor">${moneda(calculo.total_deducciones)}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Descuentos de préstamos</td>
+                            <td class="comp-valor">${moneda(descuentoPrestamos)}</td>
+                        </tr>
+
+                        <tr class="fila-total">
+                            <td>Total deducciones</td>
+                            <td class="comp-valor">${moneda(totalDeduccionesFinal)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            ${cuotasSeleccionadas.length > 0 ? `
+                <section class="comp-seccion">
+                    <h3>Detalle de préstamos aplicados</h3>
+
+                    <table class="tabla-comprobante">
+                        <thead>
+                            <tr>
+                                <th>Préstamo</th>
+                                <th>Cuota</th>
+                                <th class="comp-valor">Valor aplicado</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            ${cuotasSeleccionadas.map(c => `
+                                <tr>
+                                    <td>${escapar(c.prestamo_id)}</td>
+                                    <td>${escapar(c.numero_cuota)}</td>
+                                    <td class="comp-valor">${moneda(c.valor_aplicado)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </section>
+            ` : ''}
+
+            <section class="comp-total-pagar">
+                <div>
+                    <span>NETO PAGADO</span>
+                    <small>Valor final recibido por el colaborador</small>
+                </div>
+
+                <strong>${moneda(netoPagado)}</strong>
+            </section>
+
+            <footer class="comp-footer">
+                <p>Este comprobante certifica el registro del pago de nómina en el sistema de Procesados Margarita S.A.S.</p>
+
+                <p class="comp-pie">Documento generado electrónicamente por el ERP Empresarial.</p>
+                <strong>PROCESADOS MARGARITA S.A.S.</strong>
+            </footer>
+
+        </div>
+    `;
+}
+
+// ==========================================
+// REGISTRO DEFINITIVO DE LIQUIDACIÓN Y PAGO
+// ==========================================
+
+let resultadoPagoRegistrado = null;
+
+const btnConfirmarPago = document.getElementById('btnConfirmarPago');
+
+btnConfirmarPago.addEventListener('click', async () => {
+
+    if (!datosPreliquidacion || !empleadoSeleccionado) {
+        alert('No se encontraron los datos de la preliquidación.');
+        return;
+    }
+
+    const medioPago = document.getElementById('metodoPago').value;
+
+    if (!medioPago) {
+        alert('Selecciona el método de pago.');
+        return;
+    }
+
+    const cuotasSeleccionadas = distribucionPrestamos
+        .filter(c => Number(c.valor_aplicado) > 0)
+        .map(c => ({
+            ...c,
+            seleccionado: true
+        }));
+
+    const datosEnvio = {
+        empleado_id: Number(empleadoSeleccionado.empleado_id),
+        contrato_id: Number(empleadoSeleccionado.contrato_id),
+
+        periodo: {
+            inicio: datosPreliquidacion.periodo.inicio,
+            fin: datosPreliquidacion.periodo.fin
+        },
+
+        calculo: datosPreliquidacion.calculo,
+        novedades: datosPreliquidacion.novedades || {},
+
+        prestamos: {
+            ...datosPreliquidacion.prestamos,
+            detalle: cuotasSeleccionadas
+        },
+
+        medio_pago: medioPago,
+        observacion: null
+    };
+
+    btnConfirmarPago.disabled = true;
+    btnConfirmarPago.textContent = 'Registrando pago...';
+
+    try {
+
+        const respuesta = await fetch(
+            '/api/nomina/liquidacion/registrar-pago',
+            {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(datosEnvio)
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(
+                resultado.mensaje ||
+                'No fue posible registrar la liquidación.'
+            );
+        }
+
+        // Guardar la confirmación del servidor.
+resultadoPagoRegistrado = resultado;
+
+// Generar el comprobante con los datos confirmados.
+generarComprobante();
+
+// Abrir automáticamente el paso 4.
+mostrarPaso(4);
+
+console.log('Comprobante generado:', resultado);
+
+    } catch (error) {
+
+    console.error('Error registrando pago:', error);
+
+    // Restaurar el botón antes de mostrar la alerta.
+    btnConfirmarPago.disabled = false;
+    btnConfirmarPago.innerHTML =
+        '<i class="fas fa-file-invoice-dollar"></i> Finalizar y generar comprobante';
+
+    const mensaje = error.message || 'Ocurrió un error al registrar el pago.';
+
+    if (mensaje.toLowerCase().includes('ya existe una liquidación')) {
+
+        await mostrarAlerta(
+            'warning',
+            'Liquidación ya registrada',
+            'Ya existe una liquidación para este contrato y período. No es posible registrar el mismo pago nuevamente.'
+        );
+
+    } else {
+
+        await mostrarAlerta(
+            'error',
+            'No se pudo registrar el pago',
+            mensaje
+        );
+
+    }
+}
+
+});
+
+// ==========================================
+// IMPRIMIR COMPROBANTE
+// ==========================================
+
+document.getElementById('btnImprimirComprobante')
     .addEventListener('click', () => {
-        mostrarPaso(2);
+        window.print();
     });
-
-// El registro definitivo se conectará al endpoint de pagos.
-document.getElementById('btnConfirmarPago').disabled = true;
-
     console.log('Interfaz de liquidación lista.');
 
 });

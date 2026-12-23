@@ -1516,3 +1516,435 @@
 }
 
 
+/* ==========================================
+   IMPRESIÓN DEL COMPROBANTE DE PAGO
+========================================== */
+
+@media print {
+
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
+    /* Ocultar toda la interfaz */
+    body * {
+        visibility: hidden !important;
+    }
+
+    /* Mostrar únicamente el comprobante */
+    #comprobantePago,
+    #comprobantePago * {
+        visibility: visible !important;
+    }
+
+    #comprobantePago {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 20px !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+    }
+
+    #comprobantePago table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    #comprobantePago th,
+    #comprobantePago td {
+        border: 1px solid #d1d5db !important;
+        padding: 8px !important;
+        color: #000000 !important;
+    }
+
+    #comprobantePago tr,
+    #comprobantePago section {
+        page-break-inside: avoid;
+    }
+
+    /* Ocultar botones del comprobante */
+    #btnImprimirComprobante {
+        display: none !important;
+    }
+}
+
+/* ==========================================
+   ALERTAS PERSONALIZADAS DEL ERP
+========================================== */
+
+.alerta-erp {
+    border-radius: 18px !important;
+    padding: 30px !important;
+    font-family: inherit !important;
+}
+
+.alerta-erp-titulo {
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    color: #123b2b !important;
+}
+
+.alerta-erp-boton {
+    border-radius: 9px !important;
+    padding: 11px 28px !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+}
+
+.swal2-icon {
+    margin-top: 10px !important;
+}
+
+
+/* ==========================================
+   COMPROBANTE DE NÓMINA - PROCESADOS MARGARITA
+========================================== */
+
+.comprobante-nomina {
+    background: #ffffff;
+    color: #202b27;
+    padding: 35px;
+    border-radius: 14px;
+    font-family: Arial, sans-serif;
+    max-width: 1100px;
+    margin: 0 auto;
+    box-shadow: 0 5px 22px rgba(0, 0, 0, 0.07);
+}
+
+.comp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    padding-bottom: 25px;
+}
+
+.comp-empresa {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.comp-logo {
+    width: 145px;
+    max-height: 95px;
+    object-fit: contain;
+}
+
+.comp-empresa-info h2 {
+    color: #06452f;
+    font-size: 20px;
+    margin: 0 0 5px;
+    font-weight: 800;
+}
+
+.comp-empresa-info p {
+    color: #159653;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.comp-empresa-info span {
+    color: #65736c;
+    font-size: 12px;
+}
+
+.comp-consecutivo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+}
+
+.comp-etiqueta {
+    color: #65736c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.comp-consecutivo strong {
+    color: #06452f;
+    font-size: 21px;
+}
+
+.comp-estado {
+    background: #e5f6ec;
+    color: #087443;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.comp-franja {
+    height: 5px;
+    background: linear-gradient(90deg, #06452f, #16a05a);
+    border-radius: 5px;
+    margin-bottom: 25px;
+}
+
+.comp-seccion {
+    margin-bottom: 25px;
+}
+
+.comp-seccion h3 {
+    color: #06452f;
+    font-size: 16px;
+    font-weight: 800;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #dce8e1;
+    margin-bottom: 15px;
+}
+
+.comp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 25px;
+}
+
+.comp-dato {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.comp-dato span,
+.comp-periodo span {
+    color: #738078;
+    font-size: 11px;
+}
+
+.comp-dato strong,
+.comp-periodo strong {
+    color: #263b30;
+    font-size: 13px;
+}
+
+.comp-periodo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    padding: 18px;
+    margin-bottom: 25px;
+    background: #f1f7f3;
+    border-left: 4px solid #159653;
+    border-radius: 7px;
+}
+
+.comp-periodo div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tabla-comprobante {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.tabla-comprobante th {
+    background: #06452f;
+    color: #ffffff;
+    padding: 12px;
+    text-align: left;
+}
+
+.tabla-comprobante td {
+    padding: 11px 12px;
+    border-bottom: 1px solid #e5ebe7;
+}
+
+.tabla-comprobante tbody tr:nth-child(even) {
+    background: #f6f9f7;
+}
+
+.comp-valor {
+    text-align: right !important;
+    white-space: nowrap;
+}
+
+.tabla-comprobante .fila-total {
+    background: #eaf3ed !important;
+    color: #06452f;
+    font-weight: 800;
+}
+
+.comp-total-pagar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: #06452f;
+    color: #ffffff;
+    padding: 22px 25px;
+    border-radius: 10px;
+    margin: 25px 0;
+}
+
+.comp-total-pagar div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.comp-total-pagar span {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.comp-total-pagar small {
+    color: #c6e4d2;
+    font-size: 11px;
+}
+
+.comp-total-pagar strong {
+    font-size: 25px;
+    white-space: nowrap;
+}
+
+.comp-footer {
+    text-align: center;
+    border-top: 1px solid #dce8e1;
+    padding-top: 20px;
+    margin-top: 25px;
+}
+
+.comp-footer > p {
+    color: #65736c;
+    font-size: 11px;
+}
+
+.comp-firmas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+    margin: 45px auto 25px;
+    max-width: 650px;
+}
+
+.comp-firmas div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.comp-firmas span {
+    border-top: 1px solid #68776e;
+}
+
+.comp-firmas small {
+    color: #536158;
+    font-size: 11px;
+}
+
+.comp-footer .comp-pie {
+    font-size: 10px;
+    margin-bottom: 5px;
+}
+
+.comp-footer > strong {
+    color: #06452f;
+    font-size: 11px;
+}
+
+/* IMPRESIÓN */
+
+@media print {
+
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    #contenidoPaso4,
+    #contenidoPaso4 * {
+        visibility: visible !important;
+    }
+
+    #contenidoPaso4 {
+        display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
+
+    #comprobantePago {
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .comprobante-nomina {
+        max-width: none !important;
+        width: 100% !important;
+        padding: 10px !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+
+    #btnImprimirComprobante {
+        display: none !important;
+    }
+
+    .comp-total-pagar,
+    .tabla-comprobante th,
+    .comp-estado {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .comp-seccion,
+    .comp-periodo,
+    .comp-total-pagar,
+    .comp-firmas {
+        break-inside: avoid;
+    }
+}
+
+@media screen and (max-width: 700px) {
+    .comp-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .comp-consecutivo {
+        align-items: flex-start;
+    }
+
+    .comp-grid,
+    .comp-periodo {
+        grid-template-columns: 1fr;
+    }
+
+    .comp-total-pagar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .comp-total-pagar strong {
+        font-size: 22px;
+    }
+}
+
+
+

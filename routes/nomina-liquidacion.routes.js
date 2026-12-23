@@ -52,6 +52,18 @@ function validarDatosPreliquidacion(datos) {
 }
 
 // =========================================================
+// CREAR ERRORES CONTROLADOS DE LIQUIDACIÓN
+// =========================================================
+
+function crearErrorLiquidacion(status, mensaje) {
+    const error = new Error(mensaje);
+    error.status = status;
+    error.esErrorLiquidacion = true;
+
+    return error;
+}
+
+// =========================================================
 // 🔎 BÚSQUEDA DE EMPLEADOS PARA LIQUIDACIÓN
 // =========================================================
 
@@ -364,28 +376,22 @@ router.post(
         try {
             const db = req.app.get('db');
 
-            const {
-                empleado_id,
-                contrato_id,
-                inicio,
-                fin,
-                tramos = []
-            } = req.body;
+            const validacion = validarDatosPreliquidacion(req.body || {});
 
-            const formatoFecha = /^\d{4}-\d{2}-\d{2}$/;
+if (!validacion.valido) {
+    return res.status(400).json({
+        ok: false,
+        mensaje: validacion.mensaje
+    });
+}
 
-            if (
-                !Number.isInteger(Number(empleado_id)) ||
-                !Number.isInteger(Number(contrato_id)) ||
-                !formatoFecha.test(inicio || '') ||
-                !formatoFecha.test(fin || '') ||
-                inicio > fin
-            ) {
-                return res.status(400).json({
-                    ok: false,
-                    mensaje: 'Los datos del período o del empleado no son válidos.'
-                });
-            }
+const {
+    empleado_id,
+    contrato_id,
+    inicio,
+    fin,
+    tramos
+} = validacion.datos;
 
             // =============================================
 // VALIDAR EMPLEADO ACTIVO
@@ -404,10 +410,10 @@ const [empleados] = await db.query(`
 `, [empleado_id]);
 
 if (!empleados.length) {
-    return res.status(404).json({
-        ok: false,
-        mensaje: 'El empleado no existe o se encuentra inactivo.'
-    });
+    throw crearErrorLiquidacion(
+        404,
+        'El empleado no existe o se encuentra inactivo.'
+    );
 }
 
 // =============================================
@@ -431,10 +437,10 @@ const [contratos] = await db.query(`
 `, [contrato_id, empleado_id]);
 
 if (!contratos.length) {
-    return res.status(404).json({
-        ok: false,
-        mensaje: 'No se encontró un contrato válido para este empleado.'
-    });
+    throw crearErrorLiquidacion(
+        404,
+        'No se encontró un contrato válido para este empleado.'
+    );
 }
 
 const contrato = contratos[0];
@@ -529,13 +535,13 @@ let detalleEtapas = [];
     for (const tramo of tramos) {
 
         if (
-            !['lectiva', 'productiva'].includes(tramo.etapa) ||
-            !formatoFecha.test(tramo.desde || '') ||
-            !formatoFecha.test(tramo.hasta || '') ||
-            tramo.desde < inicio ||
-            tramo.hasta > fin ||
-            tramo.desde > tramo.hasta
-        ) {
+    !['lectiva', 'productiva'].includes(tramo.etapa) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(tramo.desde || '') ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(tramo.hasta || '') ||
+    tramo.desde < inicio ||
+    tramo.hasta > fin ||
+    tramo.desde > tramo.hasta
+) {
             return res.status(400).json({
                 ok: false,
                 mensaje: 'Hay un tramo de etapa inválido.'
@@ -1408,16 +1414,15 @@ const [cuotasPrestamos] = await db.query(`
         ON c.prestamo_id = p.id
 
     WHERE p.empleado_id = ?
-      AND p.estado = 'ACTIVO'
-      AND c.estado IN ('PENDIENTE', 'VENCIDA')
-      AND c.fecha_programada BETWEEN ? AND ?
-      AND p.saldo_pendiente > 0
+  AND p.estado = 'ACTIVO'
+  AND c.estado IN ('PENDIENTE', 'VENCIDA')
+  AND p.saldo_pendiente > 0
 
     ORDER BY
         c.fecha_programada ASC,
         p.id ASC,
         c.numero_cuota ASC
-`, [empleado_id, inicio, fin]);
+`, [empleado_id]);
 
 const detallePrestamos = cuotasPrestamos
     .filter(c => Number(c.saldo_cuota) > 0)
@@ -1539,6 +1544,723 @@ estado: 'PRELIQUIDACION'
                 mensaje: 'No fue posible preparar la preliquidación.',
                 error: error.message
             });
+        }
+    }
+);
+
+
+// =========================================================
+// REGISTRAR LIQUIDACIÓN Y PAGO DE NÓMINA
+// =========================================================
+
+router.post(
+    '/api/nomina/liquidacion/registrar-pago',
+    proteger,
+    soloAdminGeneral,
+    async (req, res) => {
+
+        const db = req.app.get('db');
+        let conexion;
+
+        try {
+            const {
+    empleado_id,
+    contrato_id,
+    periodo,
+    calculo,
+    novedades,
+    prestamos,
+    medio_pago,
+    observacion
+} = req.body;
+
+            const usuarioId = Number(req.session.usuarioID);
+
+            // Fecha automática según la zona horaria de Colombia.
+const fecha_pago = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+}).format(new Date());
+
+            // -----------------------------------------
+            // VALIDACIONES BÁSICAS
+            // -----------------------------------------
+
+            const formatoFecha = /^\d{4}-\d{2}-\d{2}$/;
+
+            if (
+                !Number.isInteger(Number(empleado_id)) ||
+                Number(empleado_id) <= 0 ||
+                !Number.isInteger(Number(contrato_id)) ||
+                Number(contrato_id) <= 0 ||
+                !periodo ||
+                !formatoFecha.test(periodo.inicio || '') ||
+                !formatoFecha.test(periodo.fin || '') ||
+                periodo.inicio > periodo.fin
+            ) {
+                return res.status(400).json({
+                    ok: false,
+                    mensaje: 'Los datos del empleado o período no son válidos.'
+                });
+            }
+
+            if (
+    !['TRANSFERENCIA', 'EFECTIVO'].includes(medio_pago)
+) {
+    return res.status(400).json({
+        ok: false,
+        mensaje: 'Debes seleccionar un método de pago válido.'
+    });
+}
+
+            if (!calculo || !Number.isFinite(Number(calculo.neto_pagar))) {
+                return res.status(400).json({
+                    ok: false,
+                    mensaje: 'No se recibieron los valores de la liquidación.'
+                });
+            }
+
+            const totalDevengados = Number(calculo.total_devengados);
+            const totalDeducciones = Number(calculo.total_deducciones);
+            const netoPagar = Number(calculo.neto_pagar);
+
+            if (
+                !Number.isFinite(totalDevengados) ||
+                !Number.isFinite(totalDeducciones) ||
+                totalDevengados < 0 ||
+                totalDeducciones < 0 ||
+                netoPagar < 0 ||
+                Math.round(totalDevengados - totalDeducciones) !== Math.round(netoPagar)
+            ) {
+                return res.status(400).json({
+                    ok: false,
+                    mensaje: 'Los totales de la liquidación no son coherentes.'
+                });
+            }
+
+            if (!usuarioId) {
+                return res.status(401).json({
+                    ok: false,
+                    mensaje: 'No se pudo identificar al usuario.'
+                });
+            }
+
+            // -----------------------------------------
+            // INICIAR TRANSACCIÓN
+            // -----------------------------------------
+
+            conexion = await db.getConnection();
+            await conexion.beginTransaction();
+
+            // -----------------------------------------
+            // VALIDAR EMPLEADO Y CONTRATO
+            // -----------------------------------------
+
+            const [contratos] = await conexion.execute(`
+                SELECT
+                    c.id,
+                    c.empleado_id
+                FROM contratos c
+                INNER JOIN empleados e
+                    ON e.id = c.empleado_id
+                WHERE c.id = ?
+                  AND c.empleado_id = ?
+                  AND e.activo = 'SI'
+                  AND c.tipo_vinculacion IN (
+                      'Dependiente',
+                      'Aprendiz Sena'
+                  )
+                LIMIT 1
+                FOR UPDATE
+            `, [contrato_id, empleado_id]);
+
+            if (!contratos.length) {
+                throw crearErrorLiquidacion(
+                    404,
+                    'No se encontró un contrato válido para el empleado.'
+                );
+            }
+
+            // -----------------------------------------
+            // VERIFICAR QUE NO EXISTA LA LIQUIDACIÓN
+            // -----------------------------------------
+
+            const [existentes] = await conexion.execute(`
+                SELECT id
+                FROM nomina_liquidaciones
+                WHERE contrato_id = ?
+                  AND periodo_inicio = ?
+                  AND periodo_fin = ?
+                LIMIT 1
+                FOR UPDATE
+            `, [
+                contrato_id,
+                periodo.inicio,
+                periodo.fin
+            ]);
+
+            if (existentes.length) {
+                throw crearErrorLiquidacion(
+                    409,
+                    'Ya existe una liquidación para este contrato y período.'
+                );
+            }
+
+
+// -----------------------------------------
+// PROCESAR CUOTAS DE PRÉSTAMOS SELECCIONADAS
+// -----------------------------------------
+
+const cuotasSeleccionadas = Array.isArray(prestamos?.detalle)
+    ? prestamos.detalle.filter(c => c.seleccionado === true)
+    : [];
+
+const cuotasIds = cuotasSeleccionadas.map(c => Number(c.cuota_id));
+
+if (
+    cuotasIds.some(id => !Number.isInteger(id) || id <= 0) ||
+    new Set(cuotasIds).size !== cuotasIds.length
+) {
+    throw crearErrorLiquidacion(
+        400,
+        'Las cuotas seleccionadas no son válidas.'
+    );
+}
+
+const detalleDescuentosPrestamos = cuotasSeleccionadas.map(c => {
+    const valor = Number(c.valor_aplicado ?? c.valor_propuesto);
+
+    if (
+        !Number.isFinite(valor) ||
+        valor <= 0 ||
+        valor > Number(c.valor_propuesto)
+    ) {
+        throw crearErrorLiquidacion(
+            400,
+            'El valor de una cuota seleccionada no es válido.'
+        );
+    }
+
+    return {
+        prestamo_id: Number(c.prestamo_id),
+        cuota_id: Number(c.cuota_id),
+        valor_aplicado: Math.round(valor)
+    };
+});
+
+const descuentoPrestamos = detalleDescuentosPrestamos.reduce(
+    (total, c) => total + c.valor_aplicado,
+    0
+);
+
+const totalDeduccionesFinal = totalDeducciones + descuentoPrestamos;
+const netoPagarFinal = totalDevengados - totalDeduccionesFinal;
+
+if (netoPagarFinal < 0) {
+    throw crearErrorLiquidacion(
+        400,
+        'El descuento de los préstamos supera el neto disponible.'
+    );
+}
+
+
+            // -----------------------------------------
+            // GUARDAR INFORMACIÓN COMPLETA
+            // -----------------------------------------
+
+            const datosLiquidacion = {
+                empleado_id: Number(empleado_id),
+                contrato_id: Number(contrato_id),
+                periodo,
+                calculo,
+                novedades: novedades || {},
+                prestamos: prestamos || {}
+            };
+
+            const diasLiquidados = Math.round(
+                (
+                    new Date(`${periodo.fin}T00:00:00`) -
+                    new Date(`${periodo.inicio}T00:00:00`)
+                ) / 86400000
+            ) + 1;
+
+            const salarioBase = Number(
+                calculo.salario_mensual || 0
+            );
+
+            const auxilioTransporte = Number(
+                calculo.auxilio_transporte || 0
+            );
+
+            const [resultadoLiquidacion] = await conexion.execute(`
+                INSERT INTO nomina_liquidaciones (
+                    empleado_id,
+                    contrato_id,
+                    periodo_inicio,
+                    periodo_fin,
+                    dias_liquidados,
+                    salario_base,
+                    auxilio_transporte,
+                    total_devengados,
+                    total_deducciones,
+                    descuento_prestamos,
+                    neto_pagar,
+                    estado,
+                    datos_liquidacion,
+                    observacion,
+                    usuario_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PAGADA', ?, ?, ?)
+            `, [
+                empleado_id,
+                contrato_id,
+                periodo.inicio,
+                periodo.fin,
+                diasLiquidados,
+                salarioBase,
+                auxilioTransporte,
+                totalDevengados,
+                totalDeducciones,
+                descuentoPrestamos,
+                netoPagarFinal,
+                JSON.stringify(datosLiquidacion),
+                observacion || null,
+                usuarioId
+            ]);
+
+            const liquidacionId = resultadoLiquidacion.insertId;
+
+            // Consecutivo automático del comprobante de nómina.
+const referencia = `NOM-${String(liquidacionId).padStart(8, '0')}`;
+
+
+            // -----------------------------------------
+            // REGISTRAR DESCUENTOS DE PRÉSTAMOS
+            // -----------------------------------------
+
+            let descuentoPrestamoId = null;
+
+            if (detalleDescuentosPrestamos.length > 0) {
+
+                // Consultar cuotas y préstamos seleccionados.
+                for (const cuota of detalleDescuentosPrestamos) {
+
+                    const [cuotasDB] = await conexion.execute(`
+                        SELECT
+                            c.id AS cuota_id,
+                            c.prestamo_id,
+                            c.valor_cuota,
+                            c.estado AS estado_cuota,
+                            p.saldo_pendiente,
+                            p.estado AS estado_prestamo,
+                            GREATEST(
+                                c.valor_cuota - COALESCE((
+                                    SELECT SUM(m.valor)
+                                    FROM nomina_prestamos_movimientos m
+                                    WHERE m.cuota_id = c.id
+                                      AND m.tipo_movimiento IN (
+                                          'PAGO_CUOTA',
+                                          'ABONO_EXTRAORDINARIO',
+                                          'DESCUENTO_NOMINA'
+                                      )
+                                ), 0),
+                                0
+                            ) AS saldo_cuota
+                        FROM nomina_prestamos_cuotas c
+                        INNER JOIN nomina_prestamos p
+                            ON p.id = c.prestamo_id
+                        WHERE c.id = ?
+                          AND c.prestamo_id = ?
+                          AND p.empleado_id = ?
+                        LIMIT 1
+                        FOR UPDATE
+                    `, [
+                        cuota.cuota_id,
+                        cuota.prestamo_id,
+                        empleado_id
+                    ]);
+
+                    if (
+                        !cuotasDB.length ||
+                        cuotasDB[0].estado_prestamo !== 'ACTIVO' ||
+                        !['PENDIENTE', 'VENCIDA'].includes(
+                            cuotasDB[0].estado_cuota
+                        )
+                    ) {
+                        throw crearErrorLiquidacion(
+                            400,
+                            'Una de las cuotas seleccionadas ya no está disponible.'
+                        );
+                    }
+
+                    const saldoCuota = Number(cuotasDB[0].saldo_cuota);
+                    const saldoPrestamo = Number(cuotasDB[0].saldo_pendiente);
+                    const valorAplicado = Number(cuota.valor_aplicado);
+
+                    if (
+                        valorAplicado > saldoCuota ||
+                        valorAplicado > saldoPrestamo
+                    ) {
+                        throw crearErrorLiquidacion(
+                            400,
+                            'El descuento supera el saldo pendiente de una cuota o préstamo.'
+                        );
+                    }
+                }
+
+                // Saldo total de los préstamos activos del empleado.
+                const [saldos] = await conexion.execute(`
+                    SELECT COALESCE(SUM(saldo_pendiente), 0) AS saldo_inicial
+                    FROM nomina_prestamos
+                    WHERE empleado_id = ?
+                      AND estado = 'ACTIVO'
+                `, [empleado_id]);
+
+                const saldoInicial = Number(saldos[0].saldo_inicial);
+                const saldoFinal = saldoInicial - descuentoPrestamos;
+
+                // Determinar la quincena según la fecha de inicio.
+                const diaInicio = Number(periodo.inicio.substring(8, 10));
+                const tipoPeriodo = diaInicio <= 15
+                    ? 'QUINCENA_1'
+                    : 'QUINCENA_2';
+
+                // Crear cabecera del descuento.
+                const [resultadoDescuento] = await conexion.execute(`
+                    INSERT INTO nomina_descuentos_prestamos (
+                        empleado_id,
+                        fecha_descuento,
+                        tipo_periodo,
+                        saldo_inicial,
+                        valor_descuento,
+                        saldo_final,
+                        observacion,
+                        usuario_id,
+                        fecha_registro
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())
+                `, [
+                    empleado_id,
+                    fecha_pago,
+                    tipoPeriodo,
+                    saldoInicial,
+                    descuentoPrestamos,
+                    saldoFinal,
+                    'Descuento aplicado desde liquidación de nómina',
+                    usuarioId
+                ]);
+
+                descuentoPrestamoId = resultadoDescuento.insertId;
+
+                // Registrar cada cuota descontada.
+                
+const resumenPrestamos = new Map();
+
+for (let i = 0; i < detalleDescuentosPrestamos.length; i++) {
+    const cuota = detalleDescuentosPrestamos[i];
+
+    const [cuotasDB] = await conexion.execute(`
+        SELECT
+            c.id AS cuota_id,
+            c.prestamo_id,
+            c.valor_cuota,
+            c.valor_capital,
+            c.valor_interes,
+            c.estado,
+            c.fecha_pago,
+            p.saldo_pendiente,
+            p.estado AS estado_prestamo
+        FROM nomina_prestamos_cuotas c
+        INNER JOIN nomina_prestamos p
+            ON p.id = c.prestamo_id
+        WHERE c.id = ?
+          AND c.prestamo_id = ?
+          AND p.empleado_id = ?
+        LIMIT 1
+        FOR UPDATE
+    `, [cuota.cuota_id, cuota.prestamo_id, empleado_id]);
+
+    if (!cuotasDB.length) {
+        throw crearErrorLiquidacion(
+            400,
+            'No se encontró una de las cuotas seleccionadas.'
+        );
+    }
+
+    const c = cuotasDB[0];
+    const valorAplicado = Number(cuota.valor_aplicado);
+
+    if (!Number.isFinite(valorAplicado) || valorAplicado <= 0) {
+        throw crearErrorLiquidacion(
+            400,
+            'El valor aplicado a una cuota no es válido.'
+        );
+    }
+
+    if (
+        c.estado_prestamo !== 'ACTIVO' ||
+        !['PENDIENTE', 'VENCIDA'].includes(c.estado_cuota)
+    ) {
+        throw crearErrorLiquidacion(
+            400,
+            'Una de las cuotas seleccionadas ya no está disponible.'
+        );
+    }
+
+    const [movimientos] = await conexion.execute(`
+        SELECT
+            COALESCE(SUM(valor), 0) AS total_pagado,
+            COALESCE(SUM(valor_capital), 0) AS capital_pagado,
+            COALESCE(SUM(valor_interes), 0) AS interes_pagado
+        FROM nomina_prestamos_movimientos
+        WHERE cuota_id = ?
+          AND tipo_movimiento IN (
+              'PAGO_CUOTA',
+              'ABONO_EXTRAORDINARIO',
+              'DESCUENTO_NOMINA'
+          )
+    `, [cuota.cuota_id]);
+
+    const saldoCuota =
+        Number(c.valor_cuota) -
+        Number(movimientos[0].total_pagado);
+
+    const interesPendiente = Math.max(
+        0,
+        Number(c.valor_interes) -
+        Number(movimientos[0].interes_pagado)
+    );
+
+    const capitalPendiente = Math.max(
+        0,
+        Number(c.valor_capital) -
+        Number(movimientos[0].capital_pagado)
+    );
+
+    if (valorAplicado > saldoCuota + 0.01) {
+        throw crearErrorLiquidacion(
+            400,
+            'El descuento supera el saldo pendiente de una cuota.'
+        );
+    }
+
+    // Aplicar primero a intereses y luego a capital.
+    const interesAplicado = Math.min(
+        valorAplicado,
+        interesPendiente
+    );
+
+    const capitalAplicado = Number(
+        (valorAplicado - interesAplicado).toFixed(2)
+    );
+
+    // Agrupar los descuentos por préstamo.
+    if (!resumenPrestamos.has(Number(c.prestamo_id))) {
+        resumenPrestamos.set(Number(c.prestamo_id), {
+            saldoAnterior: Number(c.saldo_pendiente),
+            capitalAplicado: 0
+        });
+    }
+
+    const resumen = resumenPrestamos.get(Number(c.prestamo_id));
+
+    resumen.capitalAplicado = Number(
+        (resumen.capitalAplicado + capitalAplicado).toFixed(2)
+    );
+
+    if (resumen.capitalAplicado > resumen.saldoAnterior + 0.01) {
+        throw crearErrorLiquidacion(
+            400,
+            'El descuento supera el capital pendiente del préstamo.'
+        );
+    }
+
+    // Registrar movimiento.
+    await conexion.execute(`
+        INSERT INTO nomina_prestamos_movimientos (
+            prestamo_id,
+            cuota_id,
+            liquidacion_id,
+            tipo_movimiento,
+            fecha_movimiento,
+            valor,
+            valor_capital,
+            valor_interes,
+            medio_pago,
+            observacion,
+            usuario_id
+        ) VALUES (
+            ?, ?, ?, 'DESCUENTO_NOMINA',
+            ?, ?, ?, ?, 'NOMINA', ?, ?
+        )
+    `, [
+        c.prestamo_id,
+        c.cuota_id,
+        liquidacionId,
+        fecha_pago,
+        valorAplicado,
+        capitalAplicado,
+        interesAplicado,
+        'Descuento por nómina',
+        usuarioId
+    ]);
+
+    const saldoCuotaNuevo = Math.max(
+        0,
+        Number((saldoCuota - valorAplicado).toFixed(2))
+    );
+
+    const nuevoEstado = saldoCuotaNuevo <= 0.01
+        ? 'PAGADA'
+        : c.estado;
+
+    await conexion.execute(`
+        UPDATE nomina_prestamos_cuotas
+        SET estado = ?,
+            fecha_pago = CASE
+                WHEN ? = 'PAGADA' THEN ?
+                ELSE fecha_pago
+            END
+        WHERE id = ?
+    `, [
+        nuevoEstado,
+        nuevoEstado,
+        fecha_pago,
+        c.cuota_id
+    ]);
+}
+
+// Actualizar cada préstamo una sola vez.
+let ordenAplicacion = 1;
+let capitalTotalAplicado = 0;
+
+for (const [prestamoId, resumen] of resumenPrestamos) {
+    const saldoNuevo = Math.max(
+        0,
+        Number(
+            (resumen.saldoAnterior - resumen.capitalAplicado).toFixed(2)
+        )
+    );
+
+    capitalTotalAplicado += resumen.capitalAplicado;
+
+    await conexion.execute(`
+        UPDATE nomina_prestamos
+        SET saldo_pendiente = ?,
+            estado = ?,
+            fecha_finalizacion = ?
+        WHERE id = ?
+          AND empleado_id = ?
+    `, [
+        saldoNuevo,
+        saldoNuevo <= 0.01 ? 'PAGADO' : 'ACTIVO',
+        saldoNuevo <= 0.01 ? fecha_pago : null,
+        prestamoId,
+        empleado_id
+    ]);
+
+    await conexion.execute(`
+        INSERT INTO nomina_descuentos_prestamos_detalle (
+            descuento_id,
+            prestamo_id,
+            orden_aplicacion,
+            saldo_anterior,
+            valor_aplicado,
+            saldo_nuevo,
+            fecha_registro
+        ) VALUES (?, ?, ?, ?, ?, ?, NOW())
+    `, [
+        descuentoPrestamoId,
+        prestamoId,
+        ordenAplicacion++,
+        resumen.saldoAnterior,
+        resumen.capitalAplicado,
+        saldoNuevo
+    ]);
+}
+
+// El saldo final del registro corresponde al capital pendiente.
+const saldoFinalPrestamos = Math.max(
+    0,
+    Number((saldoInicial - capitalTotalAplicado).toFixed(2))
+);
+
+await conexion.execute(`
+    UPDATE nomina_descuentos_prestamos
+    SET saldo_final = ?
+    WHERE id = ?
+`, [
+    saldoFinalPrestamos,
+    descuentoPrestamoId
+]);
+}
+
+
+            // -----------------------------------------
+            // REGISTRAR PAGO
+            // -----------------------------------------
+
+            await conexion.execute(`
+                INSERT INTO nomina_pagos (
+    liquidacion_id,
+    descuento_prestamo_id,
+    fecha_pago,
+    medio_pago,
+    referencia,
+    valor_pagado,
+    observacion,
+    usuario_id
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `, [
+                liquidacionId,
+                descuentoPrestamoId,
+                fecha_pago,
+                medio_pago,
+                referencia || null,
+                netoPagarFinal,
+                observacion || null,
+                usuarioId
+            ]);
+
+            // -----------------------------------------
+            // CONFIRMAR TRANSACCIÓN
+            // -----------------------------------------
+
+            await conexion.commit();
+
+            return res.status(201).json({
+    ok: true,
+    mensaje: 'La liquidación y el pago se registraron correctamente.',
+    liquidacion_id: liquidacionId,
+    referencia: referencia,
+    fecha_pago: fecha_pago,
+    medio_pago: medio_pago,
+    estado: 'PAGADA',
+    valor_pagado: netoPagarFinal
+});
+
+        } catch (error) {
+
+            if (conexion) {
+                await conexion.rollback();
+            }
+
+            console.error(
+                'ERROR REGISTRANDO LIQUIDACIÓN Y PAGO:',
+                error
+            );
+
+            return res.status(error.status || 500).json({
+                ok: false,
+                mensaje: error.esErrorLiquidacion
+                    ? error.message
+                    : 'No fue posible registrar la liquidación y el pago.'
+            });
+
+        } finally {
+            if (conexion) {
+                conexion.release();
+            }
         }
     }
 );
