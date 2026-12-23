@@ -1,0 +1,1932 @@
+/* ==========================================================================
+   PROCESADOS MARGARITA S.A.S. | GESTIÓN COMERCIAL
+   INVENTARIOS: existencias, movimientos, sedes y conciliación.
+   Complementa comercial-base.css, style1.css y sidebar.css.
+   Alcance exclusivo de Inventarios. No modifica la lógica comercial,
+   la navegación global ni las dimensiones del sidebar del ERP.
+   ========================================================================== */
+
+/* 01. Identidad y aislamiento del módulo --------------------------------- */
+
+body[data-pagina="comercial-inventario"] {
+    --inv-navy: #102c65;
+    --inv-blue: #174eb5;
+    --inv-teal: #08738a;
+    --inv-green: #087347;
+    --inv-green-dark: #07513c;
+    --inv-ink: #172e42;
+    --inv-text: #344e60;
+    --inv-muted: #526773;
+    --inv-line: #cbdde5;
+    --inv-control: #92a9b5;
+    --inv-gap: clamp(12px,1.5vw,20px);
+    --inv-surface: #fff;
+    --inv-soft: #f2f7f8;
+    --inv-blue-soft: #edf4ff;
+    --inv-green-soft: #e5f5ed;
+    --inv-warn: #78480a;
+    --inv-warn-soft: #fff4dc;
+    --inv-error: #982e36;
+    --inv-error-soft: #fff0ef;
+    --inv-focus: #155eef;
+    --inv-radius: 18px;
+    --inv-control-radius: 10px;
+    --inv-shadow: 0 8px 26px rgb(16 44 101 / 8%);
+    --inv-shadow-raised: 0 18px 52px rgb(16 44 65 / 18%);
+    --inv-gradient: linear-gradient(120deg,#102c65,#17487d 40%,#08738a 74%,#087347);
+    --inv-ease: 160ms ease;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, dialog.inventarios-dialogo),
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, dialog.inventarios-dialogo) *,
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, dialog.inventarios-dialogo) *::before,
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, dialog.inventarios-dialogo) *::after {
+    box-sizing: border-box;
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial {
+    min-width: 0;
+    color: var(--inv-ink);
+}
+
+/* Respeta hidden en todas las vistas, formularios, fichas y paginaciones. */
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, dialog.inventarios-dialogo) [hidden],
+body[data-pagina="comercial-inventario"] dialog.inventarios-dialogo:not([open]) {
+    display: none !important;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, dialog.inventarios-dialogo)
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--inv-focus);
+    outline-offset: 3px;
+}
+
+body[data-pagina="comercial-inventario"] :is(.inventarios-contenido, .inventarios-dialogo)
+:is(h1, h2, h3, h4, dt, dd, p, label, legend, span) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* 02. Cabecera institucional --------------------------------------------- */
+
+body[data-pagina="comercial-inventario"] #contenidoComercial > .inventarios-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: clamp(18px, 3vw, 34px);
+    margin: 0 0 20px;
+    padding: clamp(18px, 2.4vw, 30px);
+    color: #fff;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 22px;
+    background:
+        radial-gradient(ellipse at 97% 0%, rgb(133 239 198 / 22%), transparent 46%),
+        var(--inv-gradient);
+    box-shadow: var(--inv-shadow-raised);
+}
+
+.inventarios-hero-contenido {
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosTitulo {
+    margin: 0 0 8px;
+    color: #fff;
+    font-size: clamp(26px, 2.7vw, 38px);
+    line-height: 1.15;
+    letter-spacing: -.035em;
+    text-shadow: none;
+}
+
+body[data-pagina="comercial-inventario"] .inventarios-hero p {
+    margin: 0;
+    max-width: 58ch;
+    color: #edf8ff;
+}
+
+.inventarios-hero-acciones {
+    flex: 0 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 9px;
+    min-width: 0;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosFecha {
+    flex-basis: 100%;
+    max-width: none;
+    text-align: right;
+    font-size: .85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 03. Superficies y títulos ---------------------------------------------- */
+
+.inventarios-contenido {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial
+:is(.inventarios-resumen, .inventarios-vista) {
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+    padding: clamp(14px, 2.3vw, 26px);
+    background: var(--inv-surface);
+    border: 1px solid var(--inv-line);
+    border-radius: var(--inv-radius);
+    box-shadow: var(--inv-shadow);
+}
+
+.inventarios-seccion-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+    margin-bottom: 16px;
+}
+
+.inventarios-seccion-cabecera > div {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+body[data-pagina="comercial-inventario"] :is(.inventarios-resumen, .inventarios-vista, .inventarios-dialogo) h2 {
+    margin: 0 0 6px;
+    color: var(--inv-navy);
+    font-size: clamp(19px, 1.8vw, 25px);
+    line-height: 1.25;
+    letter-spacing: -.02em;
+}
+
+body[data-pagina="comercial-inventario"] :is(.inventarios-vista, .inventarios-resumen, .inventarios-dialogo) h3 {
+    margin: 0 0 10px;
+    color: var(--inv-navy);
+    font-size: 1.08rem;
+    line-height: 1.35;
+}
+
+body[data-pagina="comercial-inventario"] .inventarios-dialogo h4 {
+    margin: 16px 0 8px;
+    color: var(--inv-green-dark);
+    font-size: 1rem;
+}
+
+body[data-pagina="comercial-inventario"] .inventarios-seccion-cabecera p {
+    margin: 0;
+    color: var(--inv-muted);
+    font-size: .92rem;
+    line-height: 1.5;
+}
+
+/* 04. Botones, accesibilidad y estado de ocupación ----------------------- */
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+:is(.inventarios-boton, .inventarios-icono-boton, .inventarios-navegacion button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 10px 15px;
+    border: 1px solid transparent;
+    border-radius: var(--inv-control-radius);
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--inv-ease), background-color var(--inv-ease),
+        border-color var(--inv-ease), box-shadow var(--inv-ease);
+    transform: none;
+    box-shadow: none;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+:is(.inventarios-boton, .inventarios-icono-boton, .inventarios-navegacion button) i {
+    flex: 0 0 auto;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-boton-primario {
+    color: #fff;
+    background: #087347;
+    border-color: #087347;
+    box-shadow: 0 3px 9px rgb(8 115 71 / 14%);
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+.inventarios-boton-primario:not(:disabled):hover {
+    background: #07513c;
+    border-color: #07513c;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+:is(.inventarios-boton-secundario, .inventarios-icono-boton) {
+    color: var(--inv-navy);
+    background: #fff;
+    border-color: var(--inv-line);
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+:is(.inventarios-boton-secundario, .inventarios-icono-boton):not(:disabled):hover {
+    color: var(--inv-green-dark);
+    background: var(--inv-green-soft);
+    border-color: #74a99a;
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero .inventarios-boton-primario {
+    color: #07513c;
+    background: #fff;
+    border-color: #fff;
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero .inventarios-boton-primario:not(:disabled):hover {
+    background: #e3f7ea;
+    border-color: #e3f7ea;
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-boton-hero {
+    color: #fff;
+    background: rgb(255 255 255 / 12%);
+    border-color: rgb(255 255 255 / 52%);
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-boton-hero:not(:disabled):hover {
+    background: rgb(255 255 255 / 24%);
+    border-color: #fff;
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-boton-enlace {
+    width: fit-content;
+    max-width: 100%;
+    align-self: flex-start;
+    justify-content: flex-start;
+    padding: 6px 0;
+    color: #143e87;
+    background: transparent;
+    border-color: transparent;
+    text-align: left;
+    font-size: .85rem;
+    box-shadow: none;
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-boton-enlace:not(:disabled):hover {
+    color: var(--inv-green-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    box-shadow: none;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+:is(.inventarios-boton, .inventarios-icono-boton, .inventarios-navegacion button):disabled {
+    opacity: .56;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) [aria-busy="true"] {
+    cursor: progress;
+}
+
+body[data-pagina="comercial-inventario"] .inventarios-resultados[aria-busy="true"] .inventarios-tabla-contenedor {
+    border-color: #8caec8;
+    background-color: #f5faff;
+}
+
+/* 05. Mensajes, alertas e indicadores ------------------------------------ */
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+:is(.inventarios-mensaje, .inventarios-aviso, .inventarios-total) {
+    margin: 0;
+    min-width: 0;
+    padding: 11px 14px;
+    border: 1px solid #c8dcef;
+    border-left: 4px solid #2863aa;
+    border-radius: 10px;
+    background: var(--inv-blue-soft);
+    color: #163f70;
+    font-size: .9rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-mensaje:empty {
+    display: none;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-aviso-info {
+    color: #163f70;
+    background: var(--inv-blue-soft);
+    border-color: #c8dcef;
+    border-left-color: #2863aa;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-mensaje[data-tipo="exito"] {
+    color: var(--inv-green-dark);
+    background: var(--inv-green-soft);
+    border-color: #a8cfbb;
+    border-left-color: var(--inv-green);
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+:is(.inventarios-mensaje[data-tipo="advertencia"], .inventarios-aviso-advertencia) {
+    color: var(--inv-warn);
+    background: var(--inv-warn-soft);
+    border-color: #e5cb96;
+    border-left-color: #ab6d13;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+:is(.inventarios-mensaje[data-tipo="error"], .inventarios-mensaje[role="alert"]:not([data-tipo])) {
+    color: var(--inv-error);
+    background: var(--inv-error-soft);
+    border-color: #edc0c3;
+    border-left-color: #b33b43;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-total {
+    margin: 16px 0 10px;
+    font-weight: 700;
+    background: #f0f8f4;
+    color: var(--inv-green-dark);
+    border-color: #c7e1d5;
+    border-left-color: var(--inv-green);
+    font-variant-numeric: tabular-nums;
+}
+
+.inventarios-alertas {
+    padding: 12px 16px;
+    background: var(--inv-warn-soft);
+    border: 1px solid #e5cb96;
+    border-left: 4px solid #ab6d13;
+    border-radius: 12px;
+    color: var(--inv-warn);
+}
+
+.inventarios-alertas ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding-left: 20px;
+}
+
+.inventarios-alertas li {
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.inventarios-alertas li .inventarios-boton {
+    margin-block: 5px;
+}
+
+.inventarios-indicadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 166px), 1fr));
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.inventarios-indicador {
+    --inv-kpi-ink: #143e87;
+    --inv-kpi-bg: #eef4ff;
+    --inv-kpi-border: #c6d8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    padding: 15px;
+    background: var(--inv-kpi-bg);
+    color: var(--inv-kpi-ink);
+    border: 1px solid var(--inv-kpi-border);
+    border-top: 3px solid var(--inv-kpi-ink);
+    border-radius: 14px;
+}
+
+.inventarios-indicador > i {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: rgb(255 255 255 / 80%);
+    font-size: 1rem;
+}
+
+.inventarios-indicador > span {
+    font-weight: 700;
+    color: var(--inv-text);
+    font-size: .86rem;
+    line-height: 1.35;
+}
+
+.inventarios-indicador > strong {
+    color: var(--inv-kpi-ink);
+    font-size: clamp(25px, 2.5vw, 35px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-indicador > .inventarios-boton-enlace {
+    margin-top: auto;
+}
+
+.inventarios-indicador-general {
+    --inv-kpi-ink: #143e87;
+    --inv-kpi-bg: #eef4ff;
+    --inv-kpi-border: #c6d8f0;
+}
+
+.inventarios-indicador-positiva {
+    --inv-kpi-ink: #07513c;
+    --inv-kpi-bg: #e7f5ed;
+    --inv-kpi-border: #b8d9c7;
+}
+
+.inventarios-indicador-neutra {
+    --inv-kpi-ink: #495c70;
+    --inv-kpi-bg: #f1f4f7;
+    --inv-kpi-border: #d1dce5;
+}
+
+.inventarios-indicador-advertencia {
+    --inv-kpi-ink: #8b5609;
+    --inv-kpi-bg: #fff5e0;
+    --inv-kpi-border: #e8d2a7;
+}
+
+.inventarios-indicador-critica {
+    --inv-kpi-ink: #982e36;
+    --inv-kpi-bg: #fff0ef;
+    --inv-kpi-border: #edbec1;
+}
+
+.inventarios-indicador-informativa {
+    --inv-kpi-ink: #17637c;
+    --inv-kpi-bg: #e8f5fa;
+    --inv-kpi-border: #b8dbe8;
+}
+
+/* 06. Navegación por áreas ----------------------------------------------- */
+
+.inventarios-navegacion {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid var(--inv-line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--inv-shadow);
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-navegacion button {
+    min-height: 48px;
+    color: var(--inv-text);
+    background: transparent;
+    font-size: .93rem;
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-navegacion button:not(:disabled):hover {
+    color: var(--inv-green-dark);
+    background: var(--inv-green-soft);
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-navegacion button[aria-selected="true"],
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-navegacion button[aria-selected="true"]:not(:disabled):hover {
+    color: #fff;
+    background: linear-gradient(110deg, #17478c, #087347);
+    border-color: transparent;
+    box-shadow: 0 3px 9px rgb(16 44 101 / 14%);
+}
+
+/* 07. Filtros y formularios ---------------------------------------------- */
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+:is(.inventarios-filtros, .inventarios-filtros-resumen, .inventarios-formulario) {
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+:is(.inventarios-filtros fieldset, .inventarios-filtros-resumen fieldset, .inventarios-form-campos) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    min-inline-size: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: clamp(12px, 1.7vw, 18px);
+    border: 1px solid var(--inv-line);
+    border-radius: 14px;
+    background: linear-gradient(145deg, #fff, #f2f8f6);
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+:is(.inventarios-filtros legend, .inventarios-filtros-resumen legend, .inventarios-leyenda) {
+    padding: 0 7px;
+    color: var(--inv-green-dark);
+    font-weight: 750;
+    font-size: .9rem;
+}
+
+.inventarios-filtros-resumen {
+    flex: 0 1 340px;
+    max-width: 100%;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosResumenControles {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: end;
+    padding: 8px 12px 12px;
+    background: #fff;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosResumenControles > .inventarios-campo {
+    grid-column: auto;
+}
+
+.inventarios-filtros-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 178px), 1fr));
+    gap: 13px;
+    min-width: 0;
+    align-items: end;
+}
+
+.inventarios-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    align-items: end;
+    gap: 14px;
+    min-width: 0;
+}
+
+.inventarios-campo {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.inventarios-campo-amplio {
+    width: 100%;
+    grid-column: 1 / -1;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-campo label {
+    margin: 0;
+    font-weight: 700;
+    color: var(--inv-text);
+    font-size: .88rem;
+    line-height: 1.4;
+}
+
+body[data-pagina="comercial-inventario"] :is(.inventarios-contenido, .inventarios-dialogo)
+:is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    margin: 0;
+    border: 1px solid var(--inv-control);
+    border-radius: var(--inv-control-radius);
+    background: #fff;
+    color: var(--inv-ink);
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+    transition: border-color var(--inv-ease), box-shadow var(--inv-ease);
+}
+
+body[data-pagina="comercial-inventario"] :is(.inventarios-contenido, .inventarios-dialogo) textarea {
+    resize: vertical;
+    min-height: 92px;
+    max-width: 100%;
+}
+
+body[data-pagina="comercial-inventario"] :is(.inventarios-contenido, .inventarios-dialogo)
+:is(input:not([type="hidden"]), select, textarea):focus {
+    border-color: var(--inv-focus);
+    box-shadow: 0 0 0 3px rgb(21 94 239 / 12%);
+}
+
+body[data-pagina="comercial-inventario"] :is(.inventarios-contenido, .inventarios-dialogo)
+:is(input:not([type="checkbox"]):not([type="hidden"]), select, textarea):disabled {
+    color: #607180;
+    background: #edf2f5;
+    border-color: #cbd6de;
+    cursor: not-allowed;
+}
+
+body[data-pagina="comercial-inventario"] :is(.inventarios-contenido, .inventarios-dialogo)
+:is(input, textarea)::placeholder {
+    color: #677b8a;
+    opacity: 1;
+}
+
+.inventarios-filtros-acciones,
+.inventarios-acciones-registro,
+.inventarios-form-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* 08. Tablas: desplazamiento horizontal local, sin cortar la página ------- */
+
+.inventarios-resultados {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla-contenedor {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-color: #657f8e #edf4f6;
+    border: 1px solid var(--inv-line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgb(16 44 101 / 4%);
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) table.inventarios-tabla {
+    display: table;
+    width: 100%;
+    max-width: none;
+    min-width: 650px;
+    margin: 0;
+    table-layout: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--inv-ink);
+    background: #fff;
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosVistaExistencias table.inventarios-tabla {
+    min-width: 1120px;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosVistaMovimientos table.inventarios-tabla {
+    min-width: 1740px;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosDetalleModal table.inventarios-tabla {
+    min-width: 1500px;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosCrearModal table.inventarios-tabla {
+    min-width: 750px;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla caption {
+    caption-side: top;
+    padding: 11px 13px;
+    text-align: left;
+    font-weight: 700;
+    font-size: .85rem;
+    color: var(--inv-muted);
+    background: #f5f9fa;
+    border-bottom: 1px solid var(--inv-line);
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla th {
+    padding: 12px;
+    color: #fff;
+    background: #174c61;
+    text-align: left;
+    vertical-align: middle;
+    font-weight: 700;
+    font-size: .82rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    border-bottom: 1px solid #113f50;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla td {
+    padding: 10px 12px;
+    min-width: 62px;
+    max-width: 300px;
+    vertical-align: middle;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid #e0eaf0;
+    color: var(--inv-ink);
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+.inventarios-tabla tbody tr:nth-child(even) {
+    background: #f5f9fb;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+.inventarios-tabla tbody tr:is(:hover, :focus-within) {
+    background: #eaf5ef;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo)
+.inventarios-tabla tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Mantener la estructura de tabla frente a estilos responsive generales. */
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla thead {
+    display: table-header-group;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla tbody {
+    display: table-row-group;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla tr {
+    display: table-row;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla :is(th, td) {
+    display: table-cell;
+    position: static;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla td::before {
+    display: none;
+    content: none;
+}
+
+/* Columnas numéricas según el orden del HTML actual, no por el texto. */
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla th.inventarios-numero,
+body[data-pagina="comercial-inventario"] #inventariosFilas td:nth-child(n+6):nth-child(-n+9),
+body[data-pagina="comercial-inventario"] #inventariosMovimientos td:nth-child(n+4):nth-child(-n+8),
+body[data-pagina="comercial-inventario"] #inventariosHistorialFilas td:nth-child(n+7):nth-child(-n+11),
+body[data-pagina="comercial-inventario"] #inventariosSedesFilas td:nth-child(n+3):nth-child(-n+7) {
+    text-align: right;
+    white-space: nowrap;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosFilas td:nth-child(3) {
+    min-width: 165px;
+    font-weight: 700;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosFilas td:nth-child(4) {
+    min-width: 120px;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosFilas td:nth-child(7) {
+    color: #24548b;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosFilas td:nth-child(8),
+body[data-pagina="comercial-inventario"] #inventariosSedesFilas td:nth-child(6) {
+    color: var(--inv-green-dark);
+    background: #e6f4eb;
+    font-weight: 800;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosMovimientos td:nth-child(9),
+body[data-pagina="comercial-inventario"] #inventariosHistorialFilas td:nth-child(12) {
+    min-width: 200px;
+    white-space: normal;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosMovimientos td:nth-child(14),
+body[data-pagina="comercial-inventario"] #inventariosHistorialFilas td:nth-child(17) {
+    min-width: 165px;
+    overflow-wrap: anywhere;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla td .inventarios-boton {
+    min-height: 40px;
+    padding: 7px 11px;
+    font-size: .85rem;
+    white-space: nowrap;
+}
+
+/* Registros vacíos, errores o carga: no heredan el color de saldos. */
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla td[colspan] {
+    max-width: none;
+    text-align: center;
+    white-space: normal;
+    padding: 24px 16px;
+    font-weight: 500;
+    color: var(--inv-muted);
+    background: #f8fbfc;
+}
+
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    min-width: 0;
+    margin-top: 14px;
+    color: var(--inv-text);
+    font-size: .88rem;
+}
+
+.inventarios-paginacion span {
+    min-width: 0;
+    padding: 4px 6px;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 09. Estados de inventario y disponibilidad ---------------------------- */
+
+.inventarios-estados {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+}
+
+.inventarios-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 5px 10px;
+    border: 1px solid #cbd8e3;
+    border-radius: 999px;
+    color: #415b70;
+    background: #f0f4f7;
+    font-size: .79rem;
+    font-weight: 750;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.inventarios-estado[data-estado="activo"],
+.inventarios-estado[data-estado="normal"] {
+    color: #07513c;
+    background: #e4f5e9;
+    border-color: #b1d7bf;
+}
+
+.inventarios-estado[data-estado="inactivo"] {
+    color: #495c70;
+    background: #f0f3f6;
+    border-color: #cbd6e0;
+}
+
+.inventarios-estado[data-estado="advertencia"] {
+    color: #78480a;
+    background: #fff2d5;
+    border-color: #e8c88b;
+}
+
+/* 10. Diálogos nativos: se encuentran fuera de .comercial-main ----------- */
+
+body[data-pagina="comercial-inventario"] dialog.inventarios-dialogo[open] {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: min(910px, calc(100% - 32px));
+    max-width: calc(100% - 32px);
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    min-width: 0;
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+    scrollbar-color: #657f8e #edf4f6;
+    border: 1px solid var(--inv-line);
+    border-top: 4px solid var(--inv-teal);
+    border-radius: 18px;
+    background: #f5f9fa;
+    color: var(--inv-ink);
+    font: inherit;
+    line-height: 1.5;
+    box-shadow: 0 24px 90px rgb(16 44 65 / 35%);
+}
+
+body[data-pagina="comercial-inventario"] #inventariosDetalleModal[open] {
+    width: min(1370px, calc(100% - 32px));
+}
+
+body[data-pagina="comercial-inventario"] :is(#inventariosCrearModal, #inventariosTrasladoModal)[open] {
+    width: min(1040px, calc(100% - 32px));
+}
+
+body[data-pagina="comercial-inventario"] dialog.inventarios-dialogo::backdrop {
+    background: rgb(7 27 45 / 66%);
+    backdrop-filter: blur(3px);
+}
+
+.inventarios-dialogo-cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px clamp(14px, 2vw, 22px);
+    background: #fff;
+    border-bottom: 1px solid var(--inv-line);
+}
+
+body[data-pagina="comercial-inventario"] .inventarios-dialogo .inventarios-dialogo-cabecera h2 {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: clamp(18px, 2vw, 24px);
+}
+
+.inventarios-dialogo-cabecera h2 > i {
+    color: var(--inv-teal);
+    margin-right: 5px;
+}
+
+.inventarios-cerrar-formulario {
+    display: flex;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+body[data-pagina="comercial-inventario"] .inventarios-dialogo .inventarios-icono-boton {
+    aspect-ratio: 1;
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    font-size: 1.1rem;
+}
+
+body[data-pagina="comercial-inventario"] .inventarios-dialogo > .inventarios-mensaje {
+    margin: 14px clamp(14px, 2vw, 22px) 0;
+}
+
+.inventarios-ficha,
+.inventarios-dialogo > .inventarios-formulario {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-width: 0;
+    padding: clamp(14px, 2vw, 22px);
+}
+
+.inventarios-ficha-cabecera {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: linear-gradient(140deg, #fff, #e8f5ee);
+    border: 1px solid #c0dcd0;
+    border-radius: 14px;
+}
+
+.inventarios-ficha-cabecera > div:first-child {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+body[data-pagina="comercial-inventario"] .inventarios-ficha-cabecera h3 {
+    margin: 0 0 4px;
+    font-size: clamp(20px, 2.1vw, 28px);
+}
+
+.inventarios-ficha-cabecera p {
+    margin: 3px 0 0;
+    color: var(--inv-muted);
+    font-size: .9rem;
+}
+
+.inventarios-acciones-registro {
+    justify-content: flex-start;
+}
+
+.inventarios-ficha-seccion,
+.inventarios-contexto,
+.inventarios-seleccion-articulo {
+    min-width: 0;
+    margin: 0;
+    padding: clamp(12px, 1.6vw, 19px);
+    border: 1px solid var(--inv-line);
+    border-radius: 13px;
+    background: #fff;
+}
+
+.inventarios-contexto {
+    background: #f7fbfd;
+}
+
+.inventarios-datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+    gap: 10px;
+    align-items: stretch;
+    min-width: 0;
+    margin: 0;
+}
+
+.inventarios-dato {
+    min-width: 0;
+    padding: 11px 12px;
+    background: #f6f9fb;
+    border: 1px solid #e0e9ee;
+    border-radius: 9px;
+}
+
+.inventarios-dato dt {
+    margin: 0 0 5px;
+    color: var(--inv-muted);
+    font-size: .85rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.inventarios-dato dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--inv-navy);
+    font-size: .95rem;
+    font-weight: 700;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.inventarios-saldos {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+}
+
+.inventarios-saldos .inventarios-dato {
+    background: #edf5ff;
+    border-color: #cbdff3;
+}
+
+.inventarios-saldos .inventarios-dato dd {
+    font-size: clamp(20px, 2vw, 27px);
+    letter-spacing: -.025em;
+    line-height: 1.2;
+}
+
+.inventarios-saldos .inventarios-dato:has(dd[id$="Disponible"]),
+.inventarios-saldos .inventarios-dato:has(dd[id$="DisponibleNuevo"]) {
+    background: var(--inv-green-soft);
+    border-color: #b7d9c6;
+}
+
+.inventarios-saldos dd[id$="Disponible"],
+.inventarios-saldos dd[id$="DisponibleNuevo"] {
+    color: var(--inv-green-dark);
+}
+
+.inventarios-ficha-seccion > :is(.inventarios-aviso, .inventarios-mensaje):not(:first-child) {
+    margin-top: 12px;
+}
+
+/* 11. Conciliación, creación y selección de artículo --------------------- */
+
+.inventarios-conciliacion {
+    border-top: 3px solid var(--inv-teal);
+}
+
+.inventarios-conciliacion-resultado {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    margin-top: 12px;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosConciliacionEstado {
+    font-size: 1rem;
+    font-weight: 750;
+}
+
+.inventarios-busqueda-articulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+    margin: 0 0 12px;
+}
+
+.inventarios-busqueda-articulo > .inventarios-campo {
+    flex: 1 1 230px;
+}
+
+.inventarios-seleccion-articulo {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+    background: #f0f8f4;
+    border-color: #bddbcc;
+}
+
+.inventarios-seleccion-articulo > .inventarios-boton {
+    justify-self: start;
+}
+
+.inventarios-ayuda {
+    margin: 0;
+    color: var(--inv-muted);
+    font-size: .86rem;
+    line-height: 1.5;
+}
+
+.inventarios-form-campos > input[type="hidden"] {
+    display: none;
+}
+
+.inventarios-confirmacion {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid #b6d7c5;
+    border-radius: 10px;
+    background: #eff8f2;
+    color: var(--inv-green-dark);
+    font-size: .92rem;
+    font-weight: 700;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+body[data-pagina="comercial-inventario"] .inventarios-confirmacion input[type="checkbox"] {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--inv-green);
+}
+
+.inventarios-form-campos:disabled .inventarios-confirmacion {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+/* Las acciones permanecen accesibles al final del formulario. No se fija
+   la altura del cuerpo ni se oculta el contenido por debajo del viewport. */
+.inventarios-form-acciones {
+    padding: 12px 0 0;
+    border-top: 1px solid var(--inv-line);
+}
+
+/* 12. Movimiento manual y traslado -------------------------------------- */
+
+.inventarios-estimacion {
+    background: #f2f9f5;
+    border: 1px solid #c0decb;
+    border-left: 4px solid var(--inv-green);
+}
+
+.inventarios-traslado-saldos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
+    min-width: 0;
+}
+
+.inventarios-traslado-saldos > section {
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid var(--inv-line);
+    border-radius: 10px;
+    background: #fff;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosTrasladoDestinoFicha {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    margin-top: 12px;
+}
+
+body[data-pagina="comercial-inventario"] #inventariosTrasladoSinDestino {
+    margin-top: 12px;
+}
+
+/* 13. Adaptación por ancho disponible, incluidos zoom y tabletas --------- */
+
+@media (max-width: 1100px) {
+    .inventarios-hero-acciones {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+    }
+
+    body[data-pagina="comercial-inventario"] #inventariosFecha {
+        text-align: left;
+    }
+
+    .inventarios-ficha .inventarios-acciones-registro {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 700px) {
+    .inventarios-indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .inventarios-navegacion button {
+        min-height: 52px;
+    }
+
+    .inventarios-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .inventarios-traslado-saldos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body[data-pagina="comercial-inventario"] dialog.inventarios-dialogo[open] {
+        width: calc(100% - 16px);
+        max-width: calc(100% - 16px);
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+        border-radius: 14px;
+    }
+}
+
+@media (max-width: 520px) {
+    body[data-pagina="comercial-inventario"] #contenidoComercial > .inventarios-hero {
+        padding: 19px 16px;
+        border-radius: 16px;
+    }
+
+    .inventarios-contenido {
+        gap: 13px;
+    }
+
+    body[data-pagina="comercial-inventario"] #contenidoComercial
+    :is(.inventarios-resumen, .inventarios-vista) {
+        padding: 13px;
+        border-radius: 14px;
+    }
+
+    .inventarios-hero-acciones,
+    .inventarios-filtros-acciones,
+    .inventarios-acciones-registro,
+    .inventarios-form-acciones {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+    }
+
+    body[data-pagina="comercial-inventario"] :is(.inventarios-hero-acciones, .inventarios-filtros-acciones,
+    .inventarios-acciones-registro, .inventarios-form-acciones) .inventarios-boton {
+        width: 100%;
+    }
+
+    .inventarios-navegacion {
+        gap: 4px;
+        padding: 4px;
+    }
+
+    body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-navegacion button {
+        flex-direction: column;
+        gap: 5px;
+        padding: 9px 5px;
+        font-size: .8rem;
+    }
+
+    .inventarios-filtros-resumen {
+        flex-basis: 100%;
+    }
+
+    body[data-pagina="comercial-inventario"] #inventariosResumenControles {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .inventarios-filtros-grid,
+    .inventarios-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .inventarios-indicadores {
+        gap: 8px;
+    }
+
+    .inventarios-indicador {
+        gap: 7px;
+        padding: 12px 10px;
+    }
+
+    .inventarios-indicador > strong {
+        font-size: 27px;
+    }
+
+    .inventarios-datos,
+    .inventarios-saldos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .inventarios-dato {
+        padding: 10px;
+    }
+
+    .inventarios-ficha-seccion,
+    .inventarios-contexto,
+    .inventarios-seleccion-articulo {
+        padding: 12px;
+    }
+
+    .inventarios-busqueda-articulo {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .inventarios-ficha,
+    .inventarios-dialogo > .inventarios-formulario {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .inventarios-dialogo-cabecera {
+        padding: 12px;
+    }
+
+    body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-paginacion {
+        justify-content: center;
+        gap: 6px;
+    }
+
+    body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla :is(th, td) {
+        padding: 10px;
+    }
+}
+
+@media (max-width: 360px) {
+    .inventarios-indicadores,
+    .inventarios-datos,
+    .inventarios-saldos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .inventarios-indicador > strong {
+        font-size: 28px;
+    }
+
+    body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-paginacion {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .inventarios-paginacion span {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+}
+
+/* El foco no debe quedar detrás de la cabecera fija del diálogo. */
+body[data-pagina="comercial-inventario"] dialog.inventarios-dialogo :is(button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-block: 96px 16px;
+}
+
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero button:focus-visible {
+    outline-color: #fff;
+}
+
+/* En pantallas de poca altura, también con zoom, liberar espacio vertical. */
+@media (max-height: 480px) {
+    .inventarios-dialogo-cabecera {
+        position: static;
+    }
+
+    body[data-pagina="comercial-inventario"] dialog.inventarios-dialogo :is(button, input, select, textarea, summary, [tabindex]) {
+        scroll-margin-block: 12px;
+    }
+}
+
+@media (pointer: coarse) {
+    body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) .inventarios-tabla td .inventarios-boton {
+        min-height: 44px;
+    }
+}
+
+/* ========================================================================
+   14. Refinamiento del espacio operativo y diseño adaptable.
+   Conserva los controles nativos, los estados y las operaciones originales.
+   ======================================================================== */
+body[data-pagina="comercial-inventario"] #inventariosContenido {
+    container-name: inv-contenido;
+    container-type: inline-size;
+    width: 100%;
+    gap: var(--inv-gap);
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial > .inventarios-hero {
+    margin-bottom: var(--inv-gap);
+    border-radius: var(--inv-radius);
+    gap: 16px;
+    align-items: center;
+}
+.inventarios-hero-contenido { flex: 1 1 250px; }
+body[data-pagina="comercial-inventario"] #inventariosTitulo { overflow-wrap: anywhere; text-wrap: balance; }
+body[data-pagina="comercial-inventario"] #inventariosFecha { overflow-wrap: anywhere; }
+body[data-pagina="comercial-inventario"] #contenidoComercial :is(.inventarios-resumen,.inventarios-vista) {
+    container-type: inline-size;
+    container-name: inv-vista;
+    padding: clamp(14px,1.8vw,26px);
+}
+.inventarios-seccion-cabecera {
+    margin-bottom: 16px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e4edf1;
+}
+body[data-pagina="comercial-inventario"] .inventarios-seccion-cabecera h2::after { content: none; }
+body[data-pagina="comercial-inventario"] :is(.inventarios-contenido,.inventarios-dialogo)
+:where(div,section,article,form,fieldset,nav,header,footer) { min-width: 0; }
+
+/* Indicadores de stock: cifras comparables, códigos de color conservados.
+   Seis indicadores organizados en filas completas de 6, 3, 2 o 1. */
+.inventarios-indicadores {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+    align-items: stretch;
+    margin-top: 16px;
+}
+.inventarios-indicador {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 38px;
+    grid-template-rows: minmax(38px,auto) 1fr auto;
+    align-items: start;
+    gap: 10px 8px;
+    min-height: 138px;
+    padding: 15px;
+    background: #fff;
+    border: 1px solid var(--inv-kpi-border);
+    border-top: 3px solid var(--inv-kpi-ink);
+    border-radius: 13px;
+    box-shadow: 0 3px 13px #102c650d;
+}
+.inventarios-indicador > i {
+    grid-column: 2;
+    grid-row: 1;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--inv-kpi-bg);
+    color: var(--inv-kpi-ink);
+}
+.inventarios-indicador > span {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    color: var(--inv-text);
+    font-size: .9rem;
+    line-height: 1.35;
+}
+.inventarios-indicador > strong {
+    grid-row: 2;
+    grid-column: 1/-1;
+    align-self: center;
+    font-size: clamp(26px,2.6vw,36px);
+    letter-spacing: -.035em;
+}
+.inventarios-indicador-advertencia { background: #fffdf8; }
+.inventarios-indicador-critica { background: #fffafb; }
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-indicador > .inventarios-boton-enlace {
+    grid-row: 3;
+    grid-column: 1/-1;
+    width: 100%;
+    min-height: 44px;
+    justify-content: flex-start;
+    border: 0;
+    border-top: 1px solid var(--inv-kpi-border);
+    border-radius: 0;
+    margin: 0;
+    padding: 8px 0 2px;
+    color: var(--inv-kpi-ink);
+    font-size: .88rem;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-indicador > .inventarios-boton-enlace:disabled {
+    color: var(--inv-muted);
+    background: transparent;
+    opacity: 1;
+    border-color: var(--inv-kpi-border);
+}
+.inventarios-indicador:not(:has(> button)) { grid-template-rows: minmax(38px,auto) minmax(0,1fr); }
+.inventarios-indicador:not(:has(> button)) > strong { align-self: start; }
+
+/* Pestañas y filtros: separación clara entre consultar y operar. */
+.inventarios-navegacion {
+    background: #fff;
+    padding: 7px;
+    gap: 7px;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-navegacion button {
+    background: #f4f7f9;
+    border-color: #e2ebef;
+    min-height: 48px;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-navegacion button[aria-selected="true"],
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-navegacion button[aria-selected="true"]:not(:disabled):hover {
+    background: linear-gradient(115deg,#123f69,#08694e);
+    border-color: #08694e;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-filtros fieldset {
+    display: block;
+    padding: clamp(12px,1.5vw,18px);
+    background: #f6f9fa;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-filtros-grid {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,195px),1fr));
+    gap: 14px 16px;
+    align-items: end;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-filtros-acciones {
+    padding-top: 14px;
+    margin-top: 14px;
+    border-top: 1px solid #dce7ec;
+    gap: 10px;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-filtros-acciones > .inventarios-boton {
+    min-width: min(100%,125px);
+}
+.inventarios-filtros-resumen { flex-basis: 340px; }
+body[data-pagina="comercial-inventario"] #inventariosResumenControles {
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: end;
+    gap: 10px;
+    border-radius: 12px;
+    background: #f8fbfa;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-campo label {
+    font-size: .9rem;
+}
+body[data-pagina="comercial-inventario"] :is(.inventarios-contenido,.inventarios-dialogo) :is(input,textarea)[readonly] {
+    background: #f0f5f7;
+    color: #3d5362;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-boton:disabled {
+    background: #e8eef1;
+    color: #536675;
+    border-color: #cbd8df;
+    opacity: 1;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-alertas {
+    padding: 13px 16px;
+    border-radius: 12px;
+}
+
+/* Existencias y movimientos: mantener todas las columnas y cifras exactas. */
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-tabla-contenedor {
+    scrollbar-color: #9aafba #edf2f4;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-tabla-contenedor:focus-visible {
+    outline-offset: -3px;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-tabla th {
+    background: #17485f;
+    border-bottom-color: #17485f;
+    font-size: .85rem;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-tabla td {
+    font-size: .9rem;
+    line-height: 1.45;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-tabla td[colspan] {
+    background: #f8fafb;
+    font-weight: 500;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-tabla td .inventarios-boton {
+    min-height: 44px;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-paginacion > button {
+    min-width: 44px;
+}
+
+/* Fichas y ventanas de registro de movimientos y traslados. */
+body[data-pagina="comercial-inventario"] dialog.inventarios-dialogo[open] {
+    container-name: inv-dialogo;
+    container-type: inline-size;
+    border-radius: 16px;
+    scrollbar-color: #9aafba #edf2f4;
+    scrollbar-width: thin;
+    background: #f5f9fa;
+}
+body[data-pagina="comercial-inventario"] dialog.inventarios-dialogo::backdrop {
+    background: rgb(9 25 38 / 70%);
+}
+.inventarios-dialogo-cabecera {
+    min-width: 0;
+    padding: 14px clamp(14px,1.8vw,24px);
+    box-shadow: 0 3px 12px #102c650c;
+    border-bottom: 2px solid #b8d8ce;
+}
+body[data-pagina="comercial-inventario"] .inventarios-dialogo .inventarios-dialogo-cabecera h2 {
+    font-size: clamp(18px,1.8vw,23px);
+    min-width: 0;
+}
+.inventarios-ficha-cabecera { background: #f0f8f5; }
+.inventarios-ficha,
+.inventarios-dialogo > .inventarios-formulario { gap: 16px; }
+.inventarios-ficha-seccion,
+.inventarios-contexto,
+.inventarios-seleccion-articulo {
+    min-width: 0;
+    padding: clamp(12px,1.6vw,20px);
+    border-radius: 13px;
+}
+.inventarios-ficha-seccion > h3 {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e1ebef;
+}
+.inventarios-datos {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,175px),1fr));
+    gap: 10px;
+}
+.inventarios-dato {
+    background: #f7fafb;
+    border-color: #dce7ec;
+    border-radius: 10px;
+}
+.inventarios-dato dt { font-size: .85rem; }
+.inventarios-dato dd { font-size: .96rem; }
+.inventarios-saldos {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr));
+}
+.inventarios-saldos .inventarios-dato dd { font-size: clamp(20px,2vw,28px); }
+body[data-pagina="comercial-inventario"] .inventarios-dialogo .inventarios-form-campos {
+    background: #fff;
+    gap: 14px;
+}
+.inventarios-form-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,215px),1fr)); }
+.inventarios-confirmacion { min-height: 48px; }
+.inventarios-form-acciones { gap: 10px; }
+.inventarios-traslado-saldos {
+    align-items: start;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+}
+.inventarios-traslado-saldos > section {
+    border-radius: 12px;
+    padding: clamp(12px,1.5vw,16px);
+    min-width: 0;
+}
+.inventarios-traslado-saldos > section:first-child { border-top: 3px solid var(--inv-blue); }
+.inventarios-traslado-saldos > section:last-child { border-top: 3px solid var(--inv-green); }
+
+/* Fallback para navegadores que no implementan consultas de contenedor. */
+@media(min-width: 1550px) {
+    .inventarios-indicadores { grid-template-columns: repeat(6,minmax(0,1fr)); }
+}
+@media(max-width: 700px) {
+    .inventarios-indicadores { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .inventarios-traslado-saldos { grid-template-columns: minmax(0,1fr); }
+}
+@media(max-width: 520px) {
+    .inventarios-indicadores { gap: 10px; }
+    .inventarios-indicador { padding: 12px; min-height: 120px; }
+    .inventarios-indicador > strong { font-size: 27px; }
+    .inventarios-indicador > span,
+    body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-indicador > .inventarios-boton-enlace { font-size: .88rem; }
+    .inventarios-navegacion { grid-template-columns: minmax(0,1fr); }
+    body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-navegacion button {
+        flex-direction: row;
+        justify-content: flex-start;
+        text-align: left;
+        padding-inline: 14px;
+        font-size: .93rem;
+    }
+    .inventarios-filtros-resumen { flex-basis: 100%; }
+    body[data-pagina="comercial-inventario"] #inventariosResumenControles,
+    body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-filtros-grid,
+    .inventarios-form-grid { grid-template-columns: minmax(0,1fr); }
+    .inventarios-datos,.inventarios-saldos { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    body[data-pagina="comercial-inventario"] :is(.inventarios-contenido,.inventarios-dialogo)
+    :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),select,textarea) { font-size: 16px; }
+}
+@media(max-width: 360px) {
+    .inventarios-indicadores,.inventarios-datos,.inventarios-saldos { grid-template-columns: minmax(0,1fr); }
+}
+
+/* Adaptación al ancho interior del tablero y sus ventanas, incluso con zoom. */
+@container inv-vista (width >= 1120px) {
+    .inventarios-indicadores { grid-template-columns: repeat(6,minmax(0,1fr)); }
+}
+@container inv-vista (580px <= width < 1120px) {
+    .inventarios-indicadores { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@container inv-vista (350px <= width < 580px) {
+    .inventarios-indicadores { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .inventarios-indicador { padding: 12px; }
+}
+@container inv-vista (width < 350px) {
+    .inventarios-indicadores { grid-template-columns: minmax(0,1fr); }
+}
+@container inv-vista (width < 460px) {
+    body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-filtros-grid { grid-template-columns: minmax(0,1fr); }
+    body[data-pagina="comercial-inventario"] #inventariosResumenControles { grid-template-columns: minmax(0,1fr); }
+    .inventarios-filtros-resumen { flex-basis: 100%; }
+    .inventarios-filtros-acciones > .inventarios-boton { flex: 1 1 125px; }
+}
+@container inv-contenido (width < 560px) {
+    .inventarios-navegacion { grid-template-columns: minmax(0,1fr); }
+    body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-navegacion button {
+        flex-direction: row;
+        justify-content: flex-start;
+        text-align: left;
+        min-height: 46px;
+        padding-inline: 14px;
+        font-size: .93rem;
+    }
+}
+@container inv-dialogo (width < 720px) {
+    .inventarios-traslado-saldos { grid-template-columns: minmax(0,1fr); }
+}
+@container inv-dialogo (width < 500px) {
+    .inventarios-form-grid { grid-template-columns: minmax(0,1fr); }
+    .inventarios-form-acciones > .inventarios-boton,
+    .inventarios-acciones-registro > .inventarios-boton { flex: 1 1 140px; }
+    .inventarios-datos,.inventarios-saldos { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container inv-dialogo (width < 340px) {
+    .inventarios-datos,.inventarios-saldos { grid-template-columns: minmax(0,1fr); }
+}
+@media(forced-colors:active) {
+    body[data-pagina="comercial-inventario"] :is(.inventarios-boton,.inventarios-indicador,.inventarios-dato,.inventarios-confirmacion) {
+        border: 1px solid ButtonText;
+    }
+    body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-navegacion button[aria-selected="true"] {
+        outline: 2px solid Highlight;
+        outline-offset: -3px;
+    }
+}
+
+/* Reduce efectos para usuarios que optan por menos movimiento. */
+@media (prefers-reduced-motion: reduce) {
+    body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) *,
+    body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) *::before,
+    body[data-pagina="comercial-inventario"] :is(#contenidoComercial, .inventarios-dialogo) *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* 15. Inventarios | Distribución de acciones y acabado corporativo.
+   Cuadrícula intrínseca: se adapta al ancho real, incluso con el menú abierto. */
+body[data-pagina="comercial-inventario"] #contenidoComercial > .inventarios-hero {
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,355px),1fr));
+    align-items:center;
+    gap:clamp(18px,2.5vw,32px);
+    padding:clamp(20px,3vw,36px);
+    border-radius:24px;
+    background:radial-gradient(ellipse at 95% 0%,#6ad5b348,transparent 50%),linear-gradient(120deg,#102f59,#205e89 55%,#08765c);
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial > .inventarios-hero::before {
+    content:"";position:absolute;pointer-events:none;z-index:-1;
+    width:280px;aspect-ratio:1;right:-65px;top:-165px;
+    border-radius:35%;transform:rotate(24deg);
+    border:1px solid #ffffff30;
+    box-shadow:0 0 0 26px #ffffff0b,0 0 0 52px #ffffff06;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero-contenido {
+    min-width:0;max-width:100%;justify-self:start;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero-contenido p {max-width:58ch;line-height:1.6;}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero-acciones {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));
+    align-items:stretch;
+    justify-content:stretch;
+    gap:10px;
+    width:100%;
+    min-width:0;
+    padding:12px;
+    border:1px solid #ffffff35;
+    border-radius:17px;
+    background:#ffffff0e;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero-acciones > button {
+    width:100%;
+    min-width:0;
+    min-height:49px;
+    justify-content:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.3;
+    padding:10px 12px;
+    border-radius:11px;
+    transition:background .22s ease,color .22s ease,box-shadow .22s ease,transform .22s ease;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero #inventariosNuevo:not(:disabled) {
+    background:#fff;color:#087052;border:1px solid #fff;box-shadow:0 4px 11px #0b3d5d25;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero #inventariosActualizar:not(:disabled) {
+    background:#ffffff1a;border:1px solid #ffffff65;color:#fff;
+}
+@media(hover:hover) {
+    body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero #inventariosNuevo:not(:disabled):hover {background:#e3f7ed;transform:translateY(-2px);}
+    body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero #inventariosActualizar:not(:disabled):hover {background:#ffffff30;transform:translateY(-2px);}
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero #inventariosFecha {
+    grid-column:1/-1;
+    text-align:center;
+    padding:4px 3px 0;
+    margin:0;
+    line-height:1.4;
+    max-width:100%;
+    color:#e4f3ff;
+    font-size:.8rem;
+    font-weight:550;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-filtros-acciones {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),max-content));
+    justify-content:end;
+    align-items:stretch;
+    gap:10px;
+}
+body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-filtros-acciones > button {
+    width:100%;min-width:0;min-height:44px;
+    border-radius:11px;justify-content:center;white-space:normal;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-acciones-registro {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));
+    gap:9px;
+    align-items:stretch;
+    padding:12px;
+    border:1px solid #d5e6ee;
+    border-radius:15px;
+    background:linear-gradient(115deg,#f0f6ff,#edf9f3);
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-acciones-registro > button {
+    min-width:0;width:100%;min-height:46px;justify-content:center;
+    border-radius:11px;white-space:normal;line-height:1.3;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-form-acciones {
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),max-content));
+    justify-content:end;align-items:stretch;gap:10px;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-form-acciones > button {
+    width:100%;min-width:0;min-height:46px;justify-content:center;border-radius:11px;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-paginacion {
+    display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:8px;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-paginacion > button {
+    justify-content:center;min-height:39px;border-radius:11px;
+}
+body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-paginacion > span {
+    padding:9px 12px;background:#edf5fb;border-radius:10px;color:#254b72;
+}
+@media(max-width:600px) {
+    body[data-pagina="comercial-inventario"] #contenidoComercial > .inventarios-hero {grid-template-columns:minmax(0,1fr);gap:14px;padding:20px;}
+    body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-filtros-acciones,
+    body[data-pagina="comercial-inventario"] :is(#contenidoComercial,.inventarios-dialogo) .inventarios-form-acciones {
+        grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));justify-content:stretch;
+    }
+}
+@media(prefers-reduced-motion:reduce) {
+    body[data-pagina="comercial-inventario"] #contenidoComercial .inventarios-hero button {transition:none!important;transform:none!important;}
+}

@@ -3,6 +3,25 @@ const path = require('path');
 
 
 const router = express.Router();
+const { proteger, soloAdminGeneral } = require('../middlewares/auth');
+router.use('/api/nomina/configuracion', proteger, (req, res, next) => {
+    if (req.method === 'GET') return next();
+    return soloAdminGeneral(req, res, next);
+});
+
+function precioCOP(valor) {
+    if (typeof valor === 'number') return valor;
+    const texto = String(valor ?? '').trim();
+    if (!texto) return NaN;
+    if (texto.includes(',')) return Number(texto.replace(/\./g, '').replace(',', '.'));
+    if (/^\d{1,3}(\.\d{3})+$/.test(texto)) return Number(texto.replace(/\./g, ''));
+    return Number(texto);
+}
+function fechaValida(fecha) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return false;
+    const d = new Date(fecha + 'T00:00:00Z');
+    return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === fecha;
+}
 
 /* =========================================================
    💰 MÓDULO DE NÓMINA
@@ -19,11 +38,7 @@ router.get('/nomina', (req, res) => {
    ⚙️ CONFIGURACIÓN DE NÓMINA
    ========================================================= */
 
-router.get('/nomina/configuracion', (req, res) => {
-    res.sendFile(
-        path.join(__dirname, '../public/nomina-configuracion.html')
-    );
-});
+
 
 /* =========================================================
    💰 MÓDULO DE NÓMINA
@@ -35,13 +50,9 @@ function esAdminSesion(req) {
     return rol.includes('ADMIN') || rol.includes('SUPER');
 }
 
-router.get('/nomina', (req, res) => {
-    res.sendFile(path.join(__dirname, '../public/nomina.html'));
-});
 
-router.get('/nomina/configuracion', (req, res) => {
-    res.sendFile(path.join(__dirname, '../public/nomina-configuracion.html'));
-});
+
+
 
 // 🔥 Vista de Gastos Diarios
 router.get('/nomina/gastos-diarios', (req, res) => {
@@ -797,6 +808,8 @@ router.put(
                     porcentaje_recargo,
                     factor_pago,
                     formula,
+                    hora_inicio,
+                    hora_fin,
                     requiere_autorizacion,
                     limite_diario,
                     limite_semanal,
@@ -919,6 +932,8 @@ router.put(
                     porcentaje_recargo,
                     factor_pago,
                     formula,
+                    hora_inicio,
+                    hora_fin,
                     requiere_autorizacion,
                     limite_diario,
                     limite_semanal,
@@ -931,6 +946,8 @@ router.put(
 
                 VALUES
                 (
+                    ?,
+                    ?,
                     ?,
                     ?,
                     ?,
@@ -973,6 +990,8 @@ router.put(
                             : String(formula).trim()
                     )
                     : actual.formula,
+                actual.hora_inicio,
+                actual.hora_fin,
                 requiere_autorizacion
                     ? 1
                     : 0,
@@ -1280,7 +1299,7 @@ router.put(
                     porcentaje_recargo,
                     factor_pago,
                     formula,
-                    fecha_inicio,
+                    DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
                     fecha_fin,
                     activo
                 FROM nomina_tipos_recargos
@@ -2207,19 +2226,18 @@ router.get(
                     m.updated_at,
 
                     p.id AS precio_id,
-                    p.precio AS precio_por_unidad,
+                    p.precio_por_unidad AS precio_por_unidad,
                     p.fecha_inicio,
                     p.fecha_fin,
-                    p.activo AS precio_activo
+                    CASE WHEN p.id IS NULL THEN 0 ELSE 1 END AS precio_activo
 
                 FROM nomina_materiales m
 
-                LEFT JOIN nomina_materiales_precios p
+                LEFT JOIN nomina_materiales_tarifas p
                     ON p.id = (
                         SELECT p2.id
-                        FROM nomina_materiales_precios p2
+                        FROM nomina_materiales_tarifas p2
                         WHERE p2.material_id = m.id
-                          AND p2.activo = 1
                           AND p2.fecha_inicio <= CURDATE()
                           AND (
                               p2.fecha_fin IS NULL
@@ -2325,15 +2343,11 @@ router.post(
             // =================================================
 
             const precio =
-                Number(
-                    String(precio_por_unidad || '0')
-                        .replace(/\./g, '')
-                        .replace(',', '.')
-                );
+                precioCOP(precio_por_unidad);
 
 
             if (
-                Number.isNaN(precio) ||
+                !Number.isFinite(precio) ||
                 precio < 0
             ) {
 
@@ -2366,7 +2380,7 @@ router.post(
 
 
             if (
-                !/^\d{4}-\d{2}-\d{2}$/.test(fechaInicio)
+                 !fechaValida(fechaInicio)
             ) {
 
                 return res.status(400).json({
@@ -2527,6 +2541,12 @@ await connection.query(`
     fechaInicio
 ]);
 
+
+            await connection.query(`
+                INSERT INTO nomina_materiales_tarifas
+                    (material_id, precio_por_unidad, fecha_inicio, fecha_fin)
+                VALUES (?, ?, ?, NULL)
+            `, [materialId, precio, fechaInicio]);
 
             // =================================================
             // CONFIRMAR TRANSACCIÓN
@@ -2727,17 +2747,11 @@ router.put(
             // =================================================
 
             const precio =
-                Number(
-                    String(
-                        precio_por_unidad || '0'
-                    )
-                        .replace(/\./g, '')
-                        .replace(',', '.')
-                );
+                precioCOP(precio_por_unidad);
 
 
             if (
-                Number.isNaN(precio) ||
+                !Number.isFinite(precio) ||
                 precio < 0
             ) {
 
@@ -2771,9 +2785,7 @@ router.put(
 
 
             if (
-                !/^\d{4}-\d{2}-\d{2}$/.test(
-                    fechaInicio
-                )
+                 !fechaValida(fechaInicio)
             ) {
 
                 return res.status(400).json({
@@ -2809,7 +2821,7 @@ router.put(
             descripcion
         FROM nomina_materiales
         WHERE id = ?
-        LIMIT 1
+        LIMIT 1 FOR UPDATE
     `,
     [
         id
@@ -2837,41 +2849,18 @@ router.put(
             // OBTENER PRECIO VIGENTE
             // =================================================
 
-            const [preciosVigentes] =
-                await connection.query(`
-                    SELECT
-                        id,
-                        precio,
-                        fecha_inicio,
-                        fecha_fin
-                    FROM nomina_materiales_precios
-                    WHERE material_id = ?
-                      AND activo = 1
-                      AND fecha_inicio <= CURDATE()
-                      AND (
-                          fecha_fin IS NULL
-                          OR fecha_fin >= CURDATE()
-                      )
-                    ORDER BY
-                        fecha_inicio DESC,
-                        id DESC
-                    LIMIT 1
-                `,
-                [
-                    id
-                ]);
-
-
-            const precioVigente =
-                preciosVigentes.length > 0
-                    ? preciosVigentes[0]
-                    : null;
-
-
-            // =================================================
-            // ACTUALIZAR INFORMACIÓN DEL MATERIAL
-            // =================================================
-
+            const [tarifas] = await connection.query(`
+                SELECT id, precio_por_unidad,
+                       DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
+                       DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fecha_fin
+                FROM nomina_materiales_tarifas
+                WHERE material_id = ? ORDER BY fecha_inicio DESC, id DESC FOR UPDATE
+            `, [id]);
+            const ultima = tarifas[0];
+            if (ultima && fechaInicio < ultima.fecha_inicio) {
+                await connection.rollback();
+                return res.status(400).json({ok:false,error:`La fecha debe ser igual o posterior a ${ultima.fecha_inicio}.`});
+            }
             await connection.query(`
     UPDATE nomina_materiales
     SET
@@ -2888,197 +2877,20 @@ router.put(
     id
 ]);
 
-            // =================================================
-            // SI NO EXISTE PRECIO VIGENTE
-            // =================================================
-
-            if (!precioVigente) {
-
-                await connection.query(`
-                    INSERT INTO nomina_materiales_precios
-                    (
-                        material_id,
-                        precio,
-                        fecha_inicio,
-                        fecha_fin,
-                        activo,
-                        observacion,
-                        created_at,
-                        updated_at
-                    )
-                    VALUES
-                    (
-                        ?,
-                        ?,
-                        ?,
-                        NULL,
-                        1,
-                        NULL,
-                        NOW(),
-                        NOW()
-                    )
-                `,
-                [
-                    id,
-                    precio,
-                    fechaInicio
-                ]);
-
+            if (ultima && fechaInicio === ultima.fecha_inicio) {
+                await connection.query(`UPDATE nomina_materiales_tarifas SET precio_por_unidad = ? WHERE id = ?`, [precio, ultima.id]);
             } else {
-
-
-                // =================================================
-                // COMPARAR PRECIO Y FECHA
-                // =================================================
-
-                const precioAnterior =
-                    Number(
-                        precioVigente.precio
-                    );
-
-
-                const fechaAnterior =
-                    String(
-                        precioVigente.fecha_inicio
-                    ).substring(0, 10);
-
-
-                const mismoPrecio =
-                    precioAnterior === precio;
-
-
-                const mismaFecha =
-                    fechaAnterior === fechaInicio;
-
-
-                // =================================================
-                // SI ES EL MISMO REGISTRO DE PRECIO
-                // =================================================
-
-                if (
-                    mismoPrecio &&
-                    mismaFecha
-                ) {
-
-                    // No necesitamos crear
-                    // otro registro histórico.
-
-                } else {
-
-
-                    // =============================================
-                    // LA NUEVA FECHA DEBE SER POSTERIOR
-                    // A LA FECHA DEL PRECIO VIGENTE
-                    // =============================================
-
-                    if (
-                        fechaInicio <= fechaAnterior
-                    ) {
-
-                        await connection.rollback();
-                        connection.release();
-                        connection = null;
-
-                        return res.status(400).json({
-                            ok: false,
-                            error:
-                                `La nueva fecha de inicio debe ser posterior a ${fechaAnterior}.`
-                        });
-
-                    }
-
-
-                    // =============================================
-                    // CALCULAR FECHA FIN DEL PRECIO ANTERIOR
-                    // =============================================
-
-                    const fechaNueva =
-                        new Date(
-                            `${fechaInicio}T00:00:00`
-                        );
-
-
-                    fechaNueva.setDate(
-                        fechaNueva.getDate() - 1
-                    );
-
-
-                    const año =
-                        fechaNueva.getFullYear();
-
-
-                    const mes =
-                        String(
-                            fechaNueva.getMonth() + 1
-                        ).padStart(2, '0');
-
-
-                    const dia =
-                        String(
-                            fechaNueva.getDate()
-                        ).padStart(2, '0');
-
-
-                    const fechaFinAnterior =
-                        `${año}-${mes}-${dia}`;
-
-
-                    // =============================================
-                    // CERRAR PRECIO ANTERIOR
-                    // =============================================
-
-                    await connection.query(`
-                        UPDATE nomina_materiales_precios
-                        SET
-                            fecha_fin = ?,
-                            activo = 0,
-                            updated_at = NOW()
-                        WHERE id = ?
-                    `,
-                    [
-                        fechaFinAnterior,
-                        precioVigente.id
-                    ]);
-
-
-                    // =============================================
-                    // CREAR NUEVO PRECIO
-                    // =============================================
-
-                    await connection.query(`
-                        INSERT INTO nomina_materiales_precios
-                        (
-                            material_id,
-                            precio,
-                            fecha_inicio,
-                            fecha_fin,
-                            activo,
-                            observacion,
-                            created_at,
-                            updated_at
-                        )
-                        VALUES
-                        (
-                            ?,
-                            ?,
-                            ?,
-                            NULL,
-                            1,
-                            NULL,
-                            NOW(),
-                            NOW()
-                        )
-                    `,
-                    [
-                        id,
-                        precio,
-                        fechaInicio
-                    ]);
-
-                }
-
+                if (ultima) await connection.query(`UPDATE nomina_materiales_tarifas SET fecha_fin = DATE_SUB(?, INTERVAL 1 DAY) WHERE id = ?`, [fechaInicio, ultima.id]);
+                await connection.query(`INSERT INTO nomina_materiales_tarifas (material_id, precio_por_unidad, fecha_inicio, fecha_fin) VALUES (?, ?, ?, NULL)`, [id, precio, fechaInicio]);
             }
-
+            // Mantener la tabla anterior para consumidores existentes.
+            const [legado] = await connection.query(`SELECT id, DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio FROM nomina_materiales_precios WHERE material_id = ? ORDER BY fecha_inicio DESC, id DESC LIMIT 1 FOR UPDATE`, [id]);
+            if (legado[0] && legado[0].fecha_inicio === fechaInicio) {
+                await connection.query(`UPDATE nomina_materiales_precios SET precio = ?, updated_at = NOW() WHERE id = ?`, [precio, legado[0].id]);
+            } else if (!legado[0] || legado[0].fecha_inicio < fechaInicio) {
+                if (legado[0]) await connection.query(`UPDATE nomina_materiales_precios SET fecha_fin = DATE_SUB(?, INTERVAL 1 DAY), updated_at = NOW() WHERE id = ?`, [fechaInicio, legado[0].id]);
+                await connection.query(`INSERT INTO nomina_materiales_precios (material_id, precio, fecha_inicio, fecha_fin, activo, created_at, updated_at) VALUES (?, ?, ?, NULL, 1, NOW(), NOW())`, [id, precio, fechaInicio]);
+            }
 
             // =================================================
             // CONFIRMAR
@@ -3257,5 +3069,120 @@ router.patch(
 
     }
 );
+
+// Salarios individuales: API compartida por configuración y liquidación.
+const rutaSalariosColaboradores = '/api/nomina/configuracion/salarios-colaboradores';
+
+router.get(rutaSalariosColaboradores, soloAdminGeneral, async (req, res) => {
+    try {
+        const fecha = req.query.fecha || new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).format(new Date());
+        if (typeof fecha !== 'string' || !fechaValida(fecha)) {
+            return res.status(400).json({ ok: false, mensaje: 'Fecha inválida.' });
+        }
+        const [data] = await req.app.get('db').query(`
+            SELECT e.id AS empleado_id, e.codigo, e.nombre,
+                   s.id AS salario_id, s.salario, s.tipo_salario,
+                   DATE_FORMAT(s.fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
+                   DATE_FORMAT(s.fecha_fin, '%Y-%m-%d') AS fecha_fin
+            FROM empleados e
+            LEFT JOIN nomina_salarios s ON s.id = (
+                SELECT x.id FROM nomina_salarios x
+                WHERE x.empleado_id = e.id AND x.activo = 1
+                  AND x.fecha_inicio <= ? AND (x.fecha_fin IS NULL OR x.fecha_fin >= ?)
+                ORDER BY x.fecha_inicio DESC, x.id DESC LIMIT 1
+            )
+            WHERE e.activo = 'SI' ORDER BY e.nombre, e.id`, [fecha, fecha]);
+        res.json({ ok: true, data, fecha });
+    } catch (error) {
+        console.error('Error consultando salarios individuales:', error);
+        res.status(500).json({ ok: false, mensaje: 'No fue posible consultar los salarios.' });
+    }
+});
+
+router.get(rutaSalariosColaboradores + '/:empleadoId', soloAdminGeneral, async (req, res) => {
+    const id = Number(req.params.empleadoId);
+    if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ ok: false, mensaje: 'Empleado inválido.' });
+    try {
+        const [data] = await req.app.get('db').query(`
+            SELECT id, empleado_id, salario, tipo_salario, activo, observacion,
+                   DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio,
+                   DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fecha_fin
+            FROM nomina_salarios WHERE empleado_id = ?
+            ORDER BY fecha_inicio DESC, id DESC`, [id]);
+        res.json({ ok: true, data });
+    } catch (error) {
+        console.error('Error consultando historial salarial:', error);
+        res.status(500).json({ ok: false, mensaje: 'No fue posible consultar el historial.' });
+    }
+});
+
+router.post(rutaSalariosColaboradores + '/:empleadoId', soloAdminGeneral, async (req, res) => {
+    const id = Number(req.params.empleadoId);
+    const { salario, tipo_salario, fecha_inicio, observacion = null } = req.body || {};
+    // La API recibe un número o cadena decimal sin separadores de miles.
+    const importe = typeof salario === 'number' || typeof salario === 'string' ? String(salario).trim() : '';
+    if (!Number.isSafeInteger(id) || id <= 0 || !/^\d{1,13}(\.\d{1,2})?$/.test(importe) || Number(importe) <= 0 ||
+        !['MENSUAL', 'DIARIO', 'HORA'].includes(tipo_salario) || typeof fecha_inicio !== 'string' ||
+        fecha_inicio < '1000-01-01' || !fechaValida(fecha_inicio) ||
+        (observacion !== null && (typeof observacion !== 'string' || observacion.length > 500))) {
+        return res.status(400).json({ ok: false, mensaje: 'Verifica salario, tipo, fecha y observación.' });
+    }
+    let connection;
+    try {
+        connection = await req.app.get('db').getConnection();
+        await connection.beginTransaction();
+        const [empleados] = await connection.query('SELECT id FROM empleados WHERE id = ? AND activo = \'SI\' FOR UPDATE', [id]);
+        if (!empleados.length) {
+            await connection.rollback();
+            return res.status(404).json({ ok: false, mensaje: 'Empleado activo no encontrado.' });
+        }
+        const [historial] = await connection.query(`SELECT id, DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS inicio,
+            DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fin FROM nomina_salarios
+            WHERE empleado_id = ? AND activo = 1 ORDER BY fecha_inicio, id FOR UPDATE`, [id]);
+        for (let i = 1; i < historial.length; i++) {
+            if (!historial[i-1].fin || historial[i-1].fin >= historial[i].inicio) {
+                await connection.rollback();
+                return res.status(409).json({ ok: false, mensaje: 'Existen vigencias superpuestas; revisa el historial.' });
+            }
+        }
+        const mismo = historial.find(s => s.inicio === fecha_inicio);
+        const anterior = historial.filter(s => s.inicio < fecha_inicio).pop();
+        const siguiente = historial.find(s => s.inicio > fecha_inicio);
+        const fin = mismo ? mismo.fin : siguiente ? new Date(Date.parse(siguiente.inicio + 'T00:00:00Z') - 86400000).toISOString().slice(0,10) : null;
+        // No cambiar salarios aplicables a liquidaciones definitivas existentes.
+        const [liquidadas] = await connection.query(`SELECT id FROM nomina_liquidaciones
+            WHERE empleado_id = ? AND estado <> 'ANULADA' AND periodo_fin >= ?
+              AND (? IS NULL OR periodo_inicio <= ?) LIMIT 1`, [id, fecha_inicio, fin, fin]);
+        const [cierres] = await connection.query(`SELECT id FROM nomina_cierres_nomina
+            WHERE periodo >= LEFT(?, 7) AND (? IS NULL OR periodo <= LEFT(?, 7)) LIMIT 1`, [fecha_inicio, fin, fin]);
+        if (liquidadas.length || cierres.length) {
+            await connection.rollback();
+            return res.status(409).json({ ok: false, mensaje: 'La vigencia afecta un período cerrado o liquidado.' });
+        }
+        let salarioId;
+        if (mismo) {
+            await connection.query('UPDATE nomina_salarios SET salario = ?, tipo_salario = ?, observacion = ? WHERE id = ?', [importe, tipo_salario, observacion, mismo.id]);
+            salarioId = mismo.id;
+        } else {
+            if (anterior && (!anterior.fin || anterior.fin >= fecha_inicio)) {
+                await connection.query('UPDATE nomina_salarios SET fecha_fin = DATE_SUB(?, INTERVAL 1 DAY) WHERE id = ?', [fecha_inicio, anterior.id]);
+            }
+            const [resultado] = await connection.query(`INSERT INTO nomina_salarios
+                (empleado_id, salario, tipo_salario, fecha_inicio, fecha_fin, observacion, activo)
+                VALUES (?, ?, ?, ?, ?, ?, 1)`, [id, importe, tipo_salario, fecha_inicio, fin, observacion]);
+            salarioId = resultado.insertId;
+        }
+        await connection.commit();
+        res.status(mismo ? 200 : 201).json({ ok: true, id: salarioId, mensaje: 'Salario guardado correctamente.' });
+    } catch (error) {
+        if (connection) await connection.rollback().catch(() => {});
+        console.error('Error guardando salario individual:', error);
+        res.status(500).json({ ok: false, mensaje: 'No fue posible guardar el salario.' });
+    } finally {
+        if (connection) connection.release();
+    }
+});
 
 module.exports = router;

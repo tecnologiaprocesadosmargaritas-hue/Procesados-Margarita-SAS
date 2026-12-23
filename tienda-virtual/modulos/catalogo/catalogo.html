@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="same-origin">
+
+    <title>Catálogo Comercial | Procesados Margarita S.A.S.</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style1.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/tienda-recursos/compartidos/css/comercial-base.css">
+    <link rel="stylesheet" href="/tienda-recursos/modulos/catalogo/catalogo.css">
+</head>
+
+<body data-pagina="comercial-catalogo" class="comercial-body">
+
+    <div id="sidebarContainer"></div>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <main id="contenidoComercial" class="comercial-main">
+
+        <!-- CABECERA ERP -->
+
+        <header class="comercial-top">
+            <button id="btnOpenSidebar" type="button"
+                    aria-label="Abrir o cerrar menú lateral" aria-controls="sidebarContainer">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+
+            <nav aria-label="Ubicación">
+                <a href="/comercial">Gestión Comercial</a>
+                / Catálogo
+            </nav>
+        </header>
+
+        <!-- PRESENTACIÓN -->
+
+        <section class="catalogo-hero" aria-labelledby="catalogoTitulo">
+
+            <div class="catalogo-hero-contenido">
+                <div>
+                    <h1 id="catalogoTitulo">Catálogo Comercial</h1>
+                    <p>Administra los artículos, sus presentaciones,
+                        imágenes y condiciones de precio.</p>
+                </div>
+
+                <div class="catalogo-acciones">
+                    <a href="/tienda" target="_blank"
+                       rel="noopener noreferrer"
+                       class="catalogo-boton catalogo-boton-secundario">
+                        <i class="fas fa-store" aria-hidden="true"></i>
+                        Ver tienda virtual
+                    </a>
+
+                    <button id="catalogoActualizar" type="button"
+                            class="catalogo-boton" disabled>
+                        <i class="fas fa-arrows-rotate" aria-hidden="true"></i>
+                        Actualizar
+                    </button>
+                </div>
+            </div>
+
+            <p id="catalogoMensaje" role="status" aria-live="polite">
+                Cargando catálogo comercial...
+            </p>
+        </section>
+
+        <div id="catalogoContenido" hidden>
+
+            <p id="catalogoOpcionesMensaje" role="status"
+               class="catalogo-mensaje" hidden></p>
+
+            <!-- NAVEGACIÓN INTERNA -->
+
+            <nav id="catalogoNavegacion"
+                 class="catalogo-navegacion"
+                 aria-label="Secciones del catálogo">
+
+                <button type="button" data-vista="PRODUCTO"
+                        aria-controls="catalogoPanelArticulos"
+                        aria-pressed="true">
+                    <i class="fas fa-boxes-stacked" aria-hidden="true"></i>
+                    Productos
+                </button>
+
+                <button type="button" data-vista="MATERIAL"
+                        aria-controls="catalogoPanelArticulos"
+                        aria-pressed="false">
+                    <i class="fas fa-recycle" aria-hidden="true"></i>
+                    Materiales
+                </button>
+
+                <button type="button" data-vista="CATEGORIAS"
+                        aria-controls="catalogoPanelCategorias"
+                        aria-pressed="false">
+                    <i class="fas fa-folder-tree" aria-hidden="true"></i>
+                    Categorías
+                </button>
+
+                <button type="button" data-vista="PRECIOS"
+                        aria-controls="catalogoPanelPrecios"
+                        aria-pressed="false">
+                    <i class="fas fa-tags" aria-hidden="true"></i>
+                    Precios
+                </button>
+
+                <button type="button" data-vista="EXCEL"
+                        aria-controls="catalogoPanelExcel"
+                        aria-pressed="false">
+                    <i class="fas fa-file-excel" aria-hidden="true"></i>
+                    Excel
+                </button>
+
+            </nav>
+
+            <!-- =================================================
+                 PRODUCTOS Y MATERIALES
+                 ================================================= -->
+
+            <section id="catalogoPanelArticulos"
+                     class="catalogo-seccion"
+                     aria-labelledby="catalogoArticulosTitulo">
+
+                <div class="catalogo-seccion-cabecera">
+                    <div>
+                        <h2 id="catalogoArticulosTitulo">Productos</h2>
+                        <p id="catalogoArticulosTotal">Sin consulta realizada.</p>
+                    </div>
+
+                    <button id="catalogoArticuloNuevo" type="button"
+                            class="catalogo-boton">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                        Nuevo artículo
+                    </button>
+                </div>
+
+                <form id="catalogoArticulosFiltros"
+                      class="catalogo-filtros"
+                      autocomplete="off">
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoArticuloBuscar">Buscar</label>
+                        <input id="catalogoArticuloBuscar"
+                               name="buscar" type="search"
+                               maxlength="150"
+                               placeholder="Nombre o código">
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoArticuloFiltroCategoria">
+                            Categoría
+                        </label>
+                        <select id="catalogoArticuloFiltroCategoria"
+                                name="categoria_id">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoArticuloFiltroActivo">
+                            Estado
+                        </label>
+                        <select id="catalogoArticuloFiltroActivo" name="activo">
+                            <option value="">Todos</option>
+                            <option value="1">Activos</option>
+                            <option value="0">Inactivos</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoArticuloFiltroVisible">
+                            Visibilidad
+                        </label>
+                        <select id="catalogoArticuloFiltroVisible" name="visible">
+                            <option value="">Todas</option>
+                            <option value="1">Publicados</option>
+                            <option value="0">No publicados</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoArticuloLimite">
+                            Registros por página
+                        </label>
+                        <select id="catalogoArticuloLimite" name="limite">
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-acciones">
+                        <button type="submit" class="catalogo-boton">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                            Consultar
+                        </button>
+
+                        <button id="catalogoArticuloLimpiar"
+                                type="button"
+                                class="catalogo-boton catalogo-boton-secundario">
+                            Limpiar
+                        </button>
+                    </div>
+                </form>
+
+                <p id="catalogoArticulosMensaje"
+                   class="catalogo-mensaje" role="status" hidden></p>
+
+                <div class="comercial-tabla-contenedor" tabindex="0" role="region" aria-label="Artículos del catálogo">
+                    <table aria-label="Artículos del catálogo">
+                        <thead>
+                            <tr>
+                                <th scope="col">Imagen</th>
+                                <th scope="col">Código</th>
+                                <th scope="col">Nombre</th>
+                                <th scope="col">Categoría</th>
+                                <th scope="col">Unidad</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Visibilidad</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="catalogoArticulosFilas"></tbody>
+                    </table>
+                </div>
+
+                <nav id="catalogoArticulosPaginacion"
+                     class="catalogo-paginacion"
+                     aria-label="Paginación de artículos">
+                </nav>
+
+                <!-- FICHA INDIVIDUAL -->
+
+                <section id="catalogoFicha"
+                         class="catalogo-ficha"
+                         aria-labelledby="catalogoFichaTitulo"
+                         hidden>
+
+                    <div class="catalogo-seccion-cabecera">
+                        <div>
+                            <h3 id="catalogoFichaTitulo">Ficha del artículo</h3>
+                            <p id="catalogoFichaResumen"></p>
+                        </div>
+
+                        <div class="catalogo-acciones">
+                            <button id="catalogoFichaEditar" type="button"
+                                    class="catalogo-boton">
+                                <i class="fas fa-pen" aria-hidden="true"></i>
+                                Editar
+                            </button>
+
+                            <button id="catalogoFichaPrecios" type="button"
+                                    class="catalogo-boton catalogo-boton-secundario">
+                                <i class="fas fa-tags" aria-hidden="true"></i>
+                                Precios
+                            </button>
+
+                            <button id="catalogoFichaCerrar" type="button"
+                                    class="catalogo-boton catalogo-boton-secundario">
+                                Cerrar ficha
+                            </button>
+                        </div>
+                    </div>
+
+                    <dl id="catalogoFichaDatos"
+                        class="catalogo-ficha-datos">
+                    </dl>
+
+                    <!-- VARIANTES -->
+
+                    <section id="catalogoVariantes"
+                             class="catalogo-subseccion"
+                             aria-labelledby="catalogoVariantesTitulo">
+
+                        <div class="catalogo-seccion-cabecera">
+                            <h3 id="catalogoVariantesTitulo">Variantes</h3>
+
+                            <button id="catalogoVarianteNueva" type="button"
+                                    class="catalogo-boton">
+                                <i class="fas fa-plus" aria-hidden="true"></i>
+                                Nueva variante
+                            </button>
+                        </div>
+
+                        <p id="catalogoVariantesMensaje"
+                           class="catalogo-mensaje" role="status" hidden></p>
+
+                        <div class="comercial-tabla-contenedor" tabindex="0" role="region" aria-label="Variantes del artículo">
+                            <table aria-label="Variantes del artículo">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Código</th>
+                                        <th scope="col">Nombre</th>
+                                        <th scope="col">Color</th>
+                                        <th scope="col">Tamaño</th>
+                                        <th scope="col">Presentación</th>
+                                        <th scope="col">Unidad</th>
+                                        <th scope="col">Cantidad presentación</th>
+                                        <th scope="col">Estado</th>
+                                        <th scope="col">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="catalogoVariantesFilas"></tbody>
+                            </table>
+                        </div>
+
+                        <nav id="catalogoVariantesPaginacion"
+                             class="catalogo-paginacion"
+                             aria-label="Paginación de variantes">
+                        </nav>
+                    </section>
+
+                    <!-- IMÁGENES -->
+
+                    <section id="catalogoImagenes"
+                             class="catalogo-subseccion"
+                             aria-labelledby="catalogoImagenesTitulo">
+
+                        <div class="catalogo-seccion-cabecera">
+                            <div>
+                                <h3 id="catalogoImagenesTitulo">Imágenes</h3>
+                                <p id="catalogoImagenesObjetivo"></p>
+                            </div>
+
+                            <div class="catalogo-acciones">
+                                <button id="catalogoImagenesEnArticulo"
+                                        type="button"
+                                        class="catalogo-boton catalogo-boton-secundario"
+                                        hidden>
+                                    Ver imágenes del artículo
+                                </button>
+
+                                <button id="catalogoImagenNueva" type="button"
+                                        class="catalogo-boton">
+                                    <i class="fas fa-image" aria-hidden="true"></i>
+                                    Agregar imagen
+                                </button>
+                            </div>
+                        </div>
+
+                        <p id="catalogoImagenesMensaje"
+                           class="catalogo-mensaje" role="status" hidden></p>
+
+                        <div id="catalogoImagenesLista"
+                             class="catalogo-imagenes-grid">
+                        </div>
+
+                    </section>
+                </section>
+            </section>
+
+            <!-- =================================================
+                 CATEGORÍAS
+                 ================================================= -->
+
+            <section id="catalogoPanelCategorias"
+                     class="catalogo-seccion"
+                     aria-labelledby="catalogoCategoriasTitulo"
+                     hidden>
+
+                <div class="catalogo-seccion-cabecera">
+                    <div>
+                        <h2 id="catalogoCategoriasTitulo">Categorías</h2>
+                        <p id="catalogoCategoriasTotal"></p>
+                    </div>
+
+                    <button id="catalogoCategoriaNueva" type="button"
+                            class="catalogo-boton">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                        Nueva categoría
+                    </button>
+                </div>
+
+                <form id="catalogoCategoriasFiltros" class="catalogo-filtros" autocomplete="off">
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoCategoriaBuscar">Buscar</label>
+                        <input id="catalogoCategoriaBuscar"
+                               name="buscar" type="search" maxlength="150">
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoCategoriaFiltroTipo">Tipo</label>
+                        <select id="catalogoCategoriaFiltroTipo" name="tipo">
+                            <option value="">Todos</option>
+                            <option value="PRODUCTO">Producto</option>
+                            <option value="MATERIAL">Material</option>
+                            <option value="AMBOS">Ambos</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoCategoriaFiltroActivo">Estado</label>
+                        <select id="catalogoCategoriaFiltroActivo" name="activo">
+                            <option value="">Todos</option>
+                            <option value="1">Activas</option>
+                            <option value="0">Inactivas</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoCategoriaLimite">Registros por página</label>
+                        <select id="catalogoCategoriaLimite" name="limite">
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-acciones">
+                        <button type="submit" class="catalogo-boton">
+                            Consultar
+                        </button>
+                        <button id="catalogoCategoriaLimpiar"
+                                type="button"
+                                class="catalogo-boton catalogo-boton-secundario">
+                            Limpiar
+                        </button>
+                    </div>
+                </form>
+
+                <p id="catalogoCategoriasMensaje"
+                   class="catalogo-mensaje" role="status" hidden></p>
+
+                <div class="comercial-tabla-contenedor" tabindex="0" role="region" aria-label="Categorías comerciales">
+                    <table aria-label="Categorías comerciales">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Nombre</th>
+                                <th scope="col">Descripción</th>
+                                <th scope="col">Tipo</th>
+                                <th scope="col">Orden</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="catalogoCategoriasFilas"></tbody>
+                    </table>
+                </div>
+
+                <nav id="catalogoCategoriasPaginacion"
+                     class="catalogo-paginacion"
+                     aria-label="Paginación de categorías">
+                </nav>
+            </section>
+
+            <!-- =================================================
+                 PRECIOS
+                 ================================================= -->
+
+            <section id="catalogoPanelPrecios"
+                     class="catalogo-seccion"
+                     aria-labelledby="catalogoPreciosTitulo"
+                     hidden>
+
+                <div class="catalogo-seccion-cabecera">
+                    <div>
+                        <h2 id="catalogoPreciosTitulo">Precios por artículo</h2>
+                        <p id="catalogoPreciosTotal"></p>
+                    </div>
+
+                    <button id="catalogoPrecioNuevo" type="button"
+                            class="catalogo-boton">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                        Nuevo precio
+                    </button>
+                </div>
+
+                <div class="catalogo-contexto">
+                    <p id="catalogoPrecioObjetivo">
+                        Consultando todos los artículos.
+                    </p>
+
+                    <div class="catalogo-acciones">
+                        <button id="catalogoPrecioSeleccionar"
+                                type="button"
+                                class="catalogo-boton catalogo-boton-secundario">
+                            Seleccionar artículo
+                        </button>
+
+                        <button id="catalogoPrecioQuitarObjetivo"
+                                type="button"
+                                class="catalogo-boton catalogo-boton-secundario"
+                                hidden>
+                            Ver todos
+                        </button>
+                    </div>
+                </div>
+
+                <form id="catalogoPreciosFiltros"
+                      class="catalogo-filtros" autocomplete="off">
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioFiltroTipo">Tipo de precio</label>
+                        <select id="catalogoPrecioFiltroTipo" name="tipo_precio">
+                            <option value="">Todos</option>
+                            <option value="VENTA">Venta</option>
+                            <option value="COMPRA">Compra</option>
+                            <option value="SERVICIO">Servicio</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioFiltroModalidad">Modalidad</label>
+                        <select id="catalogoPrecioFiltroModalidad" name="modalidad">
+                            <option value="">Todas</option>
+                            <option value="UNITARIO">Unitario</option>
+                            <option value="LOTE">Lote</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioFiltroActivo">Estado</label>
+                        <select id="catalogoPrecioFiltroActivo" name="activo">
+                            <option value="">Todos</option>
+                            <option value="1">Activos</option>
+                            <option value="0">Inactivos</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioFiltroVigente">Vigencia</label>
+                        <select id="catalogoPrecioFiltroVigente" name="vigente">
+                            <option value="">Todas</option>
+                            <option value="1">Vigentes</option>
+                            <option value="0">No vigentes</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioLimite">Registros por página</label>
+                        <select id="catalogoPrecioLimite" name="limite">
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-acciones">
+                        <button type="submit" class="catalogo-boton">
+                            Consultar
+                        </button>
+
+                        <button id="catalogoPrecioLimpiar"
+                                type="button"
+                                class="catalogo-boton catalogo-boton-secundario">
+                            Limpiar filtros
+                        </button>
+                    </div>
+                </form>
+
+                <p class="catalogo-nota">
+                    Los precios unitarios y mayoristas se agrupan por artículo y tipo de precio. Abre Ver para consultar importes, cantidades, vigencias y acciones de cada registro.
+                </p>
+
+                <p id="catalogoPreciosMensaje"
+                   class="catalogo-mensaje" role="status" hidden></p>
+
+                <div class="comercial-tabla-contenedor" tabindex="0" role="region" aria-label="Historial administrativo de precios">
+                    <table aria-label="Historial administrativo de precios">
+                        <thead>
+                            <tr>
+                                <th scope="col">Artículo</th>
+                                <th scope="col">Tipo</th>
+                                <th scope="col">Unitario vigente (COP)</th>
+                                <th scope="col">Mayorista vigente (COP)</th>
+                                <th scope="col">Historial</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="catalogoPreciosFilas"></tbody>
+                    </table>
+                </div>
+
+                <nav id="catalogoPreciosPaginacion"
+                     class="catalogo-paginacion"
+                     aria-label="Paginación de precios">
+                </nav>
+            </section>
+
+            <!-- =================================================
+                 EXCEL
+                 ================================================= -->
+
+            <section id="catalogoPanelExcel"
+                     class="catalogo-seccion"
+                     aria-labelledby="catalogoExcelTitulo"
+                     hidden>
+
+                <div class="catalogo-seccion-cabecera">
+                    <h2 id="catalogoExcelTitulo">
+                        Importar y exportar Excel
+                    </h2>
+
+                    <button id="catalogoExcelExportar"
+                            type="button" class="catalogo-boton">
+                        <i class="fas fa-file-export" aria-hidden="true"></i>
+                        Exportar catálogo
+                    </button>
+                </div>
+
+                <p class="catalogo-nota">
+                    La importación permite crear, actualizar u omitir
+                    cada fila individualmente.
+                    Los precios no se importan automáticamente.
+                </p>
+
+                <form id="catalogoExcelFormulario"
+                      class="catalogo-filtros"
+                      enctype="multipart/form-data" autocomplete="off" method="post">
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoExcelTipo">Tipo de catálogo</label>
+                        <select id="catalogoExcelTipo" name="tipo" required>
+                            <option value="PRODUCTO">Productos</option>
+                            <option value="MATERIAL">Materiales</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoExcelArchivo">Archivo Excel</label>
+
+                        <input id="catalogoExcelArchivo"
+                               name="archivo"
+                               type="file"
+                               accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                               aria-describedby="catalogoExcelArchivoNota"
+                               required>
+
+                        <small id="catalogoExcelArchivoNota">
+                            Formato XLSX. Máximo 5 MB y 5.000 filas.
+                        </small>
+                    </div>
+
+                    <div class="catalogo-acciones">
+                        <button id="catalogoExcelPrevisualizar"
+                                type="submit" class="catalogo-boton">
+                            <i class="fas fa-file-circle-check" aria-hidden="true"></i>
+                            Revisar archivo
+                        </button>
+                        <button id="catalogoExcelLimpiar"
+                                type="button"
+                                class="catalogo-boton catalogo-boton-secundario">
+                            Limpiar
+                        </button>
+                    </div>
+                </form>
+
+                <p id="catalogoExcelMensaje"
+                   class="catalogo-mensaje" role="status" hidden></p>
+
+                <section id="catalogoExcelRevision"
+                         class="catalogo-subseccion"
+                         aria-labelledby="catalogoExcelRevisionTitulo"
+                         hidden>
+
+                    <h3 id="catalogoExcelRevisionTitulo">
+                        Previsualización de importación
+                    </h3>
+
+                    <div id="catalogoExcelResumen"
+                         class="catalogo-resumen">
+                    </div>
+
+                    <section id="catalogoExcelErrores"
+                             class="catalogo-incidencias"
+                             hidden>
+                        <h4>Errores que debes corregir</h4>
+                        <ul id="catalogoExcelErroresLista"></ul>
+                    </section>
+
+                    <section id="catalogoExcelAdvertencias"
+                             class="catalogo-incidencias"
+                             hidden>
+                        <h4>Advertencias de importación</h4>
+                        <ul id="catalogoExcelAdvertenciasLista"></ul>
+                    </section>
+
+                    <div class="catalogo-acciones">
+                        <button id="catalogoExcelMarcarCrear"
+                                type="button"
+                                class="catalogo-boton catalogo-boton-secundario">
+                            Marcar filas para crear
+                        </button>
+
+                        <button id="catalogoExcelMarcarOmitir"
+                                type="button"
+                                class="catalogo-boton catalogo-boton-secundario">
+                            Omitir todas
+                        </button>
+                    </div>
+
+                    <div class="comercial-tabla-contenedor" tabindex="0" role="region" aria-label="Revisión de filas de Excel">
+                        <table aria-label="Revisión de filas de Excel">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Fila</th>
+                                    <th scope="col">Código</th>
+                                    <th scope="col">Nombre</th>
+                                    <th scope="col">Características</th>
+                                    <th scope="col">Unidad</th>
+                                    <th scope="col">Acción</th>
+                                    <th scope="col">Registro existente</th>
+                                    <th scope="col">Confirmación de código repetido</th>
+                                </tr>
+                            </thead>
+                            <tbody id="catalogoExcelFilas"></tbody>
+                        </table>
+                    </div>
+
+                    <label id="catalogoExcelAceptarAdvertencias"
+                           class="catalogo-check" hidden>
+                        <input id="catalogoExcelConfirmarAdvertencias"
+                               type="checkbox"
+                               name="confirmar_advertencias">
+                        He revisado las advertencias de importación.
+                    </label>
+
+                    <div class="catalogo-acciones">
+                        <button id="catalogoExcelConfirmar"
+                                type="button"
+                                class="catalogo-boton"
+                                disabled>
+                            <i class="fas fa-file-import" aria-hidden="true"></i>
+                            Confirmar importación
+                        </button>
+                    </div>
+                </section>
+            </section>
+        </div>
+
+        <!-- =================================================
+             FORMULARIO DE ARTÍCULOS
+             ================================================= -->
+
+        <dialog id="catalogoArticuloDialogo"
+                class="catalogo-dialogo"
+                aria-labelledby="catalogoArticuloDialogoTitulo">
+
+            <header class="catalogo-dialogo-cabecera">
+                <h2 id="catalogoArticuloDialogoTitulo">Artículo</h2>
+
+                <button type="button"
+                        data-catalogo-cerrar
+                        aria-label="Cerrar formulario">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <form id="catalogoArticuloFormulario"
+                  class="catalogo-formulario"
+                  autocomplete="off" method="post">
+
+                <input type="hidden" name="id">
+                <input type="hidden" name="version">
+                <input type="hidden" name="tipo">
+
+                <div class="catalogo-articulo-cuerpo catalogo-campo-completo">
+
+                <div class="catalogo-formulario-grid">
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoArticuloCodigo">Código comercial</label>
+                        <input id="catalogoArticuloCodigo"
+                               name="codigo" type="text" maxlength="80">
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoArticuloNombre">Nombre *</label>
+                        <input id="catalogoArticuloNombre"
+                               name="nombre" type="text"
+                               maxlength="150" required>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoArticuloCategoria">Categoría</label>
+                        <select id="catalogoArticuloCategoria" name="categoria_id">
+                            <option value="">Sin categoría</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoArticuloUnidad">Unidad de medida *</label>
+                        <select id="catalogoArticuloUnidad" name="unidad" required>
+                            <option value="">Seleccionar unidad</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo catalogo-campo-completo">
+                        <label for="catalogoArticuloDescripcion">Descripción</label>
+
+                        <textarea id="catalogoArticuloDescripcion"
+                                  name="descripcion"
+                                  maxlength="16000"
+                                  rows="4"></textarea>
+                    </div>
+                </div>
+
+                <fieldset id="catalogoArticuloImagenCampos"
+                          class="catalogo-articulo-imagen" hidden disabled>
+                    <legend>Fotografía del artículo <span class="catalogo-opcional">(opcional)</span></legend>
+                    <div class="catalogo-articulo-imagen-grid">
+                        <div class="catalogo-articulo-imagen-seleccion">
+                            <div id="catalogoArticuloImagenVacia" class="catalogo-articulo-imagen-vacia">
+                                <i class="fas fa-image" aria-hidden="true"></i>
+                                <span>Sin fotografía seleccionada</span>
+                            </div>
+                            <figure id="catalogoArticuloImagenPrevisualizacion"
+                                    class="catalogo-imagen-preview catalogo-articulo-imagen-preview" hidden>
+                                <img id="catalogoArticuloImagenPreview"
+                                     alt="Previsualización de la fotografía seleccionada">
+                            </figure>
+                        </div>
+                        <div class="catalogo-articulo-imagen-controles">
+                            <div class="catalogo-campo">
+                                <label id="catalogoArticuloImagenEtiqueta" for="catalogoArticuloImagenArchivo">Seleccionar fotografía</label>
+                                <input id="catalogoArticuloImagenArchivo" name="archivo"
+                                       type="file" accept="image/jpeg,image/png,image/webp"
+                                       aria-describedby="catalogoArticuloImagenNota"
+                                       disabled>
+                                <small id="catalogoArticuloImagenNota">
+                                    JPEG, PNG o WebP. Máximo 5 MB. Se registrará como imagen principal. En edición, si no eliges un archivo, se conserva la fotografía actual.
+                                </small>
+                            </div>
+                            <p id="catalogoArticuloImagenNombre" class="catalogo-nota"
+                               role="status" aria-live="polite" hidden></p>
+                            <div class="catalogo-campo">
+                                <label for="catalogoArticuloImagenAlt">Texto alternativo (opcional)</label>
+                                <input id="catalogoArticuloImagenAlt" name="texto_alt"
+                                       type="text" maxlength="255"
+                                       placeholder="Describe brevemente la fotografía"
+                                       disabled>
+                            </div>
+                            <button id="catalogoArticuloImagenQuitar" type="button"
+                                    class="catalogo-boton catalogo-boton-secundario" hidden disabled>
+                                <i class="fas fa-trash" aria-hidden="true"></i>
+                                Descartar selección
+                            </button>
+                            <p id="catalogoArticuloImagenError" class="catalogo-mensaje"
+                               role="alert" hidden></p>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset id="catalogoArticuloMaterialCampos" hidden disabled>
+
+                    <legend>Características del material</legend>
+
+                    <div class="catalogo-formulario-grid">
+
+                        <div class="catalogo-campo">
+                            <label for="catalogoMaterialTipo">Tipo de material</label>
+                            <input id="catalogoMaterialTipo"
+                                   type="text" name="tipo_material" maxlength="100">
+                        </div>
+
+                        <div class="catalogo-campo">
+                            <label for="catalogoMaterialProceso">Proceso</label>
+                            <input id="catalogoMaterialProceso"
+                                   type="text" name="proceso" maxlength="100">
+                        </div>
+
+                        <div class="catalogo-campo">
+                            <label for="catalogoMaterialColor">Color</label>
+                            <input id="catalogoMaterialColor"
+                                   type="text" name="color" maxlength="100">
+                        </div>
+
+                        <div class="catalogo-campo">
+                            <label for="catalogoMaterialReferencia">Referencia</label>
+                            <input id="catalogoMaterialReferencia"
+                                   type="text" name="referencia" maxlength="255">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Estado comercial</legend>
+
+                    <label class="catalogo-check">
+                        <input id="catalogoArticuloActivo"
+                               type="checkbox" name="activo" checked>
+                        Artículo activo
+                    </label>
+
+                    <label class="catalogo-check">
+                        <input id="catalogoArticuloVisible"
+                               type="checkbox" name="visible" disabled>
+                        Visible en la tienda virtual
+                    </label>
+
+                    <p class="catalogo-nota">
+                        Los artículos nuevos se guardan sin publicar. Podrás revisar su fotografía y condiciones comerciales antes de hacerlos visibles.
+                    </p>
+                </fieldset>
+
+                </div>
+
+                <p id="catalogoArticuloError"
+                   class="catalogo-mensaje" role="alert" hidden></p>
+
+                <footer class="catalogo-dialogo-acciones">
+                    <button type="button" data-catalogo-cerrar
+                            class="catalogo-boton catalogo-boton-secundario">
+                        Cancelar
+                    </button>
+
+                    <button id="catalogoArticuloGuardar" type="submit" class="catalogo-boton">
+                        <i class="fas fa-floppy-disk" aria-hidden="true"></i>
+                        Guardar artículo
+                    </button>
+                </footer>
+            </form>
+        </dialog>
+
+        <!-- =================================================
+             FORMULARIO DE CATEGORÍAS
+             ================================================= -->
+
+        <dialog id="catalogoCategoriaDialogo"
+                class="catalogo-dialogo"
+                aria-labelledby="catalogoCategoriaDialogoTitulo">
+
+            <header class="catalogo-dialogo-cabecera">
+                <h2 id="catalogoCategoriaDialogoTitulo">Categoría</h2>
+
+                <button type="button" data-catalogo-cerrar
+                        aria-label="Cerrar formulario">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <form id="catalogoCategoriaFormulario"
+                  class="catalogo-formulario" autocomplete="off" method="post">
+
+                <input type="hidden" name="id">
+                <input type="hidden" name="version">
+
+                <div class="catalogo-formulario-grid">
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoCategoriaNombre">Nombre *</label>
+                        <input id="catalogoCategoriaNombre"
+                               name="nombre" maxlength="150" required>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoCategoriaTipo">Tipo *</label>
+                        <select id="catalogoCategoriaTipo" name="tipo" required>
+                            <option value="PRODUCTO">Producto</option>
+                            <option value="MATERIAL">Material</option>
+                            <option value="AMBOS">Ambos</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoCategoriaOrden">Orden</label>
+                        <input id="catalogoCategoriaOrden"
+                               type="number" name="orden"
+                               min="0" max="2147483647" step="1" value="0">
+                    </div>
+
+                    <div class="catalogo-campo catalogo-campo-completo">
+                        <label for="catalogoCategoriaDescripcion">Descripción</label>
+                        <textarea id="catalogoCategoriaDescripcion"
+                                  name="descripcion"
+                                  rows="4" maxlength="16000"></textarea>
+                    </div>
+                </div>
+
+                <label class="catalogo-check">
+                    <input id="catalogoCategoriaActivo"
+                           type="checkbox" name="activo" checked>
+                    Categoría activa
+                </label>
+
+                <p id="catalogoCategoriaError"
+                   class="catalogo-mensaje" role="alert" hidden></p>
+
+                <footer class="catalogo-dialogo-acciones">
+                    <button type="button" data-catalogo-cerrar
+                            class="catalogo-boton catalogo-boton-secundario">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="catalogo-boton">
+                        Guardar categoría
+                    </button>
+                </footer>
+            </form>
+        </dialog>
+
+        <!-- =================================================
+             FORMULARIO DE VARIANTES
+             ================================================= -->
+
+        <dialog id="catalogoVarianteDialogo"
+                class="catalogo-dialogo"
+                aria-labelledby="catalogoVarianteDialogoTitulo">
+
+            <header class="catalogo-dialogo-cabecera">
+                <h2 id="catalogoVarianteDialogoTitulo">Variante</h2>
+
+                <button type="button" data-catalogo-cerrar
+                        aria-label="Cerrar formulario">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <form id="catalogoVarianteFormulario"
+                  class="catalogo-formulario" autocomplete="off" method="post">
+
+                <input type="hidden" name="id">
+                <input type="hidden" name="version">
+                <input type="hidden" name="tipo">
+                <input type="hidden" name="articulo_id">
+
+                <p id="catalogoVariantePadre" class="catalogo-contexto"></p>
+
+                <div class="catalogo-formulario-grid">
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoVarianteCodigo">Código</label>
+                        <input id="catalogoVarianteCodigo"
+                               name="codigo" maxlength="80">
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoVarianteNombre">Nombre *</label>
+                        <input id="catalogoVarianteNombre"
+                               name="nombre" maxlength="150" required>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoVarianteColor">Color</label>
+                        <input id="catalogoVarianteColor"
+                               name="color" maxlength="100">
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoVarianteTamano">Tamaño</label>
+                        <input id="catalogoVarianteTamano"
+                               name="tamano" maxlength="80">
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoVariantePresentacion">Presentación</label>
+                        <input id="catalogoVariantePresentacion"
+                               name="presentacion" maxlength="100">
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoVarianteUnidad">Unidad</label>
+                        <select id="catalogoVarianteUnidad" name="unidad">
+                            <option value="">Heredar unidad del artículo</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoVarianteCantidad">
+                            Cantidad de presentación *
+                        </label>
+                        <input id="catalogoVarianteCantidad"
+                               name="cantidad_presentacion"
+                               type="text"
+                               inputmode="decimal"
+                               pattern="[0-9]{1,12}([.,][0-9]{1,3})?" maxlength="16"
+                               value="1.000"
+                               required>
+                    </div>
+                </div>
+
+                <label class="catalogo-check">
+                    <input id="catalogoVarianteActivo"
+                           type="checkbox" name="activo" checked>
+                    Variante activa
+                </label>
+
+                <p id="catalogoVarianteError"
+                   class="catalogo-mensaje" role="alert" hidden></p>
+
+                <footer class="catalogo-dialogo-acciones">
+                    <button type="button" data-catalogo-cerrar
+                            class="catalogo-boton catalogo-boton-secundario">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="catalogo-boton">
+                        Guardar variante
+                    </button>
+                </footer>
+            </form>
+        </dialog>
+
+        <!-- =================================================
+             FORMULARIO DE PRECIO
+             ================================================= -->
+
+        <dialog id="catalogoPrecioDialogo"
+                class="catalogo-dialogo"
+                aria-labelledby="catalogoPrecioDialogoTitulo">
+
+            <header class="catalogo-dialogo-cabecera">
+                <h2 id="catalogoPrecioDialogoTitulo">Registrar precio</h2>
+
+                <button type="button" data-catalogo-cerrar
+                        aria-label="Cerrar formulario">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <form id="catalogoPrecioFormulario"
+                  class="catalogo-formulario" autocomplete="off" method="post">
+
+                <input type="hidden" name="tipo">
+                <input type="hidden" name="articulo_id">
+                <input type="hidden" name="reemplazar_id">
+                <input type="hidden" name="reemplazar_version">
+
+                <p id="catalogoPrecioFormularioObjetivo"
+                   class="catalogo-contexto"></p>
+
+                <div id="catalogoPrecioReemplazo"
+                     class="catalogo-contexto" hidden>
+
+                    <p id="catalogoPrecioReemplazoTexto"></p>
+
+                    <button id="catalogoPrecioReemplazoQuitar"
+                            type="button"
+                            class="catalogo-boton catalogo-boton-secundario">
+                        Quitar reemplazo seleccionado
+                    </button>
+                </div>
+
+                <div class="catalogo-formulario-grid">
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioTipo">Tipo de precio *</label>
+
+                        <select id="catalogoPrecioTipo" name="tipo_precio" required>
+                            <option value="VENTA">Venta</option>
+                            <option value="COMPRA">Compra</option>
+                            <option value="SERVICIO">Servicio</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioModalidad">Modalidad *</label>
+
+                        <select id="catalogoPrecioModalidad"
+                                name="modalidad" required>
+                            <option value="UNITARIO">Unitario</option>
+                            <option value="LOTE">Mayorista (lote)</option>
+                            <option value="AMBOS">Unitario y mayorista</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioCantidad">Cantidad base *</label>
+                        <input id="catalogoPrecioCantidad"
+                               name="cantidad_base"
+                               type="text"
+                               inputmode="decimal"
+                               pattern="[0-9]{1,12}([.,][0-9]{1,3})?" maxlength="16"
+                               value="1.000"
+                               required>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label id="catalogoPrecioValorEtiqueta" for="catalogoPrecioValor">Valor por cantidad base *</label>
+                        <input id="catalogoPrecioValor"
+                               name="precio"
+                               type="text"
+                               inputmode="decimal"
+                               pattern="[0-9]{1,13}([.,][0-9]{1,2})?" maxlength="16"
+                               required>
+                    </div>
+
+                    <fieldset id="catalogoPrecioMayoristaCampos" class="catalogo-campo-completo catalogo-formulario-grid catalogo-precios-par" hidden disabled>
+                        <legend>Precio mayorista</legend>
+                        <div class="catalogo-campo">
+                            <label for="catalogoPrecioMayoristaCantidad">Unidades por lote *</label>
+                            <input id="catalogoPrecioMayoristaCantidad" name="mayorista_cantidad" type="text" inputmode="decimal" maxlength="16">
+                        </div>
+                        <div class="catalogo-campo">
+                            <label for="catalogoPrecioMayoristaValor">Valor total del lote *</label>
+                            <input id="catalogoPrecioMayoristaValor" name="mayorista_precio" type="text" inputmode="decimal" maxlength="16">
+                        </div>
+                        <small class="catalogo-campo-completo">Ambos precios comparten tipo, moneda, IVA y vigencia. Se guardan juntos o no se registra ninguno.</small>
+                    </fieldset>
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioMoneda">Moneda *</label>
+                        <input id="catalogoPrecioMoneda"
+                               name="moneda"
+                               minlength="3" maxlength="3"
+                               pattern="COP"
+                               value="COP" readonly required>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioIVA">Configuración de IVA</label>
+                        <select id="catalogoPrecioIVA" name="configuracion_iva">
+                            <option value="PENDIENTE">Pendiente de definir</option>
+                            <option value="INCLUIDO">IVA incluido en el precio</option>
+                            <option value="ADICIONAL">IVA no incluido en el precio</option>
+                        </select>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioPorcentajeIVA">
+                            Porcentaje de IVA
+                        </label>
+                        <input id="catalogoPrecioPorcentajeIVA"
+                               name="porcentaje_iva"
+                               type="text"
+                               inputmode="decimal"
+                               pattern="([0-9]{1,2}([.,][0-9]{1,2})?|100([.,]0{1,2})?)" maxlength="6"
+                               disabled>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioInicio">Inicio de vigencia</label>
+
+                        <input id="catalogoPrecioInicio"
+                               type="datetime-local"
+                               name="fecha_inicio" step="1" min="1000-01-01T00:00:00" max="9999-12-31T23:59:59" aria-describedby="catalogoPrecioInicioNota">
+
+                        <small id="catalogoPrecioInicioNota">Vacío: fecha y hora actual del servidor.</small>
+                    </div>
+
+                    <div class="catalogo-campo">
+                        <label for="catalogoPrecioFin">Fin de vigencia</label>
+                        <input id="catalogoPrecioFin"
+                               type="datetime-local"
+                               name="fecha_fin" step="1" min="1000-01-01T00:00:00" max="9999-12-31T23:59:59">
+                    </div>
+
+                    <div class="catalogo-campo catalogo-campo-completo">
+                        <label for="catalogoPrecioObservacion">Observación</label>
+                        <textarea id="catalogoPrecioObservacion"
+                                  name="observacion"
+                                  maxlength="500" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <p class="catalogo-nota">
+                    El porcentaje de IVA debe corresponder a la condición
+                    tributaria validada. No se asigna una tarifa automáticamente.
+                </p>
+
+                <p id="catalogoPrecioError"
+                   class="catalogo-mensaje" role="alert" hidden></p>
+
+                <footer class="catalogo-dialogo-acciones">
+                    <button type="button" data-catalogo-cerrar
+                            class="catalogo-boton catalogo-boton-secundario">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="catalogo-boton">
+                        Registrar precio
+                    </button>
+                </footer>
+            </form>
+        </dialog>
+
+        <!-- CIERRE DE VIGENCIA -->
+
+        <dialog id="catalogoPrecioCerrarDialogo"
+                class="catalogo-dialogo"
+                aria-labelledby="catalogoPrecioCerrarTitulo">
+
+            <header class="catalogo-dialogo-cabecera">
+                <h2 id="catalogoPrecioCerrarTitulo">Cerrar vigencia</h2>
+
+                <button type="button" data-catalogo-cerrar
+                        aria-label="Cerrar formulario">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <form id="catalogoPrecioCerrarFormulario"
+                  class="catalogo-formulario" autocomplete="off" method="post">
+
+                <input type="hidden" name="id">
+                <input type="hidden" name="version">
+
+                <p id="catalogoPrecioCerrarResumen"></p>
+
+                <div class="catalogo-campo">
+                    <label for="catalogoPrecioCerrarFecha">
+                        Fecha y hora de finalización
+                    </label>
+
+                    <input id="catalogoPrecioCerrarFecha"
+                           name="fecha_fin"
+                           type="datetime-local"
+                           step="1" min="1000-01-01T00:00:00" max="9999-12-31T23:59:59" aria-describedby="catalogoPrecioCerrarFechaNota">
+
+                    <small id="catalogoPrecioCerrarFechaNota">Deja vacío para solicitar el cierre inmediato.</small>
+                </div>
+
+                <p id="catalogoPrecioCerrarError"
+                   class="catalogo-mensaje" role="alert" hidden></p>
+
+                <footer class="catalogo-dialogo-acciones">
+                    <button type="button" data-catalogo-cerrar
+                            class="catalogo-boton catalogo-boton-secundario">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="catalogo-boton">
+                        Confirmar cierre
+                    </button>
+                </footer>
+            </form>
+        </dialog>
+
+        <!-- =================================================
+             CARGA DE IMÁGENES
+             ================================================= -->
+
+        <dialog id="catalogoImagenDialogo"
+                class="catalogo-dialogo"
+                aria-labelledby="catalogoImagenDialogoTitulo">
+
+            <header class="catalogo-dialogo-cabecera">
+                <h2 id="catalogoImagenDialogoTitulo">Agregar imagen</h2>
+
+                <button type="button" data-catalogo-cerrar
+                        aria-label="Cerrar formulario">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <form id="catalogoImagenFormulario"
+                  class="catalogo-formulario"
+                  enctype="multipart/form-data" autocomplete="off" method="post">
+
+                <input type="hidden" name="tipo">
+                <input type="hidden" name="articulo_id">
+                <input type="hidden" name="reemplazar_id">
+
+                <p id="catalogoImagenFormularioObjetivo"></p>
+
+                <div class="catalogo-campo">
+                    <label for="catalogoImagenArchivo">Imagen *</label>
+
+                    <input id="catalogoImagenArchivo"
+                           name="archivo" type="file"
+                           accept="image/jpeg,image/png,image/webp"
+                           required aria-describedby="catalogoImagenArchivoNota">
+
+                    <small id="catalogoImagenArchivoNota">JPEG, PNG o WebP. Máximo 5 MB.</small>
+                </div>
+
+                <div id="catalogoImagenPrevisualizacion"
+                     class="catalogo-imagen-preview" hidden>
+                    <img id="catalogoImagenPreview"
+                         alt="Previsualización de la imagen seleccionada">
+                </div>
+
+                <div class="catalogo-campo">
+                    <label for="catalogoImagenAlt">Texto alternativo</label>
+                    <input id="catalogoImagenAlt"
+                           name="texto_alt" maxlength="255">
+                </div>
+
+                <div class="catalogo-campo">
+                    <label for="catalogoImagenOrden">Orden</label>
+                    <input id="catalogoImagenOrden"
+                           name="orden" type="number"
+                           min="0" max="100000" step="1" value="0">
+                </div>
+
+                <label class="catalogo-check">
+                    <input id="catalogoImagenPrincipal"
+                           type="checkbox" name="principal">
+                    Establecer como imagen principal
+                </label>
+
+                <p id="catalogoImagenError"
+                   class="catalogo-mensaje" role="alert" hidden></p>
+
+                <footer class="catalogo-dialogo-acciones">
+                    <button type="button" data-catalogo-cerrar
+                            class="catalogo-boton catalogo-boton-secundario">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="catalogo-boton">
+                        Guardar imagen
+                    </button>
+                </footer>
+            </form>
+        </dialog>
+
+        <!-- EDICIÓN DE IMÁGENES -->
+
+        <dialog id="catalogoImagenEditarDialogo"
+                class="catalogo-dialogo"
+                aria-labelledby="catalogoImagenEditarTitulo">
+
+            <header class="catalogo-dialogo-cabecera">
+                <h2 id="catalogoImagenEditarTitulo">Editar imagen</h2>
+
+                <button type="button" data-catalogo-cerrar
+                        aria-label="Cerrar formulario">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <form id="catalogoImagenEditarFormulario"
+                  class="catalogo-formulario" autocomplete="off" method="post">
+
+                <input type="hidden" name="id">
+                <input type="hidden" name="tipo">
+                <input type="hidden" name="articulo_id">
+
+                <div class="catalogo-campo">
+                    <label for="catalogoImagenEditarAlt">Texto alternativo</label>
+                    <input id="catalogoImagenEditarAlt"
+                           name="texto_alt" maxlength="255">
+                </div>
+
+                <div class="catalogo-campo">
+                    <label for="catalogoImagenEditarOrden">Orden</label>
+                    <input id="catalogoImagenEditarOrden"
+                           name="orden" type="number"
+                           min="0" max="100000" step="1">
+                </div>
+
+                <label class="catalogo-check">
+                    <input id="catalogoImagenEditarPrincipal"
+                           type="checkbox" name="principal">
+                    Imagen principal
+                </label>
+
+                <label class="catalogo-check">
+                    <input id="catalogoImagenEditarActivo"
+                           type="checkbox" name="activo">
+                    Imagen activa
+                </label>
+
+                <p id="catalogoImagenEditarError"
+                   class="catalogo-mensaje" role="alert" hidden></p>
+
+                <footer class="catalogo-dialogo-acciones">
+                    <button type="button" data-catalogo-cerrar
+                            class="catalogo-boton catalogo-boton-secundario">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="catalogo-boton">
+                        Guardar cambios
+                    </button>
+                </footer>
+            </form>
+        </dialog>
+
+        <!-- =================================================
+             SELECTOR DE ARTÍCULOS EXISTENTES
+             ================================================= -->
+
+        <dialog id="catalogoSelectorDialogo"
+                class="catalogo-dialogo catalogo-dialogo-amplio"
+                aria-labelledby="catalogoSelectorTitulo">
+
+            <header class="catalogo-dialogo-cabecera">
+                <h2 id="catalogoSelectorTitulo">Seleccionar artículo</h2>
+
+                <button type="button" data-catalogo-cerrar
+                        aria-label="Cerrar selector">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <form id="catalogoSelectorFormulario"
+                  class="catalogo-filtros" autocomplete="off">
+
+                <div class="catalogo-campo">
+                    <label for="catalogoSelectorTipo">Tipo de artículo</label>
+                    <select id="catalogoSelectorTipo" name="tipo">
+                        <option value="PRODUCTO">Producto</option>
+                        <option value="MATERIAL">Material</option>
+                    </select>
+                </div>
+
+                <div class="catalogo-campo">
+                    <label for="catalogoSelectorBuscar">Buscar</label>
+                    <input id="catalogoSelectorBuscar"
+                           name="buscar" type="search"
+                           maxlength="150"
+                           placeholder="Código o nombre">
+                </div>
+
+                <div class="catalogo-acciones">
+                    <button type="submit" class="catalogo-boton">
+                        Buscar
+                    </button>
+                </div>
+            </form>
+
+            <p id="catalogoSelectorMensaje"
+               class="catalogo-mensaje" role="status" hidden></p>
+
+            <div class="comercial-tabla-contenedor" tabindex="0" role="region" aria-label="Seleccionar registro existente">
+                <table aria-label="Seleccionar registro existente">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Código</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Unidad</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Seleccionar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="catalogoSelectorFilas"></tbody>
+                </table>
+            </div>
+
+            <nav id="catalogoSelectorPaginacion"
+                 class="catalogo-paginacion"
+                 aria-label="Paginación del selector">
+            </nav>
+        </dialog>
+
+
+        <!-- Nuevas operaciones de catálogo -->
+        <dialog id="catalogoEliminarDialogo" class="catalogo-dialogo catalogo-dialogo-confirmacion" aria-labelledby="catalogoEliminarTitulo">
+            <header class="catalogo-dialogo-cabecera">
+                <h2 id="catalogoEliminarTitulo">Eliminar definitivamente</h2>
+                <button type="button" data-catalogo-cerrar aria-label="Cerrar"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </header>
+            <form id="catalogoEliminarFormulario" class="catalogo-formulario" autocomplete="off" method="post">
+                <div class="catalogo-alerta-eliminar">
+                    <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+                    <div><strong id="catalogoEliminarResumen"></strong><p id="catalogoEliminarAdvertencia"></p></div>
+                </div>
+                <div id="catalogoEliminarDestinoCampos" class="catalogo-campo" hidden>
+                    <label for="catalogoEliminarDestino">Reasignar artículos a otra categoría</label>
+                    <select id="catalogoEliminarDestino" name="categoria_destino_id" disabled></select>
+                    <small>Si contiene artículos, selecciona una categoría activa compatible.</small>
+                </div>
+                <div class="catalogo-campo">
+                    <label for="catalogoEliminarPassword">Contraseña de tu cuenta ERP *</label>
+                    <div class="catalogo-password">
+                        <input id="catalogoEliminarPassword" name="password" type="password" autocomplete="current-password" required maxlength="72">
+                        <button id="catalogoEliminarMostrar" class="catalogo-boton catalogo-boton-secundario" type="button" aria-pressed="false">Mostrar</button>
+                    </div>
+                </div>
+                <p id="catalogoEliminarError" class="catalogo-mensaje" role="alert" hidden></p>
+                <footer class="catalogo-dialogo-acciones">
+                    <button type="button" class="catalogo-boton catalogo-boton-secundario" data-catalogo-cerrar>Cancelar</button>
+                    <button type="submit" class="catalogo-boton catalogo-peligro"><i class="fas fa-trash" aria-hidden="true"></i> Eliminar definitivamente</button>
+                </footer>
+            </form>
+        </dialog>
+
+        <dialog id="catalogoCategoriaContenidoDialogo" class="catalogo-dialogo catalogo-dialogo-amplio" aria-labelledby="catalogoCategoriaContenidoTitulo">
+            <header class="catalogo-dialogo-cabecera">
+                <h2 id="catalogoCategoriaContenidoTitulo">Contenido de categoría</h2>
+                <button type="button" data-catalogo-cerrar aria-label="Cerrar"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </header>
+            <div class="catalogo-dialogo-interior">
+                <div id="catalogoCategoriaContenidoResumen" class="catalogo-contenido-resumen"></div>
+                <p id="catalogoCategoriaContenidoMensaje" class="catalogo-mensaje" role="status" hidden></p>
+                <div class="comercial-tabla-contenedor" tabindex="0" role="region" aria-label="Artículos de la categoría">
+                    <table><thead><tr><th>Imagen</th><th>Artículo</th><th>Tipo</th><th>Unidad</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="catalogoCategoriaContenidoFilas"></tbody></table>
+                </div>
+                <nav id="catalogoCategoriaContenidoPaginacion" class="catalogo-paginacion" aria-label="Paginación del contenido"></nav>
+            </div>
+        </dialog>
+
+        <dialog id="catalogoPrecioGrupoDialogo" class="catalogo-dialogo catalogo-dialogo-amplio" aria-labelledby="catalogoPrecioGrupoTitulo">
+            <header class="catalogo-dialogo-cabecera">
+                <h2 id="catalogoPrecioGrupoTitulo">Historial de precios</h2>
+                <button type="button" data-catalogo-cerrar aria-label="Cerrar"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </header>
+            <div class="catalogo-dialogo-interior">
+                <div class="catalogo-contenido-barra"><p id="catalogoPrecioGrupoResumen" class="catalogo-contexto"></p><button id="catalogoPrecioGrupoNuevo" type="button" class="catalogo-boton">Nuevo precio</button></div>
+                <p id="catalogoPrecioGrupoMensaje" class="catalogo-mensaje" role="status" hidden></p>
+                <div class="comercial-tabla-contenedor" tabindex="0" role="region" aria-label="Vigencias de precios">
+                    <table><thead><tr><th>Modalidad</th><th>Base</th><th>Precio</th><th>IVA</th><th>Vigencia</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="catalogoPrecioGrupoFilas"></tbody></table>
+                </div>
+                <nav id="catalogoPrecioGrupoPaginacion" class="catalogo-paginacion" aria-label="Paginación de vigencias"></nav>
+            </div>
+        </dialog>
+
+        <dialog id="catalogoPrecioDetalleDialogo" class="catalogo-dialogo" aria-labelledby="catalogoPrecioDetalleTitulo">
+            <header class="catalogo-dialogo-cabecera">
+                <h2 id="catalogoPrecioDetalleTitulo">Detalle de precio</h2>
+                <button type="button" data-catalogo-cerrar aria-label="Cerrar"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </header>
+            <div class="catalogo-dialogo-interior"><dl id="catalogoPrecioDetalleDatos" class="catalogo-datos-nuevos"></dl></div>
+        </dialog>
+
+    </main>
+
+    <!-- INTEGRACIÓN CON ERP -->
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/sidebar.js"></script>
+
+    <!-- COMPONENTES COMERCIALES COMPARTIDOS -->
+
+    <script src="/tienda-recursos/compartidos/js/comercial-api.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-utils.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-ui.js"></script>
+
+    <!-- CONTROLADOR DEL CATÁLOGO -->
+
+    <script src="/tienda-recursos/modulos/catalogo/catalogo.js"></script>
+
+</body>
+</html>

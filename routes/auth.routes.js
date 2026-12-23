@@ -11,6 +11,23 @@ const { proteger } = require('../middlewares/auth');
 
 const SALT_ROUNDS = 10;
 
+// Escapar texto variable antes de incorporarlo a plantillas HTML.
+function escaparHTML(valor) {
+    return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// Renovar el identificador al autenticar para prevenir fijación de sesión.
+function regenerarSesion(req) {
+    return new Promise((resolve, reject) => {
+        req.session.regenerate(error => error ? reject(error) : resolve());
+    });
+}
+
 // ============================================
 // VALIDAR DOCUMENTOS OBLIGATORIOS PENDIENTES
 // ============================================
@@ -46,7 +63,7 @@ const transporter = nodemailer.createTransport({
         pass: process.env.EMAIL_PASS
     },
     tls: {
-        rejectUnauthorized: false
+        rejectUnauthorized: true
     }
 });
 
@@ -188,6 +205,8 @@ router.post('/api/login', async (req, res) => {
         // CREAR SESIÓN
         // =========================================
 
+        await regenerarSesion(req);
+
         req.session.usuarioID = user.ID;
         req.session.empleadoID = user.empleado_id;
         req.session.rolID = user.rol_id;
@@ -200,7 +219,14 @@ router.post('/api/login', async (req, res) => {
         // =========================================
 
         if (parseInt(user.cambio_password) === 1) {
-            return req.session.save(() => {
+            return req.session.save(error => {
+                if (error) {
+                    console.error('[Auth] Error al guardar sesión:', error);
+                    return res.status(500).json({
+                        success: false,
+                        message: 'No se pudo iniciar la sesión.'
+                    });
+                }
                 res.json({
                     success: true,
                     redirect: "/cambiar-password"
@@ -253,7 +279,14 @@ router.post('/api/login', async (req, res) => {
             }
         }
 
-        req.session.save(() => {
+        req.session.save(error => {
+            if (error) {
+                console.error('[Auth] Error al guardar sesión:', error);
+                return res.status(500).json({
+                    success: false,
+                    message: 'No se pudo iniciar la sesión.'
+                });
+            }
             res.json({
                 success: true,
                 redirect: destino,
@@ -473,7 +506,7 @@ router.post('/api/recuperar', async (req, res) => {
                 html: `
                     <div style="font-family:Arial; padding:20px;">
                         <h2>Recuperación de acceso</h2>
-                        <p>Hola ${usuario.nombre}.</p>
+                        <p>Hola ${escaparHTML(usuario.nombre)}.</p>
                         <p>Haz clic aquí para restablecer tu clave de acceso:</p>
                         <br>
                         <a href="${resetLink}" style="display:inline-block; padding:12px 25px; background:#2563eb; color:white; text-decoration:none; border-radius:10px; font-weight:bold;">

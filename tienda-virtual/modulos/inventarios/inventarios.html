@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex, nofollow">
+        <meta name="referrer" content="same-origin">
+        <title>Inventarios | Procesados Margarita S.A.S.</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+        <link rel="stylesheet" href="/css/style1.css">
+        <link rel="stylesheet" href="/css/sidebar.css">
+        <link rel="stylesheet" href="/tienda-recursos/compartidos/css/comercial-base.css">
+        <link rel="stylesheet" href="/tienda-recursos/modulos/inventarios/inventarios.css">
+    </head>
+    <body data-pagina="comercial-inventario" class="comercial-body">
+        <div id="sidebarContainer"></div>
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+        <main id="contenidoComercial" class="comercial-main">
+            <header class="comercial-top">
+                <button id="btnOpenSidebar" type="button" aria-label="Abrir o cerrar menú lateral" aria-controls="sidebarContainer">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
+                <nav aria-label="Ubicación">
+                    <a href="/comercial">Gestión Comercial</a>
+                    <span aria-hidden="true"> / </span>
+                    <span aria-current="page">Inventarios</span>
+                </nav>
+            </header>
+
+            <section class="inventarios-hero" aria-labelledby="inventariosTitulo">
+                <div class="inventarios-hero-contenido">
+                    <h1 id="inventariosTitulo">Inventarios</h1>
+                    <p>Administra las existencias, reservas y movimientos de productos y materiales por sede.</p>
+                </div>
+                <div class="inventarios-hero-acciones">
+                    <button id="inventariosNuevo" type="button" class="inventarios-boton inventarios-boton-primario" disabled><i class="fa-solid fa-plus" aria-hidden="true"></i> Registrar inventario</button>
+                    <button id="inventariosActualizar" type="button" class="inventarios-boton inventarios-boton-hero" disabled><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Actualizar información</button>
+                    <p id="inventariosFecha">Sin consulta realizada.</p>
+                </div>
+            </section>
+
+            <noscript><p role="alert">Habilita JavaScript para consultar Inventarios y realizar operaciones. Los controles permanecerán deshabilitados mientras no se carguen los servicios del ERP.</p></noscript>
+
+            <div id="inventariosContenido" class="inventarios-contenido" aria-busy="false">
+                <p id="inventariosMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de cargar información comercial.</p>
+                <div id="inventariosAlertas" class="inventarios-alertas" role="status" aria-live="polite" hidden>
+                    <ul id="inventariosAlertasLista"></ul>
+                </div>
+
+                <!-- /resumen: indicadores de registros, no suma de unidades heterogéneas.
+                El resumen tiene un filtro independiente de las búsquedas de la tabla. -->
+                <section id="inventariosResumen" class="inventarios-resumen" aria-labelledby="inventariosResumenTitulo" hidden>
+                    <div class="inventarios-seccion-cabecera">
+                        <div>
+                            <h2 id="inventariosResumenTitulo">Estado del inventario</h2>
+                            <p id="inventariosResumenAlcance">Todas las sedes</p>
+                        </div>
+                        <form id="inventariosResumenFiltros" class="inventarios-filtros-resumen" method="get" data-ruta="resumen" autocomplete="off">
+                            <fieldset id="inventariosResumenControles" disabled>
+                                <legend>Sede del resumen</legend>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosResumenSede">Sede</label>
+                                    <select id="inventariosResumenSede" name="sede_id">
+                                        <option value="">Todas las sedes</option>
+                                    </select>
+                                </div>
+                                <button id="inventariosResumenConsultar" class="inventarios-boton inventarios-boton-secundario" type="submit" disabled>Consultar</button>
+                            </fieldset>
+                        </form>
+                    </div>
+                    <p id="inventariosResumenMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden>Pendiente de consulta.</p>
+                    <div id="inventariosIndicadores" class="inventarios-indicadores" aria-label="Indicadores de inventario">
+                        <article class="inventarios-indicador inventarios-indicador-general" data-indicador="registros">
+                            <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+                            <span>Registros de inventario</span>
+                            <strong id="inventariosIndicadorRegistros">—</strong>
+                            <button id="inventariosIrRegistros" type="button" class="inventarios-boton inventarios-boton-enlace" disabled>Consultar existencias</button>
+                        </article>
+                        <article class="inventarios-indicador inventarios-indicador-positiva" data-indicador="activos">
+                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                            <span>Registros activos</span>
+                            <strong id="inventariosIndicadorActivos">—</strong>
+                            <button id="inventariosIrActivos" type="button" class="inventarios-boton inventarios-boton-enlace" disabled>Ver activos</button>
+                        </article>
+                        <article class="inventarios-indicador inventarios-indicador-neutra" data-indicador="inactivos">
+                            <i class="fa-solid fa-box-archive" aria-hidden="true"></i>
+                            <span>Registros inactivos</span>
+                            <strong id="inventariosIndicadorInactivos">—</strong>
+                            <button id="inventariosIrInactivos" type="button" class="inventarios-boton inventarios-boton-enlace" disabled>Ver inactivos</button>
+                        </article>
+                        <article class="inventarios-indicador inventarios-indicador-advertencia" data-indicador="stock_bajo">
+                            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                            <span>Activos con stock bajo</span>
+                            <strong id="inventariosIndicadorStockBajo">—</strong>
+                            <button id="inventariosIrStockBajo" type="button" class="inventarios-boton inventarios-boton-enlace" disabled>Revisar alertas</button>
+                        </article>
+                        <article class="inventarios-indicador inventarios-indicador-critica" data-indicador="agotados">
+                            <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+                            <span>Activos sin disponibilidad</span>
+                            <strong id="inventariosIndicadorAgotados">—</strong>
+                        </article>
+                        <article class="inventarios-indicador inventarios-indicador-informativa" data-indicador="con_reservas">
+                            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                            <span>Registros con reservas</span>
+                            <strong id="inventariosIndicadorReservas">—</strong>
+                        </article>
+                    </div>
+                </section>
+
+                <div id="inventariosNavegacion" class="inventarios-navegacion" role="tablist" aria-label="Áreas de Inventarios">
+                    <button id="inventariosTabExistencias" type="button" role="tab" data-vista="EXISTENCIAS" aria-selected="true" aria-controls="inventariosVistaExistencias" tabindex="0" disabled>
+                        <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Existencias
+                    </button>
+                    <button id="inventariosTabMovimientos" type="button" role="tab" data-vista="MOVIMIENTOS" aria-selected="false" aria-controls="inventariosVistaMovimientos" tabindex="-1" disabled>
+                        <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Movimientos
+                    </button>
+                    <button id="inventariosTabSedes" type="button" role="tab" data-vista="SEDES" aria-selected="false" aria-controls="inventariosVistaSedes" tabindex="-1" disabled>
+                        <i class="fa-solid fa-warehouse" aria-hidden="true"></i> Resumen por sede
+                    </button>
+                </div>
+
+                <!-- 1. Existencias: conserva todos los controles del HTML original. -->
+                <section id="inventariosVistaExistencias" class="inventarios-vista comercial-card" role="tabpanel" aria-labelledby="inventariosTabExistencias" tabindex="0">
+                    <div class="inventarios-seccion-cabecera">
+                        <div>
+                            <h2>Existencias por sede</h2>
+                            <p>Busca un artículo y abre su ficha para registrar movimientos, configurar mínimos o trasladar existencias.</p>
+                        </div>
+                    </div>
+                    <form id="inventariosFiltros" class="inventarios-filtros" method="get" data-ruta="/" autocomplete="off">
+                        <fieldset id="inventariosControles" disabled>
+                            <legend>Filtros de búsqueda</legend>
+                            <div class="inventarios-filtros-grid">
+                                <div class="inventarios-campo">
+                                    <label for="inventariosBuscar">Nombre o código</label>
+                                    <input id="inventariosBuscar" name="buscar" type="search" maxlength="150" autocomplete="off" placeholder="Nombre del artículo, variante o código">
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosSede">Sede</label>
+                                    <select id="inventariosSede" name="sede_id">
+                                        <option value="">Todas</option>
+                                    </select>
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosTipo">Tipo de artículo</label>
+                                    <select id="inventariosTipo" name="tipo">
+                                        <option value="">Todos</option>
+                                        <option value="PRODUCTO">Producto base</option>
+                                        <option value="MATERIAL">Material base</option>
+                                        <option value="VARIANTE">Variante</option>
+                                    </select>
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosActivo">Estado</label>
+                                    <select id="inventariosActivo" name="activo">
+                                        <option value="">Todos</option>
+                                        <option value="1">Activo</option>
+                                        <option value="0">Inactivo</option>
+                                    </select>
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosStockBajo">Stock bajo o en el mínimo</label>
+                                    <select id="inventariosStockBajo" name="stock_bajo">
+                                        <option value="">Todos</option>
+                                        <option value="1">Sí</option>
+                                        <option value="0">No</option>
+                                    </select>
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosLimite">Registros por página</label>
+                                    <select id="inventariosLimite" name="limite"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select>
+                                </div>
+                            </div>
+                            <div class="inventarios-filtros-acciones">
+                                <button id="inventariosConsultar" class="inventarios-boton inventarios-boton-primario" type="submit" disabled><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar</button>
+                                <button id="inventariosLimpiarFiltros" class="inventarios-boton inventarios-boton-secundario" type="reset"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i> Limpiar filtros</button>
+                            </div>
+                        </fieldset>
+                    </form>
+                    <p id="inventariosTotal" class="inventarios-total" role="status" aria-live="polite">Sin resultados consultados.</p>
+                    <div id="inventariosResultados" class="inventarios-resultados" aria-busy="false">
+                        <div class="comercial-tabla-contenedor inventarios-tabla-contenedor" tabindex="0" role="region" aria-label="Inventario por artículo y sede">
+                            <table class="inventarios-tabla">
+                                <caption>Inventario por artículo y sede</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Sede</th>
+                                        <th scope="col">Código</th>
+                                        <th scope="col">Artículo</th>
+                                        <th scope="col">Variante</th>
+                                        <th scope="col">Unidad</th>
+                                        <th scope="col" class="inventarios-numero">Existencia</th>
+                                        <th scope="col" class="inventarios-numero">Reservado</th>
+                                        <th scope="col" class="inventarios-numero">Disponible</th>
+                                        <th scope="col" class="inventarios-numero">Stock mínimo</th>
+                                        <th scope="col">Alerta</th>
+                                        <th scope="col">Estado</th>
+                                        <th scope="col">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventariosFilas">
+                                    <tr><td colspan="12">Pendiente de consulta.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <nav id="inventariosPaginacion" class="inventarios-paginacion" aria-label="Paginación de inventarios" hidden>
+                            <button id="inventariosListadoAnterior" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Anterior</button>
+                            <span id="inventariosListadoPagina" role="status" aria-live="polite">Sin resultados consultados.</span>
+                            <button id="inventariosListadoSiguiente" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-chevron-right" aria-hidden="true"></i> Siguiente</button>
+                        </nav>
+                    </div>
+                </section>
+
+                <!-- 2. Historial global: /movimientos, sin edición ni eliminación. -->
+                <section id="inventariosVistaMovimientos" class="inventarios-vista comercial-card" role="tabpanel" aria-labelledby="inventariosTabMovimientos" tabindex="0" hidden>
+                    <div class="inventarios-seccion-cabecera">
+                        <div>
+                            <h2>Historial de movimientos</h2>
+                            <p>Consulta entradas, salidas, ajustes, reservas, despachos, devoluciones y traslados de todas las sedes.</p>
+                        </div>
+                    </div>
+                    <form id="inventariosHistorialFiltros" class="inventarios-filtros" method="get" data-ruta="movimientos" autocomplete="off">
+                        <fieldset id="inventariosHistorialControles" disabled>
+                            <legend>Filtros de movimientos</legend>
+                            <div class="inventarios-filtros-grid">
+                                <div class="inventarios-campo">
+                                    <label for="inventariosHistorialInventarioId">ID de inventario</label>
+                                    <input id="inventariosHistorialInventarioId" name="inventario_id" type="number" min="1" max="2147483647" step="1">
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosHistorialSede">Sede</label>
+                                    <select id="inventariosHistorialSede" name="sede_id">
+                                        <option value="">Todas</option>
+                                    </select>
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosHistorialTipo">Tipo de movimiento</label>
+                                    <select id="inventariosHistorialTipo" name="tipo">
+                                        <option value="">Todos</option>
+                                        <option value="ENTRADA">Entrada</option>
+                                        <option value="SALIDA">Salida</option>
+                                        <option value="AJUSTE_ENTRADA">Ajuste de entrada</option>
+                                        <option value="AJUSTE_SALIDA">Ajuste de salida</option>
+                                        <option value="RESERVA">Reserva</option>
+                                        <option value="LIBERACION">Liberación</option>
+                                        <option value="DESPACHO">Despacho</option>
+                                        <option value="DEVOLUCION">Devolución</option>
+                                        <option value="TRASLADO_ENTRADA">Traslado de entrada</option>
+                                        <option value="TRASLADO_SALIDA">Traslado de salida</option>
+                                    </select>
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosHistorialDesde">Desde</label>
+                                    <input id="inventariosHistorialDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31">
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosHistorialHasta">Hasta</label>
+                                    <input id="inventariosHistorialHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31">
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosHistorialLimite">Registros por página</label>
+                                    <select id="inventariosHistorialLimite" name="limite"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select>
+                                </div>
+                            </div>
+                            <div class="inventarios-filtros-acciones">
+                                <button id="inventariosHistorialConsultar" class="inventarios-boton inventarios-boton-primario" type="submit" disabled><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar movimientos</button>
+                                <button id="inventariosHistorialLimpiar" class="inventarios-boton inventarios-boton-secundario" type="reset"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i> Limpiar filtros</button>
+                            </div>
+                        </fieldset>
+                    </form>
+                    <p id="inventariosHistorialMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+                    <p id="inventariosHistorialTotal" class="inventarios-total" role="status" aria-live="polite">Sin resultados consultados.</p>
+                    <div id="inventariosHistorialResultados" class="inventarios-resultados" aria-busy="false">
+                        <div class="comercial-tabla-contenedor inventarios-tabla-contenedor" tabindex="0" role="region" aria-label="Movimientos de todas las sedes">
+                            <table class="inventarios-tabla">
+                                <caption>Movimientos de todas las sedes</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">ID</th>
+                                        <th scope="col">Fecha</th>
+                                        <th scope="col">Inventario ID</th>
+                                        <th scope="col">Sede</th>
+                                        <th scope="col">Tipo de movimiento</th>
+                                        <th scope="col">Unidad</th>
+                                        <th scope="col" class="inventarios-numero">Cantidad</th>
+                                        <th scope="col" class="inventarios-numero">Existencia anterior</th>
+                                        <th scope="col" class="inventarios-numero">Existencia nueva</th>
+                                        <th scope="col" class="inventarios-numero">Reserva anterior</th>
+                                        <th scope="col" class="inventarios-numero">Reserva nueva</th>
+                                        <th scope="col">Motivo</th>
+                                        <th scope="col">Referencia</th>
+                                        <th scope="col">Actor</th>
+                                        <th scope="col">Usuario ID</th>
+                                        <th scope="col">Detalle de pedido ID</th>
+                                        <th scope="col">Grupo de operación</th>
+                                        <th scope="col">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventariosHistorialFilas">
+                                    <tr><td colspan="18">Pendiente de consulta.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <nav id="inventariosHistorialPaginacion" class="inventarios-paginacion" aria-label="Paginación de movimientos globales" hidden>
+                            <button id="inventariosHistorialAnterior" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Anterior</button>
+                            <span id="inventariosHistorialPagina" role="status" aria-live="polite">Sin resultados consultados.</span>
+                            <button id="inventariosHistorialSiguiente" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-chevron-right" aria-hidden="true"></i> Siguiente</button>
+                        </nav>
+                    </div>
+                </section>
+
+                <!-- 3. Resumen por sede y unidad: se alimenta del mismo /resumen.
+                No se mezclan kg, unidades, lotes u otras unidades. -->
+                <section id="inventariosVistaSedes" class="inventarios-vista comercial-card" role="tabpanel" aria-labelledby="inventariosTabSedes" tabindex="0" hidden>
+                    <div class="inventarios-seccion-cabecera">
+                        <div>
+                            <h2>Resumen por sede y unidad</h2>
+                            <p>Totales de inventarios activos, agrupados por sede y unidad de medida. No se suman unidades diferentes.</p>
+                        </div>
+                        <button id="inventariosSedesActualizar" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Actualizar resumen</button>
+                    </div>
+                    <p id="inventariosSedesMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+                    <p id="inventariosSedesAlcance" class="inventarios-total">Sin consulta realizada.</p>
+                    <div id="inventariosSedesResultados" class="inventarios-resultados" aria-busy="false">
+                        <div class="comercial-tabla-contenedor inventarios-tabla-contenedor" tabindex="0" role="region" aria-label="Saldos activos agrupados por sede y unidad">
+                            <table class="inventarios-tabla">
+                                <caption>Saldos activos agrupados por sede y unidad</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Sede</th>
+                                        <th scope="col">Unidad</th>
+                                        <th scope="col" class="inventarios-numero">Registros</th>
+                                        <th scope="col" class="inventarios-numero">Existencia</th>
+                                        <th scope="col" class="inventarios-numero">Reservado</th>
+                                        <th scope="col" class="inventarios-numero">Disponible</th>
+                                        <th scope="col" class="inventarios-numero">Registros con stock bajo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventariosSedesFilas">
+                                    <tr><td colspan="7">Pendiente de consulta.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- 4. Ficha de inventario: GET /:id; historial y conciliación de solo lectura.
+        Mantiene los identificadores de la ficha y los filtros anteriores.
+        Cada acción carga la versión vigente y abre su formulario independiente. -->
+        <dialog id="inventariosDetalleModal" class="inventarios-dialogo" aria-labelledby="inventariosDetalleTitulo" aria-describedby="inventariosDetalleMensaje">
+            <header class="inventarios-dialogo-cabecera">
+                <h2 id="inventariosDetalleTitulo"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Detalle del inventario</h2>
+                <form method="dialog" class="inventarios-cerrar-formulario">
+                    <button id="inventariosCerrarDetalle" type="submit" class="inventarios-icono-boton" aria-label="Cerrar detalle del inventario" value="cerrar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </header>
+            <p id="inventariosDetalleMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+            <div id="inventariosDetalleFicha" class="inventarios-ficha" aria-busy="false" hidden>
+                <div class="inventarios-ficha-cabecera">
+                    <div>
+                        <h3 id="inventariosDetalleNombre">—</h3>
+                        <p id="inventariosDetalleIdentificador">Inventario: —</p>
+                        <p id="inventariosDetalleSedeNombre">Sede: —</p>
+                    </div>
+                    <div class="inventarios-estados">
+                        <span id="inventariosDetalleEstado" class="inventarios-estado">—</span>
+                        <span id="inventariosDetalleAlerta" class="inventarios-estado">—</span>
+                    </div>
+                </div>
+                <div class="inventarios-acciones-registro" aria-label="Operaciones del inventario">
+                    <button id="inventariosDetalleActualizar" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Actualizar ficha</button>
+                    <button id="inventariosDetalleRegistrarMovimiento" type="button" class="inventarios-boton inventarios-boton-primario" disabled><i class="fa-solid fa-right-left" aria-hidden="true"></i> Registrar movimiento</button>
+                    <button id="inventariosDetalleTrasladar" type="button" class="inventarios-boton inventarios-boton-primario" disabled><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Trasladar existencias</button>
+                    <button id="inventariosDetalleConfigurar" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-gear" aria-hidden="true"></i> Configurar inventario</button>
+                    <button id="inventariosDetalleConciliar" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-list-check" aria-hidden="true"></i> Verificar conciliación</button>
+                </div>
+                <section class="inventarios-ficha-seccion" aria-labelledby="inventariosDetalleSaldoTitulo">
+                    <h3 id="inventariosDetalleSaldoTitulo">Saldo actual</h3>
+                    <dl id="inventariosDetalleSaldos" class="inventarios-datos inventarios-saldos">
+                        <div class="inventarios-dato"><dt>Existencia física</dt><dd id="inventariosDetalleExistencia">—</dd></div>
+                        <div class="inventarios-dato"><dt>Reservado</dt><dd id="inventariosDetalleReservado">—</dd></div>
+                        <div class="inventarios-dato"><dt>Disponible</dt><dd id="inventariosDetalleDisponible">—</dd></div>
+                        <div class="inventarios-dato"><dt>Stock mínimo</dt><dd id="inventariosDetalleStockMinimo">—</dd></div>
+                    </dl>
+                    <p class="inventarios-aviso inventarios-aviso-info">La disponibilidad es la existencia física menos las reservas. Las reservas de pedidos se administran desde Ventas y Servicio al cliente.</p>
+                    <p id="inventariosDetalleCadena" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden>Pendiente de verificar el último movimiento.</p>
+                </section>
+                <section class="inventarios-ficha-seccion" aria-labelledby="inventariosDetalleDatosTitulo">
+                    <h3 id="inventariosDetalleDatosTitulo">Datos del registro</h3>
+                    <dl id="inventariosDetalle" class="inventarios-datos">
+                        <div class="inventarios-dato"><dt>ID de inventario</dt><dd id="inventariosDetalleId">—</dd></div>
+                        <div class="inventarios-dato"><dt>ID de sede</dt><dd id="inventariosDetalleSedeId">—</dd></div>
+                        <div class="inventarios-dato"><dt>Tipo de artículo</dt><dd id="inventariosDetalleTipo">—</dd></div>
+                        <div class="inventarios-dato"><dt>ID del artículo</dt><dd id="inventariosDetalleArticuloId">—</dd></div>
+                        <div class="inventarios-dato"><dt>Código</dt><dd id="inventariosDetalleCodigo">—</dd></div>
+                        <div class="inventarios-dato"><dt>Variante</dt><dd id="inventariosDetalleVariante">—</dd></div>
+                        <div class="inventarios-dato"><dt>Unidad</dt><dd id="inventariosDetalleUnidad">—</dd></div>
+                        <div class="inventarios-dato"><dt>Fecha de registro</dt><dd id="inventariosDetalleCreado">—</dd></div>
+                        <div class="inventarios-dato"><dt>Última actualización</dt><dd id="inventariosDetalleActualizado">—</dd></div>
+                        <div class="inventarios-dato"><dt>Usuario creador ID</dt><dd id="inventariosDetalleCreadoPor">—</dd></div>
+                        <div class="inventarios-dato"><dt>Usuario de última actualización ID</dt><dd id="inventariosDetalleActualizadoPor">—</dd></div>
+                        <div class="inventarios-dato"><dt>Último movimiento ID</dt><dd id="inventariosDetalleUltimoMovimiento">—</dd></div>
+                    </dl>
+                </section>
+
+                <section id="inventariosConciliacion" class="inventarios-ficha-seccion inventarios-conciliacion" aria-labelledby="inventariosConciliacionTitulo" hidden>
+                    <div class="inventarios-seccion-cabecera">
+                        <div>
+                            <h3 id="inventariosConciliacionTitulo">Conciliación del inventario</h3>
+                            <p>Verificación de saldos, continuidad de movimientos y reservas por detalle de pedido. No sustituye una conciliación contable.</p>
+                        </div>
+                        <button id="inventariosConciliacionActualizar" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Volver a verificar</button>
+                    </div>
+                    <p id="inventariosConciliacionMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+                    <div id="inventariosConciliacionResultado" class="inventarios-conciliacion-resultado" aria-busy="false" hidden>
+                        <p id="inventariosConciliacionEstado" class="inventarios-estado">—</p>
+                        <section class="inventarios-ficha-seccion" aria-labelledby="inventariosConciliacionHistorialTitulo">
+                            <h4 id="inventariosConciliacionHistorialTitulo">Cadena de movimientos</h4>
+                            <dl id="inventariosConciliacionHistorial" class="inventarios-datos">
+                                <div class="inventarios-dato"><dt>Movimientos registrados</dt><dd id="inventariosConciliacionMovimientos">—</dd></div>
+                                <div class="inventarios-dato"><dt>Rupturas de continuidad</dt><dd id="inventariosConciliacionRupturas">—</dd></div>
+                                <div class="inventarios-dato"><dt>Movimientos inválidos</dt><dd id="inventariosConciliacionInvalidos">—</dd></div>
+                                <div class="inventarios-dato"><dt>Existencia actual</dt><dd id="inventariosConciliacionExistenciaActual">—</dd></div>
+                                <div class="inventarios-dato"><dt>Existencia según historial</dt><dd id="inventariosConciliacionExistenciaHistorica">—</dd></div>
+                                <div class="inventarios-dato"><dt>¿Coincide la existencia?</dt><dd id="inventariosConciliacionCoincideExistencia">—</dd></div>
+                                <div class="inventarios-dato"><dt>Reserva actual</dt><dd id="inventariosConciliacionReservadoActual">—</dd></div>
+                                <div class="inventarios-dato"><dt>Reserva según historial</dt><dd id="inventariosConciliacionReservadoHistorico">—</dd></div>
+                                <div class="inventarios-dato"><dt>¿Coincide lo reservado?</dt><dd id="inventariosConciliacionCoincideReservado">—</dd></div>
+                                <div class="inventarios-dato"><dt>¿Coincide el último movimiento?</dt><dd id="inventariosConciliacionCoincideUltimo">—</dd></div>
+                            </dl>
+                        </section>
+                        <section class="inventarios-ficha-seccion" aria-labelledby="inventariosConciliacionReservasTitulo">
+                            <h4 id="inventariosConciliacionReservasTitulo">Reservas por pedido</h4>
+                            <dl id="inventariosConciliacionReservas" class="inventarios-datos">
+                                <div class="inventarios-dato"><dt>Líneas con movimientos</dt><dd id="inventariosConciliacionLineasMovimientos">—</dd></div>
+                                <div class="inventarios-dato"><dt>Líneas con saldo negativo</dt><dd id="inventariosConciliacionLineasNegativas">—</dd></div>
+                                <div class="inventarios-dato"><dt>Líneas con reservas</dt><dd id="inventariosConciliacionLineasReservadas">—</dd></div>
+                                <div class="inventarios-dato"><dt>Reserva según pedidos</dt><dd id="inventariosConciliacionReservadoPedidos">—</dd></div>
+                                <div class="inventarios-dato"><dt>¿Coinciden las reservas?</dt><dd id="inventariosConciliacionCoincideReservas">—</dd></div>
+                            </dl>
+                        </section>
+                        <p class="inventarios-aviso inventarios-aviso-advertencia" id="inventariosConciliacionAdvertencia" role="status" hidden>Si hay inconsistencias, revisa el historial. La conciliación no modifica saldos ni corrige movimientos automáticamente.</p>
+                    </div>
+                </section>
+
+                <section class="inventarios-ficha-seccion" aria-labelledby="inventariosMovimientosTitulo">
+                    <h3 id="inventariosMovimientosTitulo">Historial de movimientos</h3>
+                    <p id="inventariosMovimientosMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+                    <form id="inventariosMovimientosFiltros" class="inventarios-filtros" method="get" data-ruta=":id/movimientos" autocomplete="off">
+                        <fieldset id="inventariosMovimientosControles" disabled>
+                            <legend>Filtros del historial</legend>
+                            <div class="inventarios-filtros-grid">
+                                <div class="inventarios-campo">
+                                    <label for="inventariosMovimientoTipo">Tipo de movimiento</label>
+                                    <select id="inventariosMovimientoTipo" name="tipo">
+                                        <option value="">Todos</option>
+                                        <option value="ENTRADA">Entrada</option>
+                                        <option value="SALIDA">Salida</option>
+                                        <option value="AJUSTE_ENTRADA">Ajuste de entrada</option>
+                                        <option value="AJUSTE_SALIDA">Ajuste de salida</option>
+                                        <option value="RESERVA">Reserva</option>
+                                        <option value="LIBERACION">Liberación</option>
+                                        <option value="DESPACHO">Despacho</option>
+                                        <option value="DEVOLUCION">Devolución</option>
+                                        <option value="TRASLADO_ENTRADA">Traslado de entrada</option>
+                                        <option value="TRASLADO_SALIDA">Traslado de salida</option>
+                                    </select>
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosMovimientoDesde">Desde</label>
+                                    <input id="inventariosMovimientoDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31">
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosMovimientoHasta">Hasta</label>
+                                    <input id="inventariosMovimientoHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31">
+                                </div>
+                                <div class="inventarios-campo">
+                                    <label for="inventariosMovimientoLimite">Registros por página</label>
+                                    <select id="inventariosMovimientoLimite" name="limite"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select>
+                                </div>
+                            </div>
+                            <div class="inventarios-filtros-acciones">
+                                <button id="inventariosMovimientosConsultar" class="inventarios-boton inventarios-boton-primario" type="submit" disabled><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar movimientos</button>
+                                <button id="inventariosMovimientosLimpiar" class="inventarios-boton inventarios-boton-secundario" type="reset"><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i> Limpiar filtros</button>
+                            </div>
+                        </fieldset>
+                    </form>
+                    <p id="inventariosMovimientosTotal" class="inventarios-total" role="status" aria-live="polite">Sin resultados consultados.</p>
+                    <div id="inventariosMovimientosResultados" class="inventarios-resultados" aria-busy="false">
+                        <div class="comercial-tabla-contenedor inventarios-tabla-contenedor" tabindex="0" role="region" aria-label="Movimientos históricos del artículo">
+                            <table class="inventarios-tabla">
+                                <caption>Movimientos históricos del artículo</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">ID</th>
+                                        <th scope="col">Fecha</th>
+                                        <th scope="col">Tipo</th>
+                                        <th scope="col" class="inventarios-numero">Cantidad</th>
+                                        <th scope="col" class="inventarios-numero">Existencia anterior</th>
+                                        <th scope="col" class="inventarios-numero">Existencia nueva</th>
+                                        <th scope="col" class="inventarios-numero">Reserva anterior</th>
+                                        <th scope="col" class="inventarios-numero">Reserva nueva</th>
+                                        <th scope="col">Motivo</th>
+                                        <th scope="col">Referencia</th>
+                                        <th scope="col">Actor</th>
+                                        <th scope="col">Usuario ID</th>
+                                        <th scope="col">Detalle de pedido ID</th>
+                                        <th scope="col">Grupo de operación</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventariosMovimientos">
+                                    <tr><td colspan="14">Pendiente de consulta.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <nav id="inventariosMovimientosPaginacion" class="inventarios-paginacion" aria-label="Paginación del historial del registro" hidden>
+                            <button id="inventariosMovimientosAnterior" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Anterior</button>
+                            <span id="inventariosMovimientosPagina" role="status" aria-live="polite">Sin resultados consultados.</span>
+                            <button id="inventariosMovimientosSiguiente" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-chevron-right" aria-hidden="true"></i> Siguiente</button>
+                        </nav>
+                    </div>
+                </section>
+            </div>
+        </dialog>
+
+        <!-- 5. Alta de un registro. POST /.
+        El selector GET /articulos busca en el catálogo activo según tipo y sede.
+        El alta nunca asocia existencias iniciales ni una unidad editable. -->
+        <dialog id="inventariosCrearModal" class="inventarios-dialogo" aria-labelledby="inventariosCrearTitulo" aria-describedby="inventariosCrearMensaje">
+            <header class="inventarios-dialogo-cabecera">
+                <h2 id="inventariosCrearTitulo"><i class="fa-solid fa-square-plus" aria-hidden="true"></i> Registrar inventario</h2>
+                <form method="dialog" class="inventarios-cerrar-formulario">
+                    <button id="inventariosCerrarCrear" type="submit" class="inventarios-icono-boton" aria-label="Cerrar registrar inventario" value="cerrar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </header>
+            <p id="inventariosCrearMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+            <form id="inventariosCrearFormulario" class="inventarios-formulario" method="post" data-metodo="POST" data-ruta="/" autocomplete="off">
+                <fieldset id="inventariosCrearCampos" class="inventarios-form-campos" disabled>
+                    <legend class="inventarios-leyenda">Identificación del registro</legend>
+                    <div class="inventarios-form-grid">
+                        <div class="inventarios-campo">
+                            <label for="inventariosCrearSede">Sede</label>
+                            <select id="inventariosCrearSede" name="sede_id" required>
+                                <option value="">Selecciona una sede activa</option>
+                            </select>
+                        </div>
+                        <div class="inventarios-campo">
+                            <label for="inventariosCrearTipo">Tipo de artículo</label>
+                            <select id="inventariosCrearTipo" name="tipo" required>
+                                <option value="">Selecciona el tipo</option>
+                                <option value="PRODUCTO">Producto base</option>
+                                <option value="MATERIAL">Material base</option>
+                                <option value="VARIANTE">Variante</option>
+                            </select>
+                        </div>
+                    </div>
+                    <section class="inventarios-ficha-seccion" aria-labelledby="inventariosCrearArticulosTitulo">
+                        <h3 id="inventariosCrearArticulosTitulo">Seleccionar artículo del catálogo</h3>
+                        <div class="inventarios-busqueda-articulo">
+                            <div class="inventarios-campo">
+                                <label for="inventariosCrearBuscar">Nombre o código</label>
+                                <input id="inventariosCrearBuscar" type="search" maxlength="150" autocomplete="off">
+                            </div>
+                            <button id="inventariosCrearBuscarBoton" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscar artículos</button>
+                        </div>
+                        <p id="inventariosCrearArticulosMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true">Selecciona primero la sede y el tipo de artículo.</p>
+                        <div id="inventariosCrearArticulosResultados" class="inventarios-resultados" aria-busy="false">
+                            <div class="comercial-tabla-contenedor inventarios-tabla-contenedor" tabindex="0" role="region" aria-label="Artículos activos del catálogo">
+                                <table class="inventarios-tabla">
+                                    <caption>Artículos activos del catálogo</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">ID</th>
+                                            <th scope="col">Código</th>
+                                            <th scope="col">Artículo</th>
+                                            <th scope="col">Artículo base</th>
+                                            <th scope="col">Unidad</th>
+                                            <th scope="col">Inventario en sede</th>
+                                            <th scope="col">Seleccionar</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inventariosCrearArticulosFilas">
+                                        <tr><td colspan="7">Selecciona sede y tipo de artículo para buscar.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <nav id="inventariosCrearArticulosPaginacion" class="inventarios-paginacion" aria-label="Paginación de artículos del catálogo" hidden>
+                                <button id="inventariosCrearArticulosAnterior" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Anterior</button>
+                                <span id="inventariosCrearArticulosPagina" role="status" aria-live="polite">Sin resultados consultados.</span>
+                                <button id="inventariosCrearArticulosSiguiente" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-chevron-right" aria-hidden="true"></i> Siguiente</button>
+                            </nav>
+                        </div>
+                        <div id="inventariosCrearSeleccion" class="inventarios-seleccion-articulo" hidden>
+                            <h4>Artículo seleccionado</h4>
+                            <dl id="inventariosCrearSeleccionDatos" class="inventarios-datos">
+                                <div class="inventarios-dato"><dt>ID del artículo</dt><dd id="inventariosCrearSeleccionId">—</dd></div>
+                                <div class="inventarios-dato"><dt>Nombre</dt><dd id="inventariosCrearSeleccionNombre">—</dd></div>
+                                <div class="inventarios-dato"><dt>Código</dt><dd id="inventariosCrearSeleccionCodigo">—</dd></div>
+                                <div class="inventarios-dato"><dt>Unidad del catálogo</dt><dd id="inventariosCrearSeleccionUnidad">—</dd></div>
+                            </dl>
+                            <button id="inventariosCrearQuitarArticulo" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-filter-circle-xmark" aria-hidden="true"></i> Cambiar artículo</button>
+                        </div>
+                        <input id="inventariosCrearArticuloId" name="articulo_id" type="hidden" value="">
+                    </section>
+                    <div class="inventarios-form-grid">
+                        <div class="inventarios-campo">
+                            <label for="inventariosCrearStockMinimo">Stock mínimo</label>
+                            <input id="inventariosCrearStockMinimo" name="stock_minimo" type="text" inputmode="decimal" autocomplete="off" maxlength="16" pattern="[0-9]{1,12}([.,][0-9]{1,3})?" required value="0.000" aria-describedby="inventariosCrearCantidadAyuda">
+                        </div>
+                    </div>
+                    <p id="inventariosCrearCantidadAyuda" class="inventarios-ayuda">Introduce una cantidad sin separadores de miles y con hasta tres decimales. Los artículos en UND solo admiten cantidades enteras.</p>
+                    <p class="inventarios-aviso inventarios-aviso-info">El registro se creará con existencia y reserva en cero. Para registrar el saldo inicial, realiza una entrada después de crear el inventario.</p>
+                    <p class="inventarios-aviso inventarios-aviso-advertencia">Si ya existe el inventario, abre su ficha. Una familia de artículos se administra por su base o por sus variantes, sin duplicar existencias a ambos niveles.</p>
+                    <label for="inventariosCrearConfirmar" class="inventarios-confirmacion">
+                        <input id="inventariosCrearConfirmar" type="checkbox" name="confirmar" required>
+                        <span>Confirmo la sede, el artículo seleccionado y el stock mínimo.</span>
+                    </label>
+                    <p id="inventariosCrearError" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                </fieldset>
+                <footer class="inventarios-form-acciones">
+                    <button id="inventariosCrearCancelar" type="button" class="inventarios-boton inventarios-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="inventariosCrearGuardar" class="inventarios-boton inventarios-boton-primario" type="submit" disabled>
+                        <i class="fa-solid fa-check" aria-hidden="true"></i> Registrar inventario
+                    </button>
+                </footer>
+            </form>
+        </dialog>
+
+        <!-- 6. Configuración de un registro. PATCH /:id.
+        El identificador de registro vive en el contexto de inventarios.js.
+        El cuerpo JSON incluye version_control, stock_minimo, activo y confirmar. -->
+        <dialog id="inventariosConfigurarModal" class="inventarios-dialogo" aria-labelledby="inventariosConfigurarTitulo" aria-describedby="inventariosConfigurarMensaje">
+            <header class="inventarios-dialogo-cabecera">
+                <h2 id="inventariosConfigurarTitulo"><i class="fa-solid fa-gear" aria-hidden="true"></i> Configurar inventario</h2>
+                <form method="dialog" class="inventarios-cerrar-formulario">
+                    <button id="inventariosCerrarConfigurar" type="submit" class="inventarios-icono-boton" aria-label="Cerrar configurar inventario" value="cerrar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </header>
+            <p id="inventariosConfigurarMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+            <form id="inventariosConfigurarFormulario" class="inventarios-formulario" method="post" data-metodo="PATCH" data-ruta=":id" autocomplete="off">
+                <fieldset id="inventariosConfigurarCampos" class="inventarios-form-campos" disabled>
+                    <legend class="inventarios-leyenda">Configuración de existencias</legend>
+                    <input id="inventariosConfigurarVersionControl" name="version_control" type="hidden" value="">
+                    <div class="inventarios-contexto">
+                        <dl id="inventariosConfigurarContexto" class="inventarios-datos">
+                            <div class="inventarios-dato"><dt>ID de inventario</dt><dd id="inventariosConfigurarInventarioId">—</dd></div>
+                            <div class="inventarios-dato"><dt>Artículo</dt><dd id="inventariosConfigurarArticulo">—</dd></div>
+                            <div class="inventarios-dato"><dt>Sede</dt><dd id="inventariosConfigurarSede">—</dd></div>
+                            <div class="inventarios-dato"><dt>Unidad</dt><dd id="inventariosConfigurarUnidad">—</dd></div>
+                            <div class="inventarios-dato"><dt>Existencia actual</dt><dd id="inventariosConfigurarExistencia">—</dd></div>
+                            <div class="inventarios-dato"><dt>Reserva actual</dt><dd id="inventariosConfigurarReservado">—</dd></div>
+                        </dl>
+                    </div>
+                    <div class="inventarios-form-grid">
+                        <div class="inventarios-campo">
+                            <label for="inventariosConfigurarStockMinimo">Stock mínimo</label>
+                            <input id="inventariosConfigurarStockMinimo" name="stock_minimo" type="text" inputmode="decimal" autocomplete="off" maxlength="16" pattern="[0-9]{1,12}([.,][0-9]{1,3})?" required aria-describedby="inventariosConfigurarAyuda">
+                        </div>
+                        <div class="inventarios-campo">
+                            <label for="inventariosConfigurarActivo">Estado del inventario</label>
+                            <select id="inventariosConfigurarActivo" name="activo" required>
+                                <option value="">Selecciona el estado</option>
+                                <option value="1">Activo</option>
+                                <option value="0">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p id="inventariosConfigurarAyuda" class="inventarios-ayuda">Un inventario solo puede desactivarse si existencia y reservas son cero. Reactivarlo requiere una sede y un artículo activos, con unidad compatible.</p>
+                    <p id="inventariosConfigurarBloqueo" class="inventarios-aviso inventarios-aviso-advertencia" role="status" hidden></p>
+                    <label for="inventariosConfigurarConfirmar" class="inventarios-confirmacion">
+                        <input id="inventariosConfigurarConfirmar" type="checkbox" name="confirmar" required>
+                        <span>Confirmo los cambios de configuración.</span>
+                    </label>
+                    <p id="inventariosConfigurarError" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                </fieldset>
+                <footer class="inventarios-form-acciones">
+                    <button id="inventariosConfigurarCancelar" type="button" class="inventarios-boton inventarios-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="inventariosConfigurarGuardar" class="inventarios-boton inventarios-boton-primario" type="submit" disabled>
+                        <i class="fa-solid fa-check" aria-hidden="true"></i> Guardar configuración
+                    </button>
+                </footer>
+            </form>
+        </dialog>
+
+        <!-- 7. Entrada, salida o ajuste. POST /:id/movimientos.
+        El navegador conserva la misma clave de idempotencia y la misma solicitud
+        si el resultado de una operación es incierto. Solo el servidor escribe. -->
+        <dialog id="inventariosRegistrarMovimientoModal" class="inventarios-dialogo" aria-labelledby="inventariosRegistrarMovimientoTitulo" aria-describedby="inventariosRegistrarMovimientoMensaje">
+            <header class="inventarios-dialogo-cabecera">
+                <h2 id="inventariosRegistrarMovimientoTitulo"><i class="fa-solid fa-right-left" aria-hidden="true"></i> Registrar movimiento</h2>
+                <form method="dialog" class="inventarios-cerrar-formulario">
+                    <button id="inventariosCerrarRegistrarMovimiento" type="submit" class="inventarios-icono-boton" aria-label="Cerrar registrar movimiento" value="cerrar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </header>
+            <p id="inventariosRegistrarMovimientoMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+            <form id="inventariosRegistrarMovimientoFormulario" class="inventarios-formulario" method="post" data-metodo="POST" data-ruta=":id/movimientos" autocomplete="off">
+                <fieldset id="inventariosRegistrarMovimientoCampos" class="inventarios-form-campos" disabled>
+                    <legend class="inventarios-leyenda">Datos del movimiento</legend>
+                    <input id="inventariosRegistrarMovimientoVersionControl" name="version_control" type="hidden" value="">
+                    <input id="inventariosRegistrarMovimientoIdempotencia" name="idempotencia" type="hidden" value="">
+                    <div class="inventarios-contexto">
+                        <dl id="inventariosRegistrarMovimientoContexto" class="inventarios-datos">
+                            <div class="inventarios-dato"><dt>ID de inventario</dt><dd id="inventariosRegistrarMovimientoInventarioId">—</dd></div>
+                            <div class="inventarios-dato"><dt>Artículo</dt><dd id="inventariosRegistrarMovimientoArticulo">—</dd></div>
+                            <div class="inventarios-dato"><dt>Sede</dt><dd id="inventariosRegistrarMovimientoSede">—</dd></div>
+                            <div class="inventarios-dato"><dt>Unidad</dt><dd id="inventariosRegistrarMovimientoUnidad">—</dd></div>
+                            <div class="inventarios-dato"><dt>Existencia actual</dt><dd id="inventariosRegistrarMovimientoExistencia">—</dd></div>
+                            <div class="inventarios-dato"><dt>Reserva actual</dt><dd id="inventariosRegistrarMovimientoReservado">—</dd></div>
+                            <div class="inventarios-dato"><dt>Disponible actual</dt><dd id="inventariosRegistrarMovimientoDisponible">—</dd></div>
+                        </dl>
+                    </div>
+                    <div class="inventarios-form-grid">
+                        <div class="inventarios-campo">
+                            <label for="inventariosRegistrarMovimientoTipo">Tipo de movimiento</label>
+                            <select id="inventariosRegistrarMovimientoTipo" name="tipo" required>
+                                <option value="">Selecciona el movimiento</option>
+                                <option value="ENTRADA">Entrada</option>
+                                <option value="SALIDA">Salida</option>
+                                <option value="AJUSTE_ENTRADA">Ajuste de entrada</option>
+                                <option value="AJUSTE_SALIDA">Ajuste de salida</option>
+                            </select>
+                        </div>
+                        <div class="inventarios-campo">
+                            <label for="inventariosRegistrarMovimientoCantidad">Cantidad</label>
+                            <input id="inventariosRegistrarMovimientoCantidad" name="cantidad" type="text" inputmode="decimal" autocomplete="off" maxlength="16" pattern="[0-9]{1,12}([.,][0-9]{1,3})?" required aria-describedby="inventariosRegistrarMovimientoCantidadAyuda">
+                        </div>
+                    </div>
+                    <p id="inventariosRegistrarMovimientoCantidadAyuda" class="inventarios-ayuda">La cantidad debe ser positiva. Las salidas y ajustes de salida no pueden reducir la existencia por debajo de lo reservado. UND no admite cantidades fraccionadas.</p>
+                    <div class="inventarios-campo inventarios-campo-amplio">
+                        <label for="inventariosRegistrarMovimientoMotivo">Motivo del movimiento</label>
+                        <textarea id="inventariosRegistrarMovimientoMotivo" name="motivo" maxlength="500" minlength="5" required rows="3"></textarea>
+                    </div>
+                    <div class="inventarios-campo inventarios-campo-amplio">
+                        <label for="inventariosRegistrarMovimientoReferencia">Referencia o documento de soporte (opcional)</label>
+                        <input id="inventariosRegistrarMovimientoReferencia" name="referencia" type="text" maxlength="100" autocomplete="off">
+                    </div>
+                    <section id="inventariosRegistrarMovimientoEstimacion" class="inventarios-ficha-seccion inventarios-estimacion" aria-labelledby="inventariosRegistrarMovimientoEstimacionTitulo" hidden>
+                        <h3 id="inventariosRegistrarMovimientoEstimacionTitulo">Saldo estimado después del movimiento</h3>
+                        <dl id="inventariosRegistrarMovimientoEstimacionDatos" class="inventarios-datos inventarios-saldos">
+                            <div class="inventarios-dato"><dt>Existencia estimada</dt><dd id="inventariosRegistrarMovimientoExistenciaNueva">—</dd></div>
+                            <div class="inventarios-dato"><dt>Reserva sin cambios</dt><dd id="inventariosRegistrarMovimientoReservaNueva">—</dd></div>
+                            <div class="inventarios-dato"><dt>Disponible estimado</dt><dd id="inventariosRegistrarMovimientoDisponibleNuevo">—</dd></div>
+                        </dl>
+                        <p class="inventarios-ayuda">Estimación en pantalla. El servidor valida y calcula el saldo definitivo dentro de la transacción.</p>
+                    </section>
+                    <p class="inventarios-aviso inventarios-aviso-advertencia">No se pueden modificar reservas, despachos o devoluciones de pedidos mediante este formulario. Un movimiento confirmado queda en el historial y no se elimina.</p>
+                    <label for="inventariosRegistrarMovimientoConfirmar" class="inventarios-confirmacion">
+                        <input id="inventariosRegistrarMovimientoConfirmar" type="checkbox" name="confirmar" required>
+                        <span>Confirmo el tipo, la cantidad y el motivo del movimiento.</span>
+                    </label>
+                    <p id="inventariosRegistrarMovimientoError" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                </fieldset>
+                <footer class="inventarios-form-acciones">
+                    <button id="inventariosRegistrarMovimientoCancelar" type="button" class="inventarios-boton inventarios-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="inventariosRegistrarMovimientoGuardar" class="inventarios-boton inventarios-boton-primario" type="submit" disabled>
+                        <i class="fa-solid fa-check" aria-hidden="true"></i> Registrar movimiento
+                    </button>
+                </footer>
+            </form>
+        </dialog>
+
+        <!-- 8. Traslado. POST /traslados. Ambas fichas deben ser del MISMO artículo y
+        unidad; el destino debe existir previamente en otra sede.
+        La búsqueda de destino usa GET / (sede/tipo/buscar/paginación) o /articulos
+        (sede/tipo/buscar); JS verifica ID exacto del artículo y consulta GET /:id.
+        No se crean inventarios de destino automáticamente. -->
+        <dialog id="inventariosTrasladoModal" class="inventarios-dialogo" aria-labelledby="inventariosTrasladoTitulo" aria-describedby="inventariosTrasladoMensaje">
+            <header class="inventarios-dialogo-cabecera">
+                <h2 id="inventariosTrasladoTitulo"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Trasladar existencias</h2>
+                <form method="dialog" class="inventarios-cerrar-formulario">
+                    <button id="inventariosCerrarTraslado" type="submit" class="inventarios-icono-boton" aria-label="Cerrar trasladar existencias" value="cerrar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </header>
+            <p id="inventariosTrasladoMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true">Pendiente de consulta.</p>
+            <form id="inventariosTrasladoFormulario" class="inventarios-formulario" method="post" data-metodo="POST" data-ruta="traslados" autocomplete="off">
+                <fieldset id="inventariosTrasladoCampos" class="inventarios-form-campos" disabled>
+                    <legend class="inventarios-leyenda">Origen y destino</legend>
+                    <input id="inventariosTrasladoOrigenId" name="origen_id" type="hidden" value="">
+                    <input id="inventariosTrasladoVersionOrigen" name="version_control_origen" type="hidden" value="">
+                    <input id="inventariosTrasladoVersionDestino" name="version_control_destino" type="hidden" value="">
+                    <input id="inventariosTrasladoIdempotencia" name="idempotencia" type="hidden" value="">
+                    <section class="inventarios-ficha-seccion" aria-labelledby="inventariosTrasladoOrigenTitulo">
+                        <h3 id="inventariosTrasladoOrigenTitulo">Inventario de origen</h3>
+                        <dl id="inventariosTrasladoOrigenDatos" class="inventarios-datos">
+                            <div class="inventarios-dato"><dt>ID de inventario</dt><dd id="inventariosTrasladoOrigenInventario">—</dd></div>
+                            <div class="inventarios-dato"><dt>Artículo</dt><dd id="inventariosTrasladoOrigenArticulo">—</dd></div>
+                            <div class="inventarios-dato"><dt>Sede</dt><dd id="inventariosTrasladoOrigenSede">—</dd></div>
+                            <div class="inventarios-dato"><dt>Unidad</dt><dd id="inventariosTrasladoOrigenUnidad">—</dd></div>
+                            <div class="inventarios-dato"><dt>Existencia física</dt><dd id="inventariosTrasladoOrigenExistencia">—</dd></div>
+                            <div class="inventarios-dato"><dt>Reservado</dt><dd id="inventariosTrasladoOrigenReserva">—</dd></div>
+                            <div class="inventarios-dato"><dt>Disponible para trasladar</dt><dd id="inventariosTrasladoOrigenDisponible">—</dd></div>
+                        </dl>
+                    </section>
+                    <section class="inventarios-ficha-seccion" aria-labelledby="inventariosTrasladoDestinoTitulo">
+                        <h3 id="inventariosTrasladoDestinoTitulo">Inventario de destino</h3>
+                        <div class="inventarios-form-grid">
+                            <div class="inventarios-campo">
+                                <label for="inventariosTrasladoSedeDestino">Sede de destino</label>
+                                <select id="inventariosTrasladoSedeDestino" required>
+                                    <option value="">Selecciona otra sede activa</option>
+                                </select>
+                            </div>
+                            <div class="inventarios-campo">
+                                <label for="inventariosTrasladoDestinoId">Inventario de destino</label>
+                                <select id="inventariosTrasladoDestinoId" name="destino_id" required disabled>
+                                    <option value="">Consulta los inventarios compatibles</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="inventariosTrasladoConsultarDestino" type="button" class="inventarios-boton inventarios-boton-secundario" disabled><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar destino</button>
+                        <p id="inventariosTrasladoDestinoMensaje" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true">Selecciona otra sede para consultar el registro del mismo artículo.</p>
+                        <div id="inventariosTrasladoDestinoFicha" class="inventarios-contexto" aria-busy="false" hidden>
+                            <dl id="inventariosTrasladoDestinoDatos" class="inventarios-datos">
+                                <div class="inventarios-dato"><dt>ID de inventario</dt><dd id="inventariosTrasladoDestinoInventario">—</dd></div>
+                                <div class="inventarios-dato"><dt>Artículo</dt><dd id="inventariosTrasladoDestinoArticulo">—</dd></div>
+                                <div class="inventarios-dato"><dt>Sede</dt><dd id="inventariosTrasladoDestinoSedeNombre">—</dd></div>
+                                <div class="inventarios-dato"><dt>Unidad</dt><dd id="inventariosTrasladoDestinoUnidad">—</dd></div>
+                                <div class="inventarios-dato"><dt>Existencia física</dt><dd id="inventariosTrasladoDestinoExistencia">—</dd></div>
+                                <div class="inventarios-dato"><dt>Reservado</dt><dd id="inventariosTrasladoDestinoReserva">—</dd></div>
+                                <div class="inventarios-dato"><dt>Disponible</dt><dd id="inventariosTrasladoDestinoDisponible">—</dd></div>
+                            </dl>
+                        </div>
+                        <p id="inventariosTrasladoSinDestino" class="inventarios-aviso inventarios-aviso-advertencia" role="status" hidden>No se encontró un inventario activo y compatible en esta sede. Crea primero el registro correspondiente desde Existencias y vuelve a consultar.</p>
+                    </section>
+                    <div class="inventarios-form-grid">
+                        <div class="inventarios-campo">
+                            <label for="inventariosTrasladoCantidad">Cantidad a trasladar</label>
+                            <input id="inventariosTrasladoCantidad" name="cantidad" type="text" inputmode="decimal" autocomplete="off" maxlength="16" pattern="[0-9]{1,12}([.,][0-9]{1,3})?" required aria-describedby="inventariosTrasladoAyuda">
+                        </div>
+                        <div class="inventarios-campo">
+                            <label for="inventariosTrasladoReferencia">Referencia del traslado (opcional)</label>
+                            <input id="inventariosTrasladoReferencia" name="referencia" type="text" maxlength="100" autocomplete="off">
+                        </div>
+                    </div>
+                    <p id="inventariosTrasladoAyuda" class="inventarios-ayuda">Usa cantidades positivas en la unidad del artículo. Solo se pueden trasladar existencias disponibles; las reservas permanecen en sus sedes.</p>
+                    <div class="inventarios-campo inventarios-campo-amplio">
+                        <label for="inventariosTrasladoMotivo">Motivo del traslado</label>
+                        <textarea id="inventariosTrasladoMotivo" name="motivo" maxlength="500" minlength="5" required rows="3"></textarea>
+                    </div>
+                    <section id="inventariosTrasladoEstimacion" class="inventarios-ficha-seccion inventarios-estimacion" aria-labelledby="inventariosTrasladoEstimacionTitulo" hidden>
+                        <h3 id="inventariosTrasladoEstimacionTitulo">Estimación de saldos</h3>
+                        <div class="inventarios-traslado-saldos">
+                            <section aria-labelledby="inventariosTrasladoEstimacionOrigenTitulo">
+                                <h4 id="inventariosTrasladoEstimacionOrigenTitulo">Origen después del traslado</h4>
+                                <dl id="inventariosTrasladoEstimacionOrigen" class="inventarios-datos inventarios-saldos">
+                                    <div class="inventarios-dato"><dt>Existencia estimada</dt><dd id="inventariosTrasladoOrigenExistenciaNueva">—</dd></div>
+                                    <div class="inventarios-dato"><dt>Reserva sin cambios</dt><dd id="inventariosTrasladoOrigenReservaNueva">—</dd></div>
+                                    <div class="inventarios-dato"><dt>Disponible estimado</dt><dd id="inventariosTrasladoOrigenDisponibleNuevo">—</dd></div>
+                                </dl>
+                            </section>
+                            <section aria-labelledby="inventariosTrasladoEstimacionDestinoTitulo">
+                                <h4 id="inventariosTrasladoEstimacionDestinoTitulo">Destino después del traslado</h4>
+                                <dl id="inventariosTrasladoEstimacionDestino" class="inventarios-datos inventarios-saldos">
+                                    <div class="inventarios-dato"><dt>Existencia estimada</dt><dd id="inventariosTrasladoDestinoExistenciaNueva">—</dd></div>
+                                    <div class="inventarios-dato"><dt>Reserva sin cambios</dt><dd id="inventariosTrasladoDestinoReservaNueva">—</dd></div>
+                                    <div class="inventarios-dato"><dt>Disponible estimado</dt><dd id="inventariosTrasladoDestinoDisponibleNuevo">—</dd></div>
+                                </dl>
+                            </section>
+                        </div>
+                        <p class="inventarios-ayuda">La estimación no ejecuta el traslado. Ambas partes se guardan juntas o ninguna se registra.</p>
+                    </section>
+                    <p class="inventarios-aviso inventarios-aviso-advertencia">Confirma un traslado real de mercancía entre sedes. Se generarán dos movimientos vinculados, sin alterar las reservas de los pedidos.</p>
+                    <label for="inventariosTrasladoConfirmar" class="inventarios-confirmacion">
+                        <input id="inventariosTrasladoConfirmar" type="checkbox" name="confirmar" required>
+                        <span>Confirmo el origen, destino, cantidad y motivo del traslado.</span>
+                    </label>
+                    <p id="inventariosTrasladoError" class="inventarios-mensaje" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                </fieldset>
+                <footer class="inventarios-form-acciones">
+                    <button id="inventariosTrasladoCancelar" type="button" class="inventarios-boton inventarios-boton-secundario" data-cerrar-dialogo>Cancelar</button>
+                    <button id="inventariosTrasladoGuardar" class="inventarios-boton inventarios-boton-primario" type="submit" disabled>
+                        <i class="fa-solid fa-check" aria-hidden="true"></i> Confirmar traslado
+                    </button>
+                </footer>
+            </form>
+        </dialog>
+
+        <!-- Dependencias del ERP: primero autenticación y navegación, luego utilidades
+        compartidas y el controlador. No hay scripts inline ni credenciales.
+        inventarios.js debe montar los manejadores de formularios antes de
+        habilitar los controles y enviar exclusivamente JSON válido por ComercialAPI. -->
+        <script src="/js/auth.js"></script>
+        <script src="/js/sidebar.js"></script>
+        <script src="/tienda-recursos/compartidos/js/comercial-api.js"></script>
+        <script src="/tienda-recursos/compartidos/js/comercial-utils.js"></script>
+        <script src="/tienda-recursos/compartidos/js/comercial-ui.js"></script>
+        <script src="/tienda-recursos/modulos/inventarios/inventarios.js"></script>
+    </body>
+</html>

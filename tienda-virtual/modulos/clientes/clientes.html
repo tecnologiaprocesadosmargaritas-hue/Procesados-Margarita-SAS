@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="same-origin">
+    <title>Clientes | Procesados Margarita</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style1.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/tienda-recursos/compartidos/css/comercial-base.css">
+    <link rel="stylesheet" href="/tienda-recursos/modulos/clientes/clientes.css">
+</head>
+<body data-pagina="comercial-clientes" class="comercial-body">
+    <div id="sidebarContainer"></div>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <main id="contenidoComercial" class="comercial-main">
+        <header class="comercial-top">
+            <button id="btnOpenSidebar" type="button" aria-controls="sidebarContainer" aria-label="Abrir o cerrar menú lateral"><i class="fas fa-bars" aria-hidden="true"></i></button>
+            <nav aria-label="Ubicación"><a href="/comercial">Gestión Comercial</a> / Clientes</nav>
+        </header>
+        <section class="clientes-hero" aria-labelledby="clientesTitulo">
+            <div class="clientes-hero-cabecera">
+                <div>
+                    <h1 id="clientesTitulo"><i class="fa-solid fa-users" aria-hidden="true"></i> Clientes</h1>
+                    <p>Gestiona registros, historial comercial y condiciones tributarias.</p>
+                </div>
+                <button id="clientesActualizar" type="button" disabled><i class="fa-solid fa-rotate" aria-hidden="true"></i> Actualizar</button>
+            </div>
+            <p id="clientesFechaConsulta">Sin consulta realizada.</p>
+            <div class="clientes-indicadores" id="clientesIndicadores" aria-label="Resumen de clientes" hidden>
+                <article><span>Registros</span><strong id="clientesIndicadorRegistros">—</strong></article>
+                <article><span>Activos</span><strong id="clientesIndicadorActivos">—</strong></article>
+                <article><span>Inactivos</span><strong id="clientesIndicadorInactivos">—</strong></article>
+                <article><span>Personas naturales</span><strong id="clientesIndicadorNaturales">—</strong></article>
+                <article><span>Personas jurídicas</span><strong id="clientesIndicadorJuridicos">—</strong></article>
+                <article><span>Correos verificados</span><strong id="clientesIndicadorVerificados">—</strong></article>
+                <article><span>Correos no verificados</span><strong id="clientesIndicadorNoVerificados">—</strong></article>
+            </div>
+            <p class="clientes-nota">Los indicadores cuentan registros internos, no personas únicas. Un mismo comprador puede tener más de un registro.</p>
+        </section>
+        <section class="clientes-listado" aria-labelledby="clientesListadoTitulo">
+            <h2 id="clientesListadoTitulo">Directorio de clientes</h2>
+            <p id="clientesMensaje" role="status" aria-live="polite"></p>
+            <form id="clientesFiltros" autocomplete="off">
+                <fieldset id="clientesControles" disabled>
+                    <legend>Filtros</legend>
+                    <label for="clientesBuscar">Nombre, correo, documento o teléfono</label>
+                    <input id="clientesBuscar" name="buscar" type="search" maxlength="150">
+                    <label for="clientesTipo">Tipo de persona</label>
+                    <select id="clientesTipo" name="tipo_persona"><option value="">Todos</option><option value="NATURAL">Natural</option><option value="JURIDICA">Jurídica</option></select>
+                    <label for="clientesActivo">Estado</label>
+                    <select id="clientesActivo" name="activo"><option value="">Todos</option><option value="1">Activo</option><option value="0">Inactivo</option></select>
+                    <label for="clientesVerificado">Correo verificado</label>
+                    <select id="clientesVerificado" name="verificado"><option value="">Todos</option><option value="1">Sí</option><option value="0">No</option></select>
+                    <label for="clientesDepartamento">Departamento</label>
+                    <input id="clientesDepartamento" name="departamento" maxlength="100" type="text">
+                    <label for="clientesCiudad">Ciudad</label>
+                    <input id="clientesCiudad" name="ciudad" maxlength="100" type="text">
+                    <label for="clientesDesde">Registrado desde</label>
+                    <input id="clientesDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31">
+                    <label for="clientesHasta">Registrado hasta</label>
+                    <input id="clientesHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31">
+                    <label for="clientesLimite">Registros por página</label>
+                    <select id="clientesLimite" name="limite"><option>10</option><option selected>25</option><option>50</option></select>
+                    <button type="submit">Consultar</button><button type="reset">Limpiar filtros</button>
+                </fieldset>
+            </form>
+            <p id="clientesTotal" role="status"></p>
+            <div class="comercial-tabla-contenedor" role="region" tabindex="0" aria-label="Clientes registrados"><table id="clientesTabla">
+                <caption>Clientes registrados</caption>
+                <thead><tr><th scope="col">ID</th><th scope="col">Tipo</th><th scope="col">Nombre</th><th scope="col">Razón social</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Ciudad</th><th scope="col">Estado</th><th scope="col">Correo verificado</th><th scope="col">Registro</th><th scope="col">Acciones</th></tr></thead>
+                <tbody id="clientesFilas"><tr><td colspan="11">Pendiente de consulta.</td></tr></tbody>
+            </table></div>
+            <nav id="clientesPaginacion" aria-label="Paginación de clientes"></nav>
+        </section>
+        <dialog id="clientesDetalleModal" aria-labelledby="clientesDetalleTitulo" aria-describedby="clientesDetalleMensaje">
+            <div class="clientes-detalle-cabecera">
+                <h2 id="clientesDetalleTitulo" tabindex="-1">Detalle del cliente</h2>
+                <button id="clientesCerrarDetalle" type="button" class="clientes-secundario">Cerrar</button>
+            </div>
+            <p id="clientesDetalleMensaje" role="status" aria-live="polite"></p>
+            <section aria-labelledby="clientesIdentidadTitulo">
+                <h3 id="clientesIdentidadTitulo">Identificación y contacto</h3>
+                <dl id="clientesIdentidad"></dl>
+                <p class="clientes-nota">La identificación, el correo verificado y las autorizaciones no se editan desde esta ficha.</p>
+                <form id="clientesEstadoFormulario" autocomplete="off" method="post">
+                    <fieldset id="clientesEstadoControles" disabled>
+                        <legend>Estado del registro</legend>
+                        <label for="clientesEstadoNuevo">Estado operativo</label>
+                        <select id="clientesEstadoNuevo" name="activo" required><option value="1">Activo</option><option value="0">Inactivo</option></select>
+                        <p>Inactivar este registro no bloquea globalmente el documento o correo de la persona. Deben resolverse los pedidos o cotizaciones abiertos.</p>
+                        <label for="clientesEstadoConfirmar"><input id="clientesEstadoConfirmar" name="confirmar" type="checkbox" required> Confirmo el cambio de estado.</label>
+                        <button id="clientesEstadoGuardar" type="submit">Actualizar estado</button>
+                        <p id="clientesEstadoMensaje" role="status" aria-live="polite"></p>
+                    </fieldset>
+                </form>
+            </section>
+            <section aria-labelledby="clientesResumenTitulo" class="clientes-resumen">
+                <h3 id="clientesResumenTitulo">Resumen del historial</h3>
+                <p id="clientesResumenMensaje" role="status" aria-live="polite"></p>
+                <dl id="clientesResumen"></dl>
+                <p>Los datos corresponden al ID interno seleccionado; no acreditan pagos ni autorizan una compra.</p>
+            </section>
+            <nav class="clientes-detalle-nav" aria-label="Secciones de la ficha">
+                <a href="#clientesIdentidadTitulo">Identificación</a>
+                <a href="#clientesImpuestosTitulo">Tributos</a>
+                <a href="#clientesPedidosTitulo">Pedidos</a>
+                <a href="#clientesCotizacionesTitulo">Cotizaciones</a>
+                <a href="#clientesAutorizacionesTitulo">Autorizaciones</a>
+                <a href="#clientesVerificacionesTitulo">Verificaciones</a>
+            </nav>
+            <section aria-labelledby="clientesImpuestosTitulo" id="clientesImpuestosSeccion">
+                <h3 id="clientesImpuestosTitulo">Impuestos y retenciones</h3>
+                <p>Registra condiciones tributarias respaldadas y consulta sus vigencias. La configuración no autoriza automáticamente la compra directa.</p>
+                <div id="clientesImpuestosRevision" class="clientes-revision" hidden>
+                    <h4>Resultado de revisión tributaria</h4>
+                    <p id="clientesImpuestosRevisionEstado" role="status"></p>
+                    <ul id="clientesImpuestosMotivos"></ul>
+                </div>
+                <p id="clientesImpuestosMensaje" role="status" aria-live="polite"></p>
+                <button id="clientesImpuestosActualizar" type="button" disabled>Consultar condiciones</button>
+                <form id="clientesImpuestosFiltros" autocomplete="off">
+                    <fieldset id="clientesImpuestosFiltrosControles" disabled>
+                        <legend>Filtrar historial tributario</legend>
+                        <label for="clientesImpuestosFiltroConcepto">Concepto</label>
+                        <select id="clientesImpuestosFiltroConcepto" name="impuesto_id"><option value="">Todos</option></select>
+                        <label for="clientesImpuestosFiltroDecision">Decisión</label>
+                        <select id="clientesImpuestosFiltroDecision" name="decision"><option value="">Todas</option><option>PENDIENTE</option><option>APLICA</option><option>NO_APLICA</option></select>
+                        <label for="clientesImpuestosFiltroVigencia">Vigencia</label>
+                        <select id="clientesImpuestosFiltroVigencia" name="vigencia"><option value="">Todas</option><option>VIGENTE</option><option>FUTURA</option><option>VENCIDA</option></select>
+                        <button type="submit">Consultar</button>
+                        <button type="reset">Limpiar filtros</button>
+                    </fieldset>
+                </form>
+                <p id="clientesImpuestosTotal" role="status"></p>
+                <div class="comercial-tabla-contenedor" role="region" tabindex="0" aria-label="Historial tributario"><table>
+                    <caption>Historial tributario</caption>
+                    <thead><tr><th scope="col">Concepto</th><th scope="col">Decisión</th><th scope="col">Tarifa</th><th scope="col">Alcance</th><th scope="col">Justificación</th><th scope="col">Desde</th><th scope="col">Hasta</th><th scope="col">Vigencia</th><th scope="col">Acciones</th></tr></thead>
+                    <tbody id="clientesImpuestosFilas"><tr><td colspan="9">Pendiente de consulta.</td></tr></tbody>
+                </table></div>
+                <nav id="clientesImpuestosPaginacion" aria-label="Paginación tributaria"></nav>
+                <form id="clientesImpuestosFormulario" autocomplete="off" method="post">
+                    <fieldset id="clientesImpuestosControles" disabled>
+                        <legend>Registrar condición tributaria</legend>
+                        <label for="clientesImpuestoReemplaza">Condición anterior (opcional)</label>
+                        <select id="clientesImpuestoReemplaza" name="reemplaza_id" aria-describedby="clientesImpuestoReemplazaAyuda" disabled><option value="">Registrar sin reemplazo</option></select>
+                        <p id="clientesImpuestoReemplazaAyuda">El reemplazo comienza en una fecha futura y cierra la condición anterior el día previo.</p>
+                        <label for="clientesImpuestoConcepto">Concepto</label>
+                        <select id="clientesImpuestoConcepto" name="impuesto_id" required><option value="">Seleccione un concepto</option></select>
+                        <label for="clientesImpuestoDecision">¿Aplica al cliente?</label>
+                        <select id="clientesImpuestoDecision" name="decision" required><option value="PENDIENTE">Pendiente de revisión</option><option value="APLICA">Aplica</option><option value="NO_APLICA">No aplica</option></select>
+                        <label for="clientesImpuestoTarifa">Tarifa activa</label>
+                        <select id="clientesImpuestoTarifa" name="tarifa_id" aria-describedby="clientesImpuestoTarifaInfo" disabled><option value="">Seleccione una tarifa</option></select>
+                        <label for="clientesImpuestoAlcance">Alcance de aplicación</label>
+                        <input id="clientesImpuestoAlcance" name="alcance" maxlength="500" required>
+                        <label for="clientesImpuestoJustificacion">Justificación</label>
+                        <textarea id="clientesImpuestoJustificacion" name="justificacion" maxlength="1000" rows="3"></textarea>
+                        <label for="clientesImpuestoDesde">Vigente desde</label>
+                        <input id="clientesImpuestoDesde" name="vigente_desde" type="date" min="1000-01-01" max="9999-12-31" required>
+                        <label for="clientesImpuestoHasta">Vigente hasta (opcional)</label>
+                        <input id="clientesImpuestoHasta" name="vigente_hasta" type="date" min="1000-01-01" max="9999-12-31">
+                        <p>Las condiciones anteriores se conservan. No se permiten vigencias superpuestas ni retroactivas.</p>
+                        <p id="clientesImpuestoTarifaInfo" role="status" aria-live="polite"></p>
+                        <label for="clientesImpuestoConfirmar"><input id="clientesImpuestoConfirmar" name="confirmar" type="checkbox" required> Confirmo los datos y la vigencia de la condición.</label>
+                        <button id="clientesImpuestoGuardar" type="submit" disabled>Registrar condición</button>
+                    </fieldset>
+                </form>
+                <form id="clientesImpuestosResolverFormulario" autocomplete="off" method="post" hidden>
+                    <fieldset id="clientesImpuestosResolverControles" disabled>
+                        <legend>Resolver condición pendiente</legend>
+                        <p id="clientesImpuestoResolverInfo"></p>
+                        <input id="clientesImpuestoResolverId" name="condicion_id" type="hidden">
+                        <label for="clientesImpuestoResolverDecision">Decisión verificada</label>
+                        <select id="clientesImpuestoResolverDecision" name="decision" required><option value="">Seleccione</option><option value="APLICA">Aplica</option><option value="NO_APLICA">No aplica</option></select>
+                        <label for="clientesImpuestoResolverTarifa">Tarifa</label>
+                        <select id="clientesImpuestoResolverTarifa" name="tarifa_id" aria-describedby="clientesImpuestoResolverTarifaInfo" disabled><option value="">Seleccione tarifa</option></select>
+                        <p id="clientesImpuestoResolverTarifaInfo" role="status"></p>
+                        <label for="clientesImpuestoResolverAlcance">Alcance</label>
+                        <input id="clientesImpuestoResolverAlcance" name="alcance" maxlength="500" required>
+                        <label for="clientesImpuestoResolverJustificacion">Justificación</label>
+                        <textarea id="clientesImpuestoResolverJustificacion" name="justificacion" maxlength="1000" rows="3" required></textarea>
+                        <label for="clientesImpuestoResolverConfirmar"><input id="clientesImpuestoResolverConfirmar" name="confirmar" type="checkbox" required> Confirmo la decisión tributaria.</label>
+                        <button id="clientesImpuestoResolverGuardar" type="submit">Resolver condición</button>
+                        <button id="clientesImpuestoResolverCancelar" type="button">Cancelar</button>
+                        <p id="clientesImpuestoResolverMensaje" role="status" aria-live="polite"></p>
+                    </fieldset>
+                </form>
+                <form id="clientesImpuestosCerrarFormulario" autocomplete="off" method="post">
+                    <fieldset id="clientesImpuestosCerrarControles" disabled>
+                        <legend>Cerrar una vigencia tributaria</legend>
+                        <label for="clientesImpuestoCerrarId">Condición a cerrar</label>
+                        <select id="clientesImpuestoCerrarId" required><option value="">Seleccione una condición</option></select>
+                        <label for="clientesImpuestoCerrarHasta">Último día de vigencia (inclusive)</label>
+                        <input id="clientesImpuestoCerrarHasta" name="vigente_hasta" type="date" min="1000-01-01" max="9999-12-31" required>
+                        <p>El cierre no elimina el historial ni modifica los días anteriores a hoy.</p>
+                        <label><input id="clientesImpuestoCerrarConfirmar" name="confirmar" type="checkbox" required> Confirmo el cierre de esta condición.</label>
+                        <button id="clientesImpuestoCerrarGuardar" type="submit" disabled>Cerrar vigencia</button>
+                        <p id="clientesImpuestoCerrarMensaje" role="status" aria-live="polite"></p>
+                    </fieldset>
+                </form>
+            </section>
+            <section aria-labelledby="clientesPedidosTitulo">
+                <h3 id="clientesPedidosTitulo">Historial de pedidos</h3>
+                <p id="clientesPedidosMensaje" role="status"></p>
+                <form id="clientesPedidosFiltros" autocomplete="off">
+                    <fieldset id="clientesPedidosControles" disabled>
+                        <legend>Filtrar pedidos</legend>
+                        <label for="clientesPedidosEstado">Estado</label>
+                        <select id="clientesPedidosEstado" name="estado"><option value="">Todos</option><option value="PENDIENTE">Pendiente</option><option value="EN_COTIZACION">En cotización</option><option value="COTIZADO">Cotizado</option><option value="CONFIRMADO">Confirmado</option><option value="EN_PREPARACION">En preparación</option><option value="LISTO_PARA_ENTREGA">Listo para entrega</option><option value="DESPACHADO">Despachado</option><option value="ENTREGADO">Entregado</option><option value="CANCELADO">Cancelado</option><option value="RECHAZADO">Rechazado</option></select>
+                        <label for="clientesPedidosBuscar">Número</label>
+                        <input id="clientesPedidosBuscar" name="buscar" type="search" maxlength="100">
+                        <label for="clientesPedidosDesde">Desde</label><input id="clientesPedidosDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31">
+                        <label for="clientesPedidosHasta">Hasta</label><input id="clientesPedidosHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31">
+                        <button type="submit">Consultar</button><button type="reset">Limpiar filtros</button>
+                    </fieldset>
+                </form>
+                <p id="clientesPedidosTotal" role="status"></p>
+                <div class="comercial-tabla-contenedor" role="region" tabindex="0" aria-label="Historial de pedidos"><table>
+                    <thead><tr><th scope="col">Número</th><th scope="col">Estado</th><th scope="col">Moneda</th><th scope="col">Total</th><th scope="col">Fecha</th></tr></thead>
+                    <tbody id="clientesPedidos"><tr><td colspan="5">Pendiente de consulta.</td></tr></tbody>
+                </table></div>
+                <nav id="clientesPedidosPaginacion" aria-label="Paginación: Historial de pedidos"></nav>
+            </section>
+            <section aria-labelledby="clientesCotizacionesTitulo">
+                <h3 id="clientesCotizacionesTitulo">Historial de cotizaciones</h3>
+                <p id="clientesCotizacionesMensaje" role="status"></p>
+                <form id="clientesCotizacionesFiltros" autocomplete="off">
+                    <fieldset id="clientesCotizacionesControles" disabled>
+                        <legend>Filtrar cotizaciones</legend>
+                        <label for="clientesCotizacionesEstado">Estado</label>
+                        <select id="clientesCotizacionesEstado" name="estado"><option value="">Todos</option><option value="SOLICITADA">Solicitada</option><option value="BORRADOR">Borrador</option><option value="ENVIADA">Enviada</option><option value="ACEPTADA">Aceptada</option><option value="RECHAZADA">Rechazada</option><option value="VENCIDA">Vencida</option><option value="CANCELADA">Cancelada</option><option value="SUSTITUIDA">Sustituida</option></select>
+                        <label for="clientesCotizacionesBuscar">Número</label>
+                        <input id="clientesCotizacionesBuscar" name="buscar" type="search" maxlength="100">
+                        <label for="clientesCotizacionesDesde">Desde</label><input id="clientesCotizacionesDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31">
+                        <label for="clientesCotizacionesHasta">Hasta</label><input id="clientesCotizacionesHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31">
+                        <button type="submit">Consultar</button><button type="reset">Limpiar filtros</button>
+                    </fieldset>
+                </form>
+                <p id="clientesCotizacionesTotal" role="status"></p>
+                <div class="comercial-tabla-contenedor" role="region" tabindex="0" aria-label="Historial de cotizaciones"><table>
+                    <thead><tr><th scope="col">Número</th><th scope="col">Versión</th><th scope="col">Estado</th><th scope="col">Moneda</th><th scope="col">Total</th><th scope="col">Vencimiento</th><th scope="col">Fecha</th></tr></thead>
+                    <tbody id="clientesCotizaciones"><tr><td colspan="7">Pendiente de consulta.</td></tr></tbody>
+                </table></div>
+                <nav id="clientesCotizacionesPaginacion" aria-label="Paginación: Historial de cotizaciones"></nav>
+            </section>
+            <section aria-labelledby="clientesAutorizacionesTitulo">
+                <h3 id="clientesAutorizacionesTitulo">Autorizaciones de tratamiento de datos</h3>
+                <p id="clientesAutorizacionesMensaje" role="status"></p>
+                <form id="clientesAutorizacionesFiltros" autocomplete="off">
+                    <fieldset id="clientesAutorizacionesControles" disabled>
+                        <legend>Filtrar autorizaciones</legend>
+                        <label for="clientesAutorizacionesEstado">Estado</label>
+                        <select id="clientesAutorizacionesEstado" name="estado"><option value="">Todos</option><option value="ACEPTADA">Aceptada</option><option value="NO_ACEPTADA">No aceptada</option><option value="REVOCADA">Revocada</option></select>
+                        <label for="clientesAutorizacionesBuscar">Finalidad</label>
+                        <input id="clientesAutorizacionesBuscar" name="buscar" type="search" maxlength="100">
+                        <label for="clientesAutorizacionesDesde">Desde</label><input id="clientesAutorizacionesDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31">
+                        <label for="clientesAutorizacionesHasta">Hasta</label><input id="clientesAutorizacionesHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31">
+                        <button type="submit">Consultar</button><button type="reset">Limpiar filtros</button>
+                    </fieldset>
+                </form>
+                <p id="clientesAutorizacionesTotal" role="status"></p>
+                <div class="comercial-tabla-contenedor" role="region" tabindex="0" aria-label="Autorizaciones de tratamiento de datos"><table>
+                    <thead><tr><th scope="col">Versión de política</th><th scope="col">Finalidad</th><th scope="col">Estado</th><th scope="col">Aceptación</th><th scope="col">Revocación</th></tr></thead>
+                    <tbody id="clientesAutorizaciones"><tr><td colspan="5">Pendiente de consulta.</td></tr></tbody>
+                </table></div>
+                <nav id="clientesAutorizacionesPaginacion" aria-label="Paginación: Autorizaciones de tratamiento de datos"></nav>
+            </section>
+            <section aria-labelledby="clientesVerificacionesTitulo">
+                <h3 id="clientesVerificacionesTitulo">Historial de verificación</h3>
+                <p id="clientesVerificacionesMensaje" role="status" aria-live="polite"></p>
+                <form id="clientesVerificacionesFiltros" autocomplete="off">
+                    <fieldset id="clientesVerificacionesControles" disabled>
+                        <legend>Filtrar verificaciones</legend>
+                        <label for="clientesVerificacionesFinalidad">Finalidad</label>
+                        <select id="clientesVerificacionesFinalidad" name="finalidad"><option value="">Todas</option><option>PEDIDO</option><option>CONSULTA_PEDIDO</option><option>CANCELACION</option><option>COTIZACION</option></select>
+                        <label for="clientesVerificacionesEstado">Estado</label>
+                        <select id="clientesVerificacionesEstado" name="estado"><option value="">Todos</option><option>PENDIENTE</option><option>VERIFICADA</option><option>CONSUMIDA</option><option>EXPIRADA</option><option>BLOQUEADA</option><option>ANULADA</option></select>
+                        <label for="clientesVerificacionesDesde">Desde</label><input id="clientesVerificacionesDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31">
+                        <label for="clientesVerificacionesHasta">Hasta</label><input id="clientesVerificacionesHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31">
+                        <button type="submit">Consultar</button><button type="reset">Limpiar filtros</button>
+                    </fieldset>
+                </form>
+                <p id="clientesVerificacionesTotal" role="status"></p>
+                <div class="comercial-tabla-contenedor" role="region" tabindex="0" aria-label="Verificaciones vinculadas a este registro"><table>
+                    <caption>Verificaciones vinculadas a este registro</caption>
+                    <thead><tr><th scope="col">ID</th><th scope="col">Finalidad</th><th scope="col">Estado</th><th scope="col">Creación</th><th scope="col">Vencimiento</th><th scope="col">Verificación</th><th scope="col">Consumo</th></tr></thead>
+                    <tbody id="clientesVerificaciones"><tr><td colspan="7">Pendiente de consulta.</td></tr></tbody>
+                </table></div>
+                <nav id="clientesVerificacionesPaginacion" aria-label="Paginación de verificaciones"></nav>
+            </section>
+        </dialog>
+        <noscript>Activa JavaScript para consultar los clientes comerciales.</noscript>
+    </main>
+    <script src="/js/auth.js"></script>
+    <script src="/js/sidebar.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-api.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-utils.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-ui.js"></script>
+    <script src="/tienda-recursos/modulos/clientes/clientes.js"></script>
+</body>
+</html>

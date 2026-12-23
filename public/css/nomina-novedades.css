@@ -1,6 +1,6 @@
 /* ==========================================================================
    PROCESADOS MARGARITA ERP
-   MÓDULO DE NÓMINA - NOVEDADES (DISEÑO PREMIUM)
+   MÓDULO DE NÓMINA - NOVEDADES 
    ========================================================================== */
 
 /* ==========================================================================
@@ -1799,5 +1799,191 @@
         right: 12px;
         min-width: 0;
         max-width: none;
+    }
+}
+
+/* =====================================================================
+   AJUSTES RESPONSIVE COMPLEMENTARIOS - NOVEDADES DE NOMINA
+   ===================================================================== */
+.novedades-container,
+.novedades-panel,
+.novedad-kpi-card,
+.novedad-filtro .form-control,
+.novedad-form-group .form-control,
+.novedad-form-group .form-select,
+.alerta-novedades {
+    box-sizing: border-box;
+    min-width: 0;
+}
+.novedades-panel,
+.novedades-table-wrapper,
+.novedades-header-actions,
+.novedades-panel-header-actions,
+.novedad-form-group .form-control,
+.novedad-form-group .form-select {
+    max-width: 100%;
+}
+.novedad-kpi-card { gap: 12px; }
+.novedad-kpi-info,
+.novedades-header-info,
+.novedades-panel-header > div,
+.novedad-empleado,
+.novedad-tipo,
+.alerta-novedades-contenido {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.novedades-table-wrapper,
+#modalHistorialNovedades #historialTablaWrapper {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.novedad-accion-btn { flex-shrink: 0; }
+.novedad-acciones { width: max-content; }
+#modalHistorialNovedades .modal-dialog {
+    width: calc(100% - 32px);
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+}
+#modalHistorialNovedades .historial-rango {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#modalHistorialNovedades .form-control { box-sizing: border-box; }
+@media (min-width: 1201px) and (max-width: 1450px) {
+    .novedades-container { padding-left: 24px; padding-right: 24px; }
+    .novedades-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .novedades-filtros-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 769px) and (max-width: 900px) {
+    #modalHistorialNovedades .historial-filtros-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (min-width: 601px) and (max-width: 768px) {
+    .novedades-kpi-grid,
+    .novedades-filtros-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 992px) {
+    .novedades-header { gap: 16px; }
+    .novedades-table { min-width: 760px; }
+    #modalHistorialNovedades .novedades-table { min-width: 760px; }
+}
+@media (max-width: 768px) {
+    .novedades-header { margin-bottom: 20px; }
+    .novedades-kpi-grid { margin-bottom: 20px; }
+    .novedades-panel-header { gap: 12px; }
+    .novedad-modal .modal-header,
+    .novedad-modal .modal-footer,
+    .novedad-modal .modal-body { padding: 16px; }
+    #modalHistorialNovedades .modal-header,
+    #modalHistorialNovedades .historial-filtros,
+    #modalHistorialNovedades .historial-resultados { padding: 16px; }
+    #modalHistorialNovedades .modal-title,
+    .novedad-modal .modal-title { font-size: 20px; overflow-wrap: anywhere; }
+    .novedad-modal .modal-footer { flex-wrap: wrap; gap: 8px; }
+    .novedad-modal .modal-footer > button { max-width: 100%; white-space: normal; }
+    .novedad-modal .modal-content,
+    #modalHistorialNovedades .modal-content {
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+        display: flex;
+        flex-direction: column;
+    }
+    .novedad-modal .modal-body,
+    #modalHistorialNovedades .modal-body { min-height: 0; overflow-y: auto; }
+    .novedad-modal .modal-header,
+    .novedad-modal .modal-footer,
+    #modalHistorialNovedades .modal-header { flex-shrink: 0; }
+}
+@media (max-width: 600px) {
+    #modalHistorialNovedades .historial-filtros-grid,
+    #modalHistorialNovedades .historial-rango { grid-template-columns: minmax(0, 1fr); }
+    #modalHistorialNovedades .historial-fecha-opcion { max-width: 100%; }
+    .novedades-filtros-grid { grid-template-columns: minmax(0, 1fr); }
+    .novedad-filtro .form-control,
+    .novedad-form-group .form-control,
+    .novedad-form-group .form-select,
+    #modalHistorialNovedades .form-control { font-size: 16px; }
+    .novedades-header-actions > button,
+    .novedades-panel-header-actions > button { max-width: 100%; white-space: normal; }
+}
+@media (max-width: 480px) {
+    .novedades-panel-header,
+    .novedades-filtros { padding: 14px; }
+    .novedad-kpi-card { padding: 16px; min-height: 110px; }
+    .novedad-kpi-icon { width: 46px; height: 46px; flex-basis: 46px; }
+    .novedad-kpi-info strong { font-size: 26px; }
+    .novedades-paginacion { gap: 8px; padding: 12px; }
+    .novedad-modal .modal-footer > button { flex: 1 1 100%; margin: 0; }
+    .alerta-novedades { top: 12px; gap: 10px; padding: 12px; }
+    .alerta-novedades-cerrar { flex-shrink: 0; }
+    #modalRegistrarNovedad .zona-drag-drop { padding: 14px; overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) {
+    .novedades-container { padding-left: 10px; padding-right: 10px; }
+    .novedades-header h1 { font-size: 24px; }
+    .novedad-kpi-card { padding: 13px; }
+    .novedades-panel-header,
+    .novedades-filtros { padding: 12px; }
+}
+@media (pointer: coarse) {
+    .novedad-accion-btn { width: 44px; height: 44px; }
+    .alerta-novedades-cerrar { min-width: 44px; min-height: 44px; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+    .novedad-modal .modal-content,
+    #modalHistorialNovedades .modal-content {
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+        display: flex;
+        flex-direction: column;
+    }
+    .novedad-modal .modal-body,
+    #modalHistorialNovedades .modal-body { min-height: 0; overflow-y: auto; }
+}
+
+/* ============================================================
+   FIX LOCAL: SUPERPOSICION Y CENTRADO DE MODALES
+   ============================================================ */
+@media screen {
+    /* Bootstrap debe quedar por encima del sidebar (9999). */
+    .modal-backdrop { z-index: 10000; }
+    .novedad-modal { z-index: 10010; }
+    #modalDetalleNovedad,
+    #modalConfirmacion { z-index: 10020; }
+
+    /* Mantener los margenes y la altura coherentes con Bootstrap. */
+    .novedad-modal .modal-dialog {
+        margin-left: auto;
+        margin-right: auto;
+        width: calc(100% - 32px);
+    }
+    #modalHistorialNovedades .modal-dialog {
+        margin: var(--bs-modal-margin, 1.75rem) auto;
+    }
+
+    /* Restaurar el centrado nativo anulado por el reset global. */
+    #histEliminarDialog[open] {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        box-sizing: border-box;
+        max-width: calc(100% - 32px);
+        max-height: calc(100vh - 32px) !important;
+        max-height: calc(100dvh - 32px) !important;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+}
+@media screen and (max-width: 480px) {
+    #histEliminarDialog > form { padding: 18px !important; }
+    #histEliminarPassword { font-size: 16px !important; }
+    #histEliminarDialog [data-cancelar],
+    #histEliminarDialog button[type="submit"] {
+        flex: 1 1 100% !important;
+        min-height: 44px;
     }
 }

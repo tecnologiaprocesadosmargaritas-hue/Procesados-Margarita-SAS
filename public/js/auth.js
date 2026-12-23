@@ -1,4 +1,3 @@
-
 'use strict';
 
 (async function verificarAutenticacion() {
@@ -19,7 +18,24 @@
         '/panel',
         '/cronograma-transformin',
         '/cambiar-password',
-        '/documentos-lectura'
+        '/documentos-lectura',
+        '/comercial',
+        '/comercial-inicio',
+        '/comercial-productos',
+        '/comercial-materiales',
+        '/comercial-categorias',
+        '/comercial-precios',
+        '/comercial-pedidos',
+        '/comercial-cotizaciones',
+        '/comercial-clientes',
+        '/comercial-inventario',
+        '/comercial-pagos',
+        '/comercial-entregas',
+        '/comercial-cancelaciones',
+        '/comercial-devoluciones',
+        '/comercial-reportes',
+        '/comercial-historial',
+        '/comercial-configuracion'
     ];
 
     // === RUTAS DE CUMPLIMIENTO OBLIGATORIO ===

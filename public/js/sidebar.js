@@ -99,17 +99,21 @@ async function cargarSidebar() {
 
 async function cargarMenuBD() {
 
+    // No conservar permisos de una consulta anterior si falla la nueva.
+    menuSistema = [];
+
     try {
 
         const response =
             await fetch(
-                `/api/sidebar/menu?tipo=${tipoMenu}`
+                `/api/sidebar/menu?tipo=${tipoMenu}`,
+                { credentials: "same-origin", cache: "no-store" }
             );
 
         const result =
             await response.json();
 
-        if (!result.success) {
+        if (!response.ok || !result.success || !Array.isArray(result.menu)) {
 
             console.error(
                 "No fue posible obtener el menú."
@@ -1760,6 +1764,73 @@ function menuTransformin(paginaActiva) {
    ========================================================================== */
 
    /* ==========================================================================
+   MENÚ DE GESTIÓN COMERCIAL
+   ========================================================================== */
+
+// Rutas definitivas: deben coincidir con tienda-virtual/tienda-auth.js
+// y tienda-virtual/index.js. El panel raíz cuenta como uno de los siete.
+const RUTAS_MENU_COMERCIAL = Object.freeze([
+    Object.freeze({ ruta: "/comercial", nombre: "Panel comercial", icono: "fa-chart-pie" }),
+    Object.freeze({ ruta: "/comercial-catalogo", nombre: "Catálogo", icono: "fa-boxes-stacked" }),
+    Object.freeze({ ruta: "/comercial-ventas", nombre: "Ventas", icono: "fa-cart-shopping" }),
+    Object.freeze({ ruta: "/comercial-inventario", nombre: "Inventarios", icono: "fa-warehouse" }),
+    Object.freeze({ ruta: "/comercial-clientes", nombre: "Clientes", icono: "fa-users" }),
+    Object.freeze({ ruta: "/comercial-servicio-cliente", nombre: "Servicio al cliente", icono: "fa-headset" }),
+    Object.freeze({ ruta: "/comercial-administracion", nombre: "Administración", icono: "fa-gear" })
+]);
+
+function rutaComercialActual() {
+    return window.location.pathname.replace(/\/+$/, "");
+}
+
+function menuComercial(expandido = false) {
+
+    // Solo mostrar rutas presentes en el menú devuelto por el servidor.
+    // La lista anterior define presentación y orden, nunca concede permisos.
+    // No se utilizan roles ni permisos provenientes del almacenamiento local.
+    const raices = menuSistema.filter(modulo => modulo?.ruta === "/comercial");
+
+    if (raices.length !== 1) return "";
+
+    const comercial = raices[0];
+    const hijos = Array.isArray(comercial.hijos) ? comercial.hijos : [];
+    const actual = rutaComercialActual();
+
+    const autorizados = RUTAS_MENU_COMERCIAL.filter(({ ruta }) =>
+        ruta === "/comercial" ||
+        hijos.filter(hijo => hijo?.ruta === ruta).length === 1
+    );
+
+    const abierto = expandido || autorizados.some(({ ruta }) => ruta === actual);
+
+    // Los nombres, iconos y href proceden exclusivamente de las constantes
+    // declaradas arriba. Datos desconocidos o rutas antiguas no se renderizan.
+    return `
+        <div class="menu-group ${abierto ? "open" : ""}">
+            <div class="menu-item menu-parent"
+                 data-menu-comercial="true"
+                 role="button"
+                 tabindex="0"
+                 aria-expanded="${abierto}">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <i class="fas fa-store" aria-hidden="true"></i>
+                    <span>Gestión Comercial</span>
+                </div>
+                <i class="fas fa-chevron-down menu-arrow" aria-hidden="true"></i>
+            </div>
+            <div class="submenu" style="overflow-y:auto;">
+                ${autorizados.map(({ ruta, nombre, icono }) => `
+                    <a href="${ruta}" class="menu-item submenu-item ${actual === ruta ? "active" : ""}"${actual === ruta ? ' aria-current="page"' : ""}>
+                        <i class="fas ${icono}" aria-hidden="true"></i>
+                        <span>${nombre}</span>
+                    </a>
+                `).join("")}
+            </div>
+        </div>
+    `;
+}
+
+/* ==========================================================================
    CONSTRUCCIÓN GENERAL DEL MENÚ DINÁMICO
    ========================================================================== */
 
@@ -1844,6 +1915,8 @@ function construirMenu() {
                 Panel
 
             </a>
+
+            ${menuComercial()}
 
             <a href="/perfil"
                class="menu-item">
@@ -2094,6 +2167,8 @@ function construirMenu() {
 
             ` : ""}
 
+            ${menuComercial()}
+
             <a href="/perfil"
                class="menu-item">
 
@@ -2103,6 +2178,22 @@ function construirMenu() {
 
             </a>
 
+        `;
+
+    }
+
+    /* ==========================================
+       GESTIÓN COMERCIAL
+       ========================================== */
+
+    else if (RUTAS_MENU_COMERCIAL.some(({ ruta }) => ruta === rutaComercialActual())) {
+
+        menu.innerHTML = `
+            <span class="menu-section-title">Navegación</span>
+            ${menuDashboard ? `<a href="/dashboard" class="menu-item"><i class="fas fa-home"></i><span>Inicio</span></a>` : ""}
+            ${menuPanel ? `<a href="/panel" class="menu-item"><i class="fas fa-th-large"></i><span>Panel</span></a>` : ""}
+            ${menuComercial(true)}
+            ${menuPerfil ? `<a href="/perfil" class="menu-item"><i class="fas fa-user-circle"></i><span>Mi Perfil</span></a>` : ""}
         `;
 
     }
@@ -2618,6 +2709,25 @@ function construirMenu() {
 
                 }
             );
+
+            // Accesibilidad del nuevo grupo comercial sin cambiar
+            // el comportamiento de los otros submenús del ERP.
+            if (item.dataset.menuComercial === "true") {
+                item.addEventListener("click", () => {
+                    const grupo = item.closest(".menu-group");
+                    if (grupo) {
+                        item.setAttribute("aria-expanded",
+                            String(grupo.classList.contains("open")));
+                    }
+                });
+
+                item.addEventListener("keydown", evento => {
+                    if (evento.key === "Enter" || evento.key === " ") {
+                        evento.preventDefault();
+                        item.click();
+                    }
+                });
+            }
 
         });
 

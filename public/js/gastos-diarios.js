@@ -7,6 +7,9 @@ const API_URL = '/api/gastos-diarios';
 let idGastoAEliminar = null;
 let consultaActual = 0;
 let importandoExcel = false;
+let guardandoGasto = false;
+let eliminandoGasto = false;
+const formatoCOP = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function fechaHoy() {
     return new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -126,9 +129,9 @@ async function cargarGastos(fecha) {
                 Consultando base de datos...
             </td>
         </tr>`;
-    totalIngresosEl.textContent = '$0.00';
-    totalEgresosEl.textContent = '$0.00';
-    saldoEl.textContent = '$0.00';
+    totalIngresosEl.textContent = formatoCOP.format(0);
+    totalEgresosEl.textContent = formatoCOP.format(0);
+    saldoEl.textContent = formatoCOP.format(0);
 
     try {
         const response = await fetch(`${API_URL}?fecha=${encodeURIComponent(fecha)}`);
@@ -165,9 +168,9 @@ function renderizarTabla(gastos) {
                     No hay gastos registrados para esta fecha.
                 </td>
             </tr>`;
-        totalIngresosEl.textContent = '$0.00';
-        totalEgresosEl.textContent = '$0.00';
-        saldoEl.textContent = '$0.00';
+        totalIngresosEl.textContent = formatoCOP.format(0);
+        totalEgresosEl.textContent = formatoCOP.format(0);
+        saldoEl.textContent = formatoCOP.format(0);
         return;
     }
 
@@ -175,8 +178,8 @@ function renderizarTabla(gastos) {
         const monto = parseFloat(gasto.monto || 0);
         const tipo = (gasto.tipo || 'EGRESO').toUpperCase();
 
-        if (tipo === 'INGRESO') totalIngresos += monto;
-        else totalEgresos += monto;
+        if (tipo === 'INGRESO') totalIngresos += Math.round(monto * 100);
+        else totalEgresos += Math.round(monto * 100);
 
         // Badge de tipo (Ingreso / Egreso)
         const tipoBadge = tipo === 'INGRESO'
@@ -206,7 +209,7 @@ function renderizarTabla(gastos) {
             <td class="text-start">${escaparHTML(gasto.nombre_gasto)}</td>
             <td>${gasto.categoria ? escaparHTML(gasto.categoria) : '<span class="text-muted small">—</span>'}</td>
             <td>${vinculoBadge}</td>
-            <td class="text-end fw-bold ${claseMonto}">${tipo === 'INGRESO' ? '+' : '-'}$${monto.toFixed(2)}</td>
+            <td class="text-end fw-bold ${claseMonto}">${tipo === 'INGRESO' ? '+' : '-'}${formatoCOP.format(monto)}</td>
             <td>
                 <button class="btn btn-outline-danger btn-sm btn-action-delete" onclick="abrirModalEliminar(${Number(gasto.id)})" ${gasto.prestamo_id || gasto.novedad_id || gasto.origen === 'NOVEDAD' ? 'disabled' : ''} title="Eliminar gasto">
                     <i class="fas fa-trash-alt"></i>
@@ -218,9 +221,9 @@ function renderizarTabla(gastos) {
 
     const saldo = totalIngresos - totalEgresos;
 
-    totalIngresosEl.textContent = `$${totalIngresos.toFixed(2)}`;
-    totalEgresosEl.textContent = `$${totalEgresos.toFixed(2)}`;
-    saldoEl.textContent = `$${saldo.toFixed(2)}`;
+    totalIngresosEl.textContent = formatoCOP.format(totalIngresos / 100);
+    totalEgresosEl.textContent = formatoCOP.format(totalEgresos / 100);
+    saldoEl.textContent = formatoCOP.format(saldo / 100);
     saldoEl.className = 'resumen-valor ' + (saldo >= 0 ? 'saldo-positivo' : 'saldo-negativo');
 }
 
@@ -229,11 +232,12 @@ function renderizarTabla(gastos) {
 // =====================================================================
 async function registrarGasto(evento) {
     evento.preventDefault();
+    if (guardandoGasto) return;
     const btnSubmit = evento.target.querySelector('button[type="submit"]');
     const textoOriginal = btnSubmit.innerHTML;
 
     const montoInput = document.getElementById('montoGasto').value;
-    if (!Number.isFinite(Number(montoInput)) || Number(montoInput) <= 0 || Number(montoInput) > 99999999.99) {
+    if (!Number.isFinite(Number(montoInput)) || Number(montoInput) <= 0 || Number(montoInput) > 99999999.99 || Math.abs(Number(montoInput) * 100 - Math.round(Number(montoInput) * 100)) >= 0.00001) {
         mostrarNotificacion('El monto debe ser mayor a cero.', 'warning');
         return;
     }
@@ -251,6 +255,7 @@ async function registrarGasto(evento) {
     };
 
     try {
+        guardandoGasto = true;
         btnSubmit.disabled = true;
         btnSubmit.innerHTML = `<i class="fas fa-spinner fa-spin me-2"></i>Guardando...`;
 
@@ -274,6 +279,7 @@ async function registrarGasto(evento) {
         console.error(error);
         mostrarNotificacion(error.message || 'Error al intentar guardar el gasto.', 'error');
     } finally {
+        guardandoGasto = false;
         btnSubmit.disabled = false;
         btnSubmit.innerHTML = textoOriginal;
     }
@@ -283,18 +289,20 @@ async function registrarGasto(evento) {
 // ELIMINAR GASTO
 // =====================================================================
 function abrirModalEliminar(id) {
+    if (eliminandoGasto || !Number.isSafeInteger(id) || id <= 0) return;
     idGastoAEliminar = id;
     const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEliminar'));
     modal.show();
 }
 
 async function confirmarEliminacion() {
-    if (!idGastoAEliminar) return;
+    if (!idGastoAEliminar || eliminandoGasto) return;
 
     const btnConfirm = document.getElementById('btn-confirmar-eliminar');
     const textoOriginal = btnConfirm.innerHTML;
 
     try {
+        eliminandoGasto = true;
         btnConfirm.disabled = true;
         btnConfirm.innerHTML = `<i class="fas fa-spinner fa-spin me-1"></i>Eliminando...`;
 
@@ -302,7 +310,8 @@ async function confirmarEliminacion() {
         await respuestaJSON(response);
 
         const modal = bootstrap.Modal.getInstance(document.getElementById('modalEliminar'));
-        modal.hide();
+        modal?.hide();
+        idGastoAEliminar = null;
 
         mostrarNotificacion('Gasto eliminado correctamente.', 'info');
         cargarGastos(document.getElementById('filtroFecha').value);
@@ -313,7 +322,7 @@ async function confirmarEliminacion() {
     } finally {
         btnConfirm.disabled = false;
         btnConfirm.innerHTML = textoOriginal;
-        idGastoAEliminar = null;
+        eliminandoGasto = false;
     }
 }
 
@@ -566,7 +575,7 @@ async function cargarPrestamosAprobados() {
             data.data.forEach(p => {
                 const option = document.createElement('option');
                 option.value = p.id;
-                option.textContent = `Préstamo #${p.id} - ${p.empleado_nombre} ($${parseFloat(p.monto).toFixed(2)})`;
+                option.textContent = `Préstamo #${p.id} - ${p.empleado_nombre} (${formatoCOP.format(Number(p.monto))})`;
                 select.appendChild(option);
             });
         } else {
@@ -600,6 +609,8 @@ function normalizarExcel(filas, workbook) {
             if (partes) fecha = `${partes[3]}-${partes[2].padStart(2, '0')}-${partes[1].padStart(2, '0')}`;
         }
         if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) throw new Error(`Registro ${i + 1}: fecha inválida.`);
+        const d = new Date(fecha + 'T00:00:00Z');
+        if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== fecha || fecha < '1000-01-01') throw new Error(`Registro ${i + 1}: fecha inválida.`);
         return { ...fila, fecha_registro: fecha };
     });
 }

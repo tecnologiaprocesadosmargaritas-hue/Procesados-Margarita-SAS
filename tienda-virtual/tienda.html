@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#12345a">
+    <meta name="description" content="Catálogo de productos de Procesados Margarita S.A.S. Consulta los productos disponibles y organiza tu pedido.">
+
+    <title>Catálogo de Compras | Procesados Margarita S.A.S.</title>
+
+    <!-- Fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Averia+Libre:wght@300;400;700&amp;display=swap" rel="stylesheet">
+
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Estilos generales primero; estilos específicos de tienda al final -->
+    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/style1.css">
+    <link rel="stylesheet" href="/css/tienda.css">
+    <link rel="stylesheet" href="/css/chatbot.css">
+    <style>[hidden] { display: none !important; }</style>
+    <noscript>
+        <style>#texto-resultados, #lista-productos { display: none !important; }</style>
+    </noscript>
+
+    <script src="/js/tienda.js" defer></script>
+</head>
+
+<body class="pagina-tienda">
+
+    <!-- ============================================
+         ENCABEZADO
+         ============================================ -->
+    <header class="encabezado" id="inicio">
+        <div class="contenedor encabezado-contenido">
+
+            <a href="/" class="marca" aria-label="Página principal de Procesados Margarita">
+                <img src="/img/Log.png" alt="Logo de Procesados Margarita" class="marca-logo">
+                <div class="marca-texto">
+                    <strong>PROCESADOS MARGARITA</strong>
+                    <span>S.A.S. · CATÁLOGO EMPRESARIAL</span>
+                </div>
+            </a>
+
+            <nav class="navegacion" aria-label="Navegación principal">
+                <a href="/" class="enlace-nav">Página principal</a>
+                <a href="#productos" class="enlace-nav">Productos y Materiales</a>
+            </nav>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+
+                <button
+                    type="button"
+                    class="boton-carrito"
+                    id="abrir-carrito"
+                    aria-label="Abrir carrito de compras"
+                    aria-haspopup="dialog"
+                    aria-controls="ventana-carrito"
+                >
+                    <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                    <span>Mi carrito</span>
+                    <span class="contador-carrito" id="contador-carrito" aria-live="polite" aria-atomic="true">0</span>
+                </button>
+
+                <a href="/carrito" class="boton-carrito" id="btn-ir-carrito" style="background: var(--verde-oscuro); text-decoration: none;">
+                    <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>
+                    <span>Revisar pedido</span>
+                </a>
+
+                <a href="/carrito?gestionar=1" class="boton-carrito boton-gestionar-pedido" id="btn-gestionar-pedido-tienda">
+                    <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
+                    <span>Consultar o cancelar pedido</span>
+                </a>
+
+            </div>
+
+        </div>
+    </header>
+
+
+    <main>
+
+        <!-- ============================================
+             PORTADA
+             ============================================ -->
+        <section class="portada">
+            <div class="contenedor portada-contenido">
+
+                <div class="portada-texto">
+
+                    <span class="etiqueta-portada">
+                        <i class="fa-solid fa-building" aria-hidden="true"></i>
+                        PROCESADOS MARGARITA S.A.S.
+                    </span>
+
+                    <h1>
+                        Encuentra lo que necesitas
+                        <span>en un solo lugar.</span>
+                    </h1>
+
+                    <p>
+                        Explora nuestro catálogo de productos y materiales, consulta sus
+                        características y agrega los artículos que necesites
+                        a tu carrito para organizar tu pedido fácilmente, sin crear una cuenta.
+                    </p>
+
+                    <a href="#productos" class="boton-principal">
+                        Explorar catálogo
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+
+                    <div class="portada-datos">
+                        <div>
+                            <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+                            <span>Catálogo organizado</span>
+                        </div>
+                        <div>
+                            <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                            <span>Solicitudes sin iniciar sesión</span>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="portada-decoracion" aria-hidden="true">
+
+                    <div class="portada-circulo"></div>
+
+                    <div class="portada-tarjeta portada-tarjeta-principal">
+                        <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+                        <span>Catálogo empresarial</span>
+                        <strong>Todo más organizado</strong>
+                    </div>
+
+                    <div class="portada-tarjeta portada-tarjeta-secundaria">
+                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                        <div>
+                            <strong>Tu pedido</strong><br>
+                            <span>Organiza tus productos</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ============================================
+             CATÁLOGO DE PRODUCTOS
+             ============================================ -->
+        <section class="seccion-productos" id="productos" aria-labelledby="titulo-productos">
+            <div class="contenedor">
+
+                <div class="titulo-seccion">
+                    <div>
+                        <span class="subtitulo">NUESTRO CATÁLOGO</span>
+                        <h2 id="titulo-productos">Productos y Materiales</h2>
+                        <p>Busca, consulta y agrega los productos o materiales que necesites.</p>
+                    </div>
+
+                    <div class="indicador-catalogo">
+                        <span class="indicador-punto"></span>
+                        <span>Explora el catálogo</span>
+                    </div>
+                </div>
+
+
+                <!-- ============================================
+                     BUSCADOR Y FILTROS
+                     ============================================ -->
+                <div class="herramientas" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+
+                    <label class="buscador" style="flex: 1; min-width: min(250px, 100%);">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <span class="sr-only">Buscar productos y materiales</span>
+                        <input
+                            type="search"
+                            id="buscar-producto"
+                            placeholder="Buscar por nombre, código o descripción..."
+                            autocomplete="off"
+                        >
+                    </label>
+
+                    <div class="filtros-categoria" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <button type="button" class="btn-filtro activo" data-filtro="todos" aria-pressed="true">
+                            <i class="fa-solid fa-list" aria-hidden="true"></i> Todos
+                        </button>
+                        <button type="button" class="btn-filtro" data-filtro="producto" aria-pressed="false">
+                            <i class="fa-solid fa-box" aria-hidden="true"></i> Productos
+                        </button>
+                        <button type="button" class="btn-filtro" data-filtro="material" aria-pressed="false">
+                            <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i> Materiales
+                        </button>
+                    </div>
+
+                </div>
+
+
+                <aside class="aviso-carrito aviso-modalidades" aria-labelledby="titulo-modalidades">
+                    <strong id="titulo-modalidades">¿Cómo realizar tu pedido?</strong>
+                    <p>Selecciona los artículos y sus cantidades, revisa el carrito e identifica tu solicitud por correo electrónico. No necesitas una cuenta.</p>
+                    <p>Si los precios o impuestos requieren revisión, la empresa confirmará las condiciones antes del pago. La compra directa estará disponible cuando las condiciones comerciales y tributarias estén verificadas.</p>
+                </aside>
+
+                <p class="resultado-busqueda" id="texto-resultados" role="status" aria-live="polite" aria-atomic="true">
+                    Cargando catálogo…
+                </p>
+
+
+                <div class="productos-grid" id="lista-productos" aria-busy="true">
+
+                    <!-- Catálogo dinámico: /api/tienda/productos y /api/tienda/materiales -->
+                    <p class="estado-catalogo">Cargando catálogo…</p>
+                </div> <!-- Cierre de productos-grid -->
+                <noscript>
+                    <p class="estado-catalogo">Activa JavaScript para consultar el catálogo y organizar tu pedido.</p>
+                </noscript>
+            </div> <!-- Cierre de contenedor -->
+        </section> <!-- Cierre de seccion-productos -->
+
+    </main> <!-- Cierre de main -->
+
+
+    <!-- ============================================
+         PIE DE PÁGINA
+         ============================================ -->
+    <footer class="pie">
+        <div class="contenedor pie-contenido">
+
+            <a href="#inicio" class="marca marca-pie">
+                <img src="/img/logo.png" alt="" class="marca-logo">
+                <div class="marca-texto">
+                    <strong>PROCESADOS MARGARITA</strong>
+                    <span>S.A.S. · CATÁLOGO EMPRESARIAL</span>
+                </div>
+            </a>
+
+            <p>Catálogo de productos de Procesados Margarita S.A.S.</p>
+
+            <p class="pie-copyright">
+                &copy; <span id="anio-actual"></span> Procesados Margarita S.A.S.
+            </p>
+
+        </div>
+    </footer>
+        <!-- ============================================
+         MODAL DE DETALLE DEL ARTÍCULO
+         ============================================ -->
+    <dialog
+        class="ventana ventana-producto"
+        id="ventana-producto"
+        aria-labelledby="titulo-producto-modal"
+    >
+        <div class="ventana-contenido">
+
+            <div class="ventana-encabezado">
+                <div>
+                    <span class="subtitulo">DETALLE DEL ARTÍCULO</span>
+                    <h2 id="titulo-producto-modal">Producto</h2>
+                </div>
+                <button
+                    type="button"
+                    class="boton-cerrar"
+                    id="cerrar-producto"
+                    aria-label="Cerrar detalle"
+                >
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="modal-producto-cuerpo">
+
+                <div class="modal-producto-imagen">
+                    <img id="modal-imagen" alt="">
+                </div>
+
+                <div class="modal-producto-info">
+
+                    <p class="modal-descripcion" id="modal-descripcion"></p>
+
+                    <!-- INFORMACIÓN DE PRECIO, cuando el artículo tiene una tarifa disponible -->
+                    <div class="modal-detalles-grid" id="modal-precio-contenedor" style="grid-template-columns: 1fr; gap: 12px;">
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #e2e8f0; padding-bottom: 8px;">
+                            <span>Precio unitario</span>
+                            <strong id="modal-precio-unitario" style="font-size: 18px;">—</strong>
+                        </div>
+
+                        <!-- Contenedor para precio al por mayor -->
+                        <div id="contenedor-precio-mayoreo" hidden style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #e2e8f0; padding-bottom: 8px;">
+                            <span>Precio por lote</span>
+                            <strong id="modal-precio-mayor" style="font-size: 18px; color: var(--verde-oscuro);">—</strong>
+                        </div>
+
+                        <!-- Contenedor para la cantidad mínima -->
+                        <div id="contenedor-cantidad-mayor" hidden style="display: flex; justify-content: space-between; align-items: center;">
+                            <span>Unidades por lote</span>
+                            <strong id="modal-cantidad-mayor-texto" style="font-size: 16px;">—</strong>
+                        </div>
+
+                    </div>
+
+                    <!-- AVISO DE COTIZACIÓN, cuando el artículo requiere revisión -->
+                    <div id="modal-aviso-cotizacion" hidden style=" background: #e5efff; color: #155eef; padding: 16px; border-radius: 12px; font-size: 14px; font-weight: 700; border: 1px solid rgba(21, 94, 239, 0.3); text-align: center; margin-bottom: 10px;">
+                        <i class="fa-solid fa-file-invoice-dollar" style="font-size: 24px; display: block; margin-bottom: 8px;" aria-hidden="true"></i>
+                        <span style="display: block; margin-bottom: 4px;">Este artículo requiere cotización.</span>
+                        <span style="font-size: 12px; font-weight: 500;">La empresa revisará tu solicitud y confirmará las condiciones comerciales.</span>
+                    </div>
+
+                    <p id="modal-aviso-revision" class="aviso-carrito" role="status" hidden>
+                        El precio publicado es orientativo. Los impuestos y el importe definitivo se confirmarán antes del pago.
+                    </p>
+
+                    <!-- AVISO DE MAYOREO APLICADO -->
+                    <div id="modal-aviso-mayoreo" hidden style=" background: var(--verde-suave); color: var(--verde-oscuro); padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 700; border: 1px solid rgba(18, 199, 106, 0.3); text-align: center;">
+                        <i class="fa-solid fa-tags" aria-hidden="true"></i> Precio por lote seleccionado
+                    </div>
+
+                    <div class="modal-cantidad">
+                        <label for="modal-cantidad">Cantidad según unidad comercial</label>
+                        <div class="selector-cantidad">
+                            <button
+                                type="button"
+                                class="boton-cantidad"
+                                id="modal-menos"
+                                aria-label="Disminuir cantidad"
+                            >
+                                <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                            </button>
+
+                            <input
+                                type="number"
+                                id="modal-cantidad"
+                                value="1"
+                                min="0.001"
+                                max="999999.999"
+                                step="0.001"
+                                inputmode="decimal"
+                                aria-label="Cantidad según unidad comercial"
+                                style="width: 80px; font-size: 16px;"
+                            >
+
+                            <button
+                                type="button"
+                                class="boton-cantidad"
+                                id="modal-mas"
+                                aria-label="Aumentar cantidad"
+                            >
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- IMPORTE ORIENTATIVO, cuando existe un precio disponible -->
+                    <div class="modal-total" id="modal-total-contenedor">
+                        <span>Importe orientativo</span>
+                        <strong id="modal-total">—</strong>
+                    </div>
+
+                    <!-- BOTÓN AGREGAR (Cambia de texto según sea producto o material) -->
+                    <button
+                        type="button"
+                        class="boton-confirmar modal-btn-agregar"
+                        id="modal-agregar"
+                    >
+                        <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+                        Agregar al carrito
+                    </button>
+
+                </div>
+            </div>
+
+        </div>
+    </dialog>
+
+
+    <!-- ============================================
+         VENTANA DEL CARRITO
+         ============================================ -->
+    <dialog
+        class="ventana"
+        id="ventana-carrito"
+        aria-labelledby="titulo-carrito"
+    >
+        <div class="ventana-contenido">
+
+            <div class="ventana-encabezado">
+                <div>
+                    <span class="subtitulo">TU SELECCIÓN</span>
+                    <h2 id="titulo-carrito">Mi carrito</h2>
+                </div>
+                <button
+                    type="button"
+                    class="boton-cerrar"
+                    id="cerrar-carrito"
+                    aria-label="Cerrar carrito"
+                >
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div
+                class="contenido-carrito"
+                id="contenido-carrito"
+                aria-live="polite"
+            >
+                <div class="carrito-vacio">
+                    <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                    <h3>Tu carrito está vacío</h3>
+                    <p>
+                        Agrega productos del catálogo para comenzar a organizar
+                        tu pedido.
+                    </p>
+                </div>
+            </div>
+
+            <!-- RESUMEN DEL CARRITO -->
+            <div class="resumen-carrito">
+                <div class="resumen-fila">
+                    <span>Subtotal orientativo</span>
+                    <strong id="subtotal-carrito">$ 0</strong>
+                </div>
+                
+                <!-- Aviso si hay materiales -->
+                <div class="resumen-fila" id="aviso-materiales-carrito" hidden style=" color: var(--azul-medio); font-size: 13px; align-items: flex-start; background: #e5efff; padding: 10px; border-radius: 8px; margin-top: 10px;">
+                    <i class="fa-solid fa-file-invoice-dollar" style="margin-top: 2px;" aria-hidden="true"></i>
+                    <span style="margin-left: 6px; font-weight: 600;">Tu selección requiere revisión comercial o tributaria antes de confirmar el importe definitivo.</span>
+                </div>
+
+                <div class="resumen-fila">
+                    <span>IVA (sujeto a revisión)</span>
+                    <strong id="iva-carrito">Pendiente</strong>
+                </div>
+                <p id="aviso-revision-carrito" class="aviso-carrito" role="status" hidden>
+                    Solicitud pendiente de revisión. No debes realizar ningún pago hasta recibir la confirmación de la empresa.
+                </p>
+                <div class="resumen-fila resumen-total">
+                    <span>Importe orientativo</span>
+                    <strong id="total-carrito">—</strong>
+                </div>
+
+                <!-- Ahorro por mayoreo (se muestra si aplica) -->
+                <div class="resumen-fila" id="ahorro-carrito" style="color: var(--verde-oscuro); font-weight: 700; font-size: 13px;"></div>
+            </div>
+
+            <p class="aviso-carrito">
+                Los valores mostrados son orientativos. La empresa confirmará los precios, impuestos aplicables y costos de entrega antes de solicitar el pago.
+            </p>
+
+            <!-- BOTONES DEL CARRITO -->
+            <div class="acciones-carrito">
+                <button
+                    type="button"
+                    class="boton-volver"
+                    id="seguir-comprando"
+                >
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    Seguir comprando
+                </button>
+                <button
+                    type="button"
+                    class="boton-confirmar"
+                    id="confirmar-compra" disabled
+                >
+                    <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>
+                    Revisar pedido
+                </button>
+            </div>
+
+            <div
+                class="resultado-compra"
+                id="resultado-compra"
+                role="status"
+                aria-live="polite"
+            ></div>
+
+        </div>
+    </dialog>
+
+
+    <!-- ============================================
+         NOTIFICACIONES TOAST
+         ============================================ -->
+    <div
+        class="notificacion-tienda"
+        id="notificacion-tienda"
+        role="status"
+        aria-live="polite"
+    ></div>
+
+
+    <!-- ============================================
+         SCRIPT PARA EL AÑO AUTOMÁTICO
+         ============================================ -->
+    <script>
+        document.getElementById("anio-actual").textContent = new Date().getFullYear();
+    </script>
+
+    <!-- Chatbot: mantener el orden de carga original. -->
+    <script src="/js/chatbot.js"></script>
+    <script src="/js/chatbot_formularios.js"></script>
+
+</body>
+
+</html>

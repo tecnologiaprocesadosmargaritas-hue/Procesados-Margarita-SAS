@@ -11,6 +11,7 @@ const fechaValida = fecha => {
     const d = new Date(fecha + 'T00:00:00Z');
     return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === fecha && fecha >= '1000-01-01';
 };
+const convertirMonto = valor => (typeof valor === 'number' || (typeof valor === 'string' && valor.trim() !== '')) ? Number(valor) : NaN;
 const montoValido = monto => Number.isFinite(monto) && monto > 0 && monto <= 99999999.99 && Math.abs(monto * 100 - Math.round(monto * 100)) < 0.00001;
 const codigoAutomatico = () => 'GD-' + randomUUID();
 
@@ -56,7 +57,7 @@ router.get('/api/gastos-diarios', async (req, res) => {
         let totalEgresos = 0;
 
         rows.forEach(r => {
-            const monto = parseFloat(r.monto) || 0;
+            const monto = Math.round((parseFloat(r.monto) || 0) * 100);
 
             if ((r.tipo || 'EGRESO') === 'INGRESO') {
                 totalIngresos += monto;
@@ -69,9 +70,9 @@ router.get('/api/gastos-diarios', async (req, res) => {
             ok: true,
             data: rows,
             resumen: {
-                ingresos: totalIngresos,
-                egresos: totalEgresos,
-                saldo: totalIngresos - totalEgresos
+                ingresos: totalIngresos / 100,
+                egresos: totalEgresos / 100,
+                saldo: (totalIngresos - totalEgresos) / 100
             }
         });
 
@@ -120,7 +121,7 @@ router.post('/api/gastos-diarios', async (req, res) => {
         });
     }
 
-    const montoNumerico = Number(monto);
+    const montoNumerico = convertirMonto(monto);
 
     if (!montoValido(montoNumerico)) {
         return res.status(400).json({
@@ -149,6 +150,10 @@ router.post('/api/gastos-diarios', async (req, res) => {
 
         if (prestamo_id) {
             const id = Number(prestamo_id);
+            if (!Number.isSafeInteger(id) || id <= 0 || !["string", "number"].includes(typeof prestamo_id)) {
+                await connection.rollback();
+                return res.status(400).json({ ok: false, mensaje: "ID de préstamo inválido." });
+            }
             const [prestamos] = await connection.query(
                 'SELECT id, valor_prestamo, estado, DATE_FORMAT(fecha_prestamo, "%Y-%m-%d") AS fecha FROM nomina_prestamos WHERE id = ? FOR UPDATE', [id]
             );
@@ -329,6 +334,9 @@ router.post('/api/gastos-diarios/importar', async (req, res) => {
 
     try {
         const values = gastos.map(g => {
+            if (!g || typeof g !== "object" || Array.isArray(g)) {
+                throw Object.assign(new Error("Fila inválida en Excel."), { status: 400 });
+            }
             const tipoImport = String(
                 g.tipo || g.Tipo || 'EGRESO'
             ).toUpperCase();
@@ -338,7 +346,7 @@ router.post('/api/gastos-diarios/importar', async (req, res) => {
                 throw Object.assign(new Error('Tipo inválido o movimiento vinculado en Excel.'), { status: 400 });
             }
 
-            const montoImportado = Number(
+            const montoImportado = convertirMonto(
                 g.monto ?? g.Monto ?? g.valor ?? 0
             );
 
@@ -352,23 +360,17 @@ router.post('/api/gastos-diarios/importar', async (req, res) => {
             if (!fechaValida(fecha)) {
                 throw Object.assign(new Error('La fecha de cada fila debe tener formato AAAA-MM-DD.'), { status: 400 });
             }
+            const codigo = g.codigo_gasto || g.Codigo || g.codigo || codigoAutomatico();
+            const nombre = g.nombre_gasto || g.Nombre || g.nombre || "Sin nombre";
+            const categoria = g.categoria || g.Categoria || g.categoría || null;
+            if (String(codigo).length > 50 || typeof nombre !== "string" || !nombre.trim() || nombre.length > 255 || (categoria !== null && (typeof categoria !== "string" || categoria.length > 60))) {
+                throw Object.assign(new Error("Código, descripción o categoría inválidos en Excel."), { status: 400 });
+            }
             return [
-                g.codigo_gasto ||
-                    g.Codigo ||
-                    g.codigo ||
-                    codigoAutomatico(),
-
-                g.nombre_gasto ||
-                    g.Nombre ||
-                    g.nombre ||
-                    'Sin nombre',
-
+                String(codigo),
+                nombre.trim(),
                 tipoFinal,
-
-                g.categoria ||
-                    g.Categoria ||
-                    g.categoría ||
-                    null,
+                categoria,
 
                 montoImportado,
 

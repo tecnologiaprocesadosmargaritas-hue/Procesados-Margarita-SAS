@@ -3248,3 +3248,150 @@
     }
 
 }
+/* ============================================================
+   AJUSTES RESPONSIVE COMPLEMENTARIOS - 03/12/2026
+   Conserva el diseño y las reglas originales.
+   ============================================================ */
+@media screen {
+    .prestamos-dashboard,
+    .prestamos-dashboard .prestamo-card,
+    .prestamos-dashboard .prestamo-kpi,
+    .prestamos-dashboard .prestamos-buscador input,
+    .prestamo-toast {
+        box-sizing: border-box;
+    }
+    .prestamos-dashboard :is(.prestamos-hero-info, .prestamos-hero-info > div, .prestamo-card > *, .prestamo-kpi, .kpi-variacion, .kpi-variacion div, .proxima-cuota > div, .prestamos-filtros, .listado-header > div),
+    .prestamo-toast-contenido,
+    .modal-prestamo .modal-titulo,
+    .resumen-plan-item {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .prestamos-dashboard :is(.kpi-texto strong, .kpi-variacion span, .prestamo-info strong, .proxima-cuota strong, .progreso-pie span) {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .prestamos-dashboard .kpi-inferior,
+    .prestamos-dashboard .prestamo-acciones,
+    .prestamos-dashboard .progreso-pie,
+    .prestamos-dashboard .prestamos-toolbar {
+        flex-wrap: wrap;
+    }
+    .prestamos-dashboard .mini-grafica {
+        max-width: 100%;
+        flex: 0 1 145px;
+    }
+    .prestamos-dashboard .prestamos-buscador {
+        min-width: 0;
+        flex: 1 1 260px;
+    }
+    .prestamos-dashboard .prestamos-filtros {
+        flex-wrap: wrap;
+        overflow: visible;
+    }
+    .prestamos-dashboard .filtro-prestamo {
+        height: auto;
+        min-height: 50px;
+        white-space: normal;
+    }
+    .prestamos-dashboard .prestamo-nombre-linea h3 {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .prestamos-dashboard .btn-ver-prestamo {
+        white-space: normal;
+        max-width: 100%;
+    }
+    .prestamo-toast-cerrar, .modal-prestamo .modal-icon { flex-shrink: 0; }
+    #modalNuevoPrestamo .modal-dialog {
+        width: calc(100% - 24px);
+        margin-left: auto;
+        margin-right: auto;
+    }
+    #modalNuevoPrestamo .modal-content {
+        max-height: calc(100vh - 56px);
+        max-height: calc(100dvh - 56px);
+    }
+    #modalNuevoPrestamo .modal-body {
+        min-height: 0;
+        overflow-y: auto;
+    }
+    #modalNuevoPrestamo .modal-header,
+    #modalNuevoPrestamo .modal-footer { flex-shrink: 0; }
+    #modalNuevoPrestamo .modal-footer { flex-wrap: wrap; }
+    #modalNuevoPrestamo :is(input, select, textarea) {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
+    }
+    .resumen-plan-pago { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .resultado-empleado-info { overflow-wrap: anywhere; }
+}
+/* Ocho columnas solo cuando el ancho útil permite mostrarlas. */
+@media screen and (min-width: 993px) and (max-width: 1750px) {
+    .prestamos-dashboard .prestamo-card {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .prestamos-dashboard .prestamo-progreso { grid-column: span 2; }
+    .prestamos-dashboard .prestamo-acciones { grid-column: 1 / -1; }
+}
+@media screen and (min-width: 993px) and (max-width: 1500px) {
+    .prestamos-dashboard .prestamos-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (min-width: 993px) and (max-width: 1200px) {
+    .prestamos-dashboard .prestamo-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .prestamos-dashboard .prestamo-persona,
+    .prestamos-dashboard .prestamo-progreso { grid-column: 1 / -1; }
+    .prestamos-dashboard .prestamo-info { padding-left: 0; border-left: none; }
+}
+@media screen and (min-width: 769px) and (max-width: 992px) {
+    .prestamos-dashboard .prestamo-card { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 768px) {
+    .prestamos-dashboard .prestamos-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .prestamos-dashboard .prestamo-card { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 17px; gap: 15px; }
+    .prestamos-dashboard .prestamo-info { padding-left: 0; }
+    .prestamos-dashboard .prestamos-filtros { flex: 1 1 100%; }
+    .prestamos-dashboard .filtro-prestamo { flex: 1 1 120px; }
+    .prestamos-dashboard .prestamos-hero h1 { font-size: 27px; }
+    .prestamos-dashboard .prestamos-hero p { font-size: 14px; }
+    .prestamos-dashboard .prestamo-kpi { padding: 16px; min-height: 150px; }
+    .prestamos-dashboard .kpi-texto strong { font-size: 24px; }
+    .prestamos-dashboard .kpi-icon { width: 44px; height: 44px; font-size: 19px; }
+    .prestamos-dashboard .mini-grafica { flex-basis: 105px; width: 105px; }
+    .resumen-plan-pago { grid-template-columns: minmax(0, 1fr); }
+}
+@media screen and (max-width: 600px) {
+    .prestamos-dashboard .prestamos-kpis { grid-template-columns: minmax(0, 1fr); }
+    #modalNuevoPrestamo .modal-dialog { margin: 12px auto; }
+    #modalNuevoPrestamo .modal-content { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }
+    #modalNuevoPrestamo .modal-header,
+    #modalNuevoPrestamo .modal-body,
+    #modalNuevoPrestamo .modal-footer { padding: 16px; }
+    #modalNuevoPrestamo .modal-header h2,
+    #modalNuevoPrestamo .modal-header h3 { font-size: 19px !important; overflow-wrap: anywhere; }
+    #modalNuevoPrestamo :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { font-size: 16px !important; }
+    .prestamos-dashboard .prestamos-buscador input { font-size: 16px; }
+    .prestamo-toast { left: 12px; right: 12px; min-width: 0; max-width: none; padding: 12px; }
+}
+@media screen and (max-width: 480px) {
+    .prestamos-dashboard .prestamo-card { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 13px; }
+    .prestamos-dashboard .prestamos-list { padding: 9px; }
+    .prestamos-dashboard .listado-header { padding: 16px; }
+    .prestamos-dashboard .prestamos-hero h1 { font-size: 23px; }
+    .prestamos-dashboard .prestamos-hero { padding: 14px; gap: 16px; }
+    .prestamos-dashboard .prestamo-avatar { width: 48px; height: 48px; font-size: 16px; }
+    .prestamos-dashboard .prestamo-nombre-linea h3 { font-size: 17px; }
+    .prestamos-dashboard .kpi-texto strong { font-size: 21px; }
+    #modalNuevoPrestamo .modal-footer button { width: 100%; min-width: 0; }
+}
+@media screen and (pointer: coarse) {
+    .prestamo-toast-cerrar { min-width: 44px; min-height: 44px; }
+}
+@media screen and (max-height: 480px) {
+    #modalNuevoPrestamo .modal-dialog { margin: 8px auto; }
+    #modalNuevoPrestamo .modal-content { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+    #modalNuevoPrestamo .modal-header,
+    #modalNuevoPrestamo .modal-footer { padding-top: 8px; padding-bottom: 8px; }
+}

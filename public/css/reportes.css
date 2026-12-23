@@ -1,49 +1,8 @@
-
 /* ==========================================================================
    PROCESADOS MARGARITA S.A.S.
    ERP - HISTORIAL Y REPORTES
 
    Archivo: public/css/reportes.css
-
-   CONTENIDO:
-   1. Variables institucionales
-   2. Configuración general
-   3. Contenedor principal
-   4. Encabezado
-   5. Botones
-   6. Panel principal
-   7. Pestañas de navegación
-   8. Selector móvil
-   9. Filtros
-   10. Campos de fecha
-   11. Tablas de movimientos
-   12. Información de las celdas
-   13. Indicadores de estado
-   14. Animaciones de carga
-   15. Estados vacíos
-   16. Mensajes de error
-   17. Pie del panel
-   18. Notificaciones del sistema
-   19. Ventanas modales de detalle
-   20. Encabezado de modales
-   21. Contenido de modales
-   22. Pie de modales
-   23. Contenedor de indicadores KPI
-   24. Tarjetas KPI
-   25. Información de indicadores
-   26. Iconos KPI
-   27. Colores institucionales
-   28. Estados interactivos
-   29. Ajustes generales
-   30. Pantallas grandes
-   31. Portátiles
-   32. Tablets horizontales
-   33. Tablets verticales
-   34. Celulares grandes
-   35. Celulares pequeños
-   36. Pantallas muy pequeñas
-   37. Accesibilidad
-   38. Configuración final de escritorio
    ========================================================================== */
 
 
@@ -1544,7 +1503,7 @@
 
 .rep-empty {
 
-    display: flex !important;
+    display: flex;
 
     flex-direction: column !important;
 
@@ -2724,7 +2683,7 @@
 
     .rep-kpi-grid {
         grid-template-columns:
-            repeat(3, minmax(0, 1fr));
+            repeat(3, minmax(0, 1fr)) !important;
 
         gap: 14px;
         margin-bottom: 28px;
@@ -2799,7 +2758,7 @@
 
     .rep-kpi-grid {
         grid-template-columns:
-            repeat(3, minmax(0, 1fr));
+            repeat(3, minmax(0, 1fr)) !important;
     }
 
     .rep-kpi {
@@ -2920,7 +2879,7 @@
 
     .rep-kpi-grid {
         grid-template-columns:
-            repeat(3, minmax(0, 1fr));
+            repeat(3, minmax(0, 1fr)) !important;
     }
 
     .rep-kpi {
@@ -3729,4 +3688,57 @@
 
 .rep-modal .modal-body {
     max-width: 100%;
+}
+
+/* 41. Ajustes responsive complementarios - Reportes */
+@media screen {
+    .rep-header-actions > *, .rep-filtros-grid > *, .rep-footer > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+    .rep-kpi-icon { margin-left: 0; }
+    .rep-modal.modal-content {
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+    }
+    .rep-modal .modal-body { min-height: 0; }
+    .rep-modal .modal-header, .rep-modal .modal-footer { flex-shrink: 0; }
+    .rep-modal .modal-footer > * { max-width: 100%; }
+}
+@media screen and (min-width: 1401px) and (max-width: 1700px) {
+    .rep-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media screen and (min-width: 993px) and (max-width: 1200px) {
+    .rep-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media screen and (max-width: 768px) {
+    .rep-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px;
+    }
+    .rep-kpi { min-height: 110px; padding: 12px; gap: 8px; }
+    .rep-kpi-info { display: flex; align-items: center; width: 100%; }
+    .rep-kpi-label, .rep-kpi-sub { display: block !important; text-align: center; }
+    .rep-kpi-label { font-size: 11px; margin-bottom: 4px; }
+    .rep-kpi-value { order: 0; font-size: clamp(17px, 3vw, 23px); margin-bottom: 4px; }
+    .rep-kpi-icon { order: -1; }
+    .rep-modal .modal-body { max-height: 65vh; max-height: 65dvh; }
+    .rep-modal .modal-footer { gap: 8px; }
+}
+@media screen and (max-width: 600px) {
+    .rep-filtros-grid { grid-template-columns: minmax(0, 1fr); }
+    .rep-fecha-campo--rango { min-width: 0; }
+    .rep-filtros input[type="date"] { width: 100%; }
+}
+@media screen and (max-width: 360px) {
+    .rep-kpi-grid { grid-template-columns: minmax(0, 1fr) !important; }
+    .rep-kpi { min-height: 100px; }
+    .rep-kpi-value { font-size: 22px; }
+}
+@media screen and (pointer: coarse) {
+    .rep-toast-close { width: 44px; height: 44px; flex-basis: 44px; }
+    .rep-modal .modal-header .btn-close { min-width: 44px; min-height: 44px; box-sizing: border-box; }
+}
+@media screen and (max-height: 500px) {
+    .rep-modal .modal-body { max-height: 45vh; max-height: 45dvh; }
 }

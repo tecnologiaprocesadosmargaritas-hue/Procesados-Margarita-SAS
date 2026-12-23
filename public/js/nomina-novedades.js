@@ -55,6 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const kpiPendientes = document.getElementById('kpiPendientes');
     const kpiAprobadas = document.getElementById('kpiAprobadas');
     const kpiRechazadas = document.getElementById('kpiRechazadas');
+    const kpiProcesadas = document.getElementById('kpiProcesadas');
     const kpiHistorial = document.getElementById('kpiHistorial');
     const kpiCards = document.querySelectorAll('[data-kpi-filtro]');
 
@@ -101,7 +102,8 @@ document.addEventListener('DOMContentLoaded', () => {
         tamanoPagina: 25,
         ordenActual: 'fecha_desc',
         filtrosActivos: false,
-        confirmCallback: null
+        confirmCallback: null,
+        guardando: false
     };
 
     /* ========================================================
@@ -249,6 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function actualizarKPIs() {
         if (kpiPendientes) kpiPendientes.textContent = estadoApp.novedades.filter(n => obtenerEstado(n) === 'PENDIENTE').length;
         if (kpiAprobadas) kpiAprobadas.textContent = estadoApp.novedades.filter(n => obtenerEstado(n) === 'APROBADA').length;
+        if (kpiProcesadas) kpiProcesadas.textContent = estadoApp.novedades.filter(n => obtenerEstado(n) === 'PROCESADA').length;
         if (kpiRechazadas) kpiRechazadas.textContent = estadoApp.novedades.filter(n => obtenerEstado(n) === 'RECHAZADA').length;
         
         // ✅ FIX: Barra al final y credentials
@@ -294,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (tipo && obtenerTipo(n) !== tipo) return false;
             if (estado && obtenerEstado(n) !== estado) return false;
-            if (mes && !obtenerFecha(n).startsWith(mes)) return false;
+            if (mes && !String(obtenerFecha(n)).startsWith(mes)) return false;
             return true;
         });
 
@@ -895,7 +898,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <input type="date" id="fechaFinVacaciones" class="form-control">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">Días hábiles</label>
+                        <label class="form-label">Días calendario</label>
                         <input type="number" id="cantidadDiasVacaciones" class="form-control" readonly>
                     </div>
                     <div class="col-md-8">
@@ -1245,7 +1248,7 @@ document.addEventListener('DOMContentLoaded', () => {
        GUARDAR NOVEDAD
        ======================================================== */
     async function guardarNovedad() {
-        if (btnGuardarNovedad.disabled) return;
+        if (btnGuardarNovedad.disabled || estadoApp.guardando) return;
         const opt = registroTipoNovedad?.selectedOptions[0];
         if (!opt || !opt.value) return mostrarToast('Selecciona un tipo de novedad', 'error');
 
@@ -1254,6 +1257,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const nombre = opt.dataset.nombre || '';
         const tipoNovedadId = opt.value;
         const archivo = seccionSoporteNovedad.style.display !== 'none' ? soporteNovedad?.files?.[0] : null;
+        estadoApp.guardando = true;
+        registroTipoNovedad.disabled = true;
 
         try {
             btnGuardarNovedad.disabled = true;
@@ -1278,7 +1283,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 formData.append('observacion', document.getElementById('observacionIncapacidad').value);
                 formData.append('soporte', archivo);
             }
-            else if (categoria === 'ASISTENCIA') {
+            else if (codigo === 'AUSENCIA' || categoria === 'ASISTENCIA') {
                 const empId = document.getElementById('empleadoAusenciaId').value;
                 if (!empId) throw new Error('Debes buscar y seleccionar un empleado de la lista.');
                 endpoint = 'ausencia';
@@ -1363,7 +1368,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     observacion: document.getElementById('observacionHoraExtra').value
                 };
             }
-            else if (categoria === 'DESCUENTOS') {
+            else if (codigo === 'DESCUENTO_AUTORIZADO' || categoria === 'DESCUENTOS') {
                 const empId = document.getElementById('empleadoDescuento').value;
                 if (!empId) throw new Error('Selecciona un empleado de la lista.');
 
@@ -1376,7 +1381,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 formData.append('observacion', document.getElementById('observacionDescuento').value);
                 if (archivo) formData.append('soporte', archivo);
             }
-            else if (categoria === 'INGRESOS') {
+            else if (codigo === 'INGRESO_VARIABLE' || categoria === 'INGRESOS') {
                 const empId = document.getElementById('empleadoIngreso').value;
                 if (!empId) throw new Error('Selecciona un empleado de la lista.');
 
@@ -1389,7 +1394,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     observacion: document.getElementById('observacionIngreso').value
                 };
             }
-            else if (categoria === 'PRESTAMOS') {
+            else if (['ANTICIPO_SALARIO', 'SOLICITUD_PRESTAMO'].includes(codigo) || categoria === 'PRESTAMOS') {
                 endpoint = 'prestamo';
                 const empId = document.getElementById('empleadoPrestamo').value;
                 if (!empId) throw new Error('Selecciona un empleado de la lista.');
@@ -1439,7 +1444,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             mostrarToast(error.message, 'error');
         } finally {
-            btnGuardarNovedad.disabled = false;
+            estadoApp.guardando = false;
+            registroTipoNovedad.disabled = false;
+            btnGuardarNovedad.disabled = !registroTipoNovedad.value;
             btnGuardarNovedad.innerHTML = `<i class="fas fa-save"></i> Registrar novedad`;
         }
     }
@@ -1485,8 +1492,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (f.size > 5 * 1024 * 1024) {
-            mostrarToast('El archivo supera el límite de 5 MB.', 'error');
+        if (f.size > 10 * 1024 * 1024) {
+            mostrarToast('El archivo supera el límite de 10 MB.', 'error');
             soporteNovedad.value = ''; 
             if (previsualizacionSoporte) previsualizacionSoporte.style.display = 'none'; 
             return;
@@ -1643,7 +1650,11 @@ document.addEventListener('DOMContentLoaded', () => {
         csvContent += columnas.join(";") + "\n"; 
 
         filas.forEach(row => {
-            const filaLimpia = row.map(cell => `"${String(cell).replace(/"/g, '""')}"`);
+            const filaLimpia = row.map(cell => {
+                const valor = String(cell ?? '');
+                const seguro = /^[\s]*[=+@-]/.test(valor) ? "'" + valor : valor;
+                return `"${seguro.replace(/"/g, '""')}"`;
+            });
             csvContent += filaLimpia.join(";") + "\n";
         });
 

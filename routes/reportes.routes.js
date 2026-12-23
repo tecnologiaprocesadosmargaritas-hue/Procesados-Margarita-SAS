@@ -19,12 +19,12 @@ function sesionValida(req) {
 }
 
 function getRol(req) {
-    return String((req.session && req.session.rol) || '').toUpperCase();
+    return String((req.session && req.session.rol) || '').trim().toUpperCase();
 }
 
 function esAdmin(req) {
     const rol = getRol(req);
-    return rol.includes('ADMIN') || rol.includes('SUPER');
+    return ['ADMIN', 'ADMINISTRADOR', 'SUPERADMIN'].includes(rol);
 }
 
 function requiereSesion(req, res, next) {
@@ -33,6 +33,28 @@ function requiereSesion(req, res, next) {
     }
     next();
 }
+
+function requiereAdmin(req, res, next) {
+    if (!esAdmin(req)) return res.status(403).json({ ok: false, error: 'Acceso no autorizado' });
+    next();
+}
+
+function fechaValida(valor) {
+    if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+    const d = new Date(valor + 'T00:00:00Z');
+    return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === valor;
+}
+
+router.use('/api/nomina/reportes', requiereSesion, (req, res, next) => {
+    const { tipo_fecha, fecha, mes, ano, desde, hasta } = req.query;
+    const valido = !tipo_fecha || tipo_fecha === 'TODOS' || tipo_fecha === 'TODAS' ||
+        (tipo_fecha === 'DIA' && fechaValida(fecha)) ||
+        (tipo_fecha === 'MES' && typeof mes === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) ||
+        (tipo_fecha === 'ANO' && typeof ano === 'string' && /^\d{4}$/.test(ano)) ||
+        (tipo_fecha === 'RANGO' && fechaValida(desde) && fechaValida(hasta) && desde <= hasta);
+    if (!valido) return res.status(400).json({ ok: false, error: 'Filtro de fecha inválido o incompleto' });
+    next();
+});
 
 // ------------------------------------------------------------
 // Helper: construir filtro de fecha dinámico
@@ -61,13 +83,14 @@ function construirFiltroFecha(campo, tipo_fecha, fecha, mes, ano, desde, hasta, 
 // PÁGINA PRINCIPAL
 // ============================================================
 router.get('/nomina/reportes', (req, res) => {
+    if (!sesionValida(req)) return res.redirect('/login');
     res.sendFile(path.join(__dirname, '..', 'public', 'reportes.html'));
 });
 
 // ============================================================
 // KPIs DEL DASHBOARD
 // ============================================================
-router.get('/api/nomina/reportes/kpis', requiereSesion, async (req, res) => {
+router.get('/api/nomina/reportes/kpis', requiereSesion, requiereAdmin, async (req, res) => {
     const db = getDB(req);
     let conn = null;
     try {
@@ -110,7 +133,9 @@ router.get('/api/nomina/reportes/kpis', requiereSesion, async (req, res) => {
         const [gastos] = await conn.query(`
             SELECT
                 COUNT(*) AS total,
-                COALESCE(SUM(monto), 0) AS total_monto
+                COALESCE(SUM(monto), 0) AS total_monto,
+                COALESCE(SUM(CASE WHEN tipo = 'INGRESO' THEN monto ELSE 0 END), 0) AS total_ingresos,
+                COALESCE(SUM(CASE WHEN tipo = 'EGRESO' THEN monto ELSE 0 END), 0) AS total_egresos
             FROM gastos_diarios
             WHERE DATE_FORMAT(fecha_registro, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')
         `);
@@ -127,7 +152,7 @@ router.get('/api/nomina/reportes/kpis', requiereSesion, async (req, res) => {
         });
     } catch (error) {
         console.error('❌ Error KPIs reportes:', error);
-        return res.status(500).json({ ok: false, error: error.message });
+        return res.status(500).json({ ok: false, error: 'Error interno al consultar reportes' });
     } finally {
         if (conn) conn.release();
     }
@@ -167,7 +192,7 @@ router.get('/api/nomina/reportes/novedades', requiereSesion, async (req, res) =>
 
         if (!esAdmin(req)) {
             sql += ` AND n.empleado_id = ? `;
-            params.push(req.session.empleadoID);
+            params.push(Number(req.session.empleadoID) || 0);
         }
 
         if (buscar) {
@@ -186,7 +211,7 @@ router.get('/api/nomina/reportes/novedades', requiereSesion, async (req, res) =>
         return res.json({ ok: true, novedades: rows });
     } catch (error) {
         console.error('❌ Error reporte novedades:', error);
-        return res.status(500).json({ ok: false, error: error.message });
+        return res.status(500).json({ ok: false, error: 'Error interno al consultar reportes' });
     } finally {
         if (conn) conn.release();
     }
@@ -195,7 +220,7 @@ router.get('/api/nomina/reportes/novedades', requiereSesion, async (req, res) =>
 // ============================================================
 // REPORTE 2: PRÉSTAMOS
 // ============================================================
-router.get('/api/nomina/reportes/prestamos', requiereSesion, async (req, res) => {
+router.get('/api/nomina/reportes/prestamos', requiereSesion, requiereAdmin, async (req, res) => {
     const db = getDB(req);
     let conn = null;
     try {
@@ -236,7 +261,7 @@ router.get('/api/nomina/reportes/prestamos', requiereSesion, async (req, res) =>
         return res.json({ ok: true, prestamos: rows });
     } catch (error) {
         console.error('❌ Error reporte préstamos:', error);
-        return res.status(500).json({ ok: false, error: error.message });
+        return res.status(500).json({ ok: false, error: 'Error interno al consultar reportes' });
     } finally {
         if (conn) conn.release();
     }
@@ -245,7 +270,7 @@ router.get('/api/nomina/reportes/prestamos', requiereSesion, async (req, res) =>
 // ============================================================
 // REPORTE 3: MOVIMIENTOS DE PRÉSTAMOS
 // ============================================================
-router.get('/api/nomina/reportes/movimientos', requiereSesion, async (req, res) => {
+router.get('/api/nomina/reportes/movimientos', requiereSesion, requiereAdmin, async (req, res) => {
     const db = getDB(req);
     let conn = null;
     try {
@@ -285,7 +310,7 @@ router.get('/api/nomina/reportes/movimientos', requiereSesion, async (req, res) 
         return res.json({ ok: true, movimientos: rows });
     } catch (error) {
         console.error('❌ Error reporte movimientos:', error);
-        return res.status(500).json({ ok: false, error: error.message });
+        return res.status(500).json({ ok: false, error: 'Error interno al consultar reportes' });
     } finally {
         if (conn) conn.release();
     }
@@ -294,7 +319,7 @@ router.get('/api/nomina/reportes/movimientos', requiereSesion, async (req, res) 
 // ============================================================
 // REPORTE 4: LIQUIDACIONES DE PRODUCCIÓN
 // ============================================================
-router.get('/api/nomina/reportes/produccion', requiereSesion, async (req, res) => {
+router.get('/api/nomina/reportes/produccion', requiereSesion, requiereAdmin, async (req, res) => {
     const db = getDB(req);
     let conn = null;
     try {
@@ -332,7 +357,7 @@ router.get('/api/nomina/reportes/produccion', requiereSesion, async (req, res) =
         return res.json({ ok: true, produccion: rows });
     } catch (error) {
         console.error('❌ Error reporte producción:', error);
-        return res.status(500).json({ ok: false, error: error.message });
+        return res.status(500).json({ ok: false, error: 'Error interno al consultar reportes' });
     } finally {
         if (conn) conn.release();
     }
@@ -341,7 +366,7 @@ router.get('/api/nomina/reportes/produccion', requiereSesion, async (req, res) =
 // ============================================================
 // REPORTE 5: DESCUENTOS DE NÓMINA
 // ============================================================
-router.get('/api/nomina/reportes/descuentos', requiereSesion, async (req, res) => {
+router.get('/api/nomina/reportes/descuentos', requiereSesion, requiereAdmin, async (req, res) => {
     const db = getDB(req);
     let conn = null;
     try {
@@ -380,7 +405,7 @@ router.get('/api/nomina/reportes/descuentos', requiereSesion, async (req, res) =
         return res.json({ ok: true, descuentos: rows });
     } catch (error) {
         console.error('❌ Error reporte descuentos:', error);
-        return res.status(500).json({ ok: false, error: error.message });
+        return res.status(500).json({ ok: false, error: 'Error interno al consultar reportes' });
     } finally {
         if (conn) conn.release();
     }
@@ -389,7 +414,7 @@ router.get('/api/nomina/reportes/descuentos', requiereSesion, async (req, res) =
 // ============================================================
 // REPORTE 6: GASTOS DIARIOS (ACTUALIZADO CON ORIGEN Y NOVEDAD_ID)
 // ============================================================
-router.get('/api/nomina/reportes/gastos', requiereSesion, async (req, res) => {
+router.get('/api/nomina/reportes/gastos', requiereSesion, requiereAdmin, async (req, res) => {
     const db = getDB(req);
     let conn = null;
     try {
@@ -403,6 +428,7 @@ router.get('/api/nomina/reportes/gastos', requiereSesion, async (req, res) => {
                 g.id, 
                 g.codigo_gasto, 
                 g.nombre_gasto, 
+                g.tipo, g.categoria,
                 g.monto, 
                 DATE_FORMAT(g.fecha_registro, '%Y-%m-%d') AS fecha_registro, 
                 g.prestamo_id,
@@ -428,7 +454,7 @@ router.get('/api/nomina/reportes/gastos', requiereSesion, async (req, res) => {
         return res.json({ ok: true, gastos: rows });
     } catch (error) {
         console.error('❌ Error reporte gastos:', error);
-        return res.status(500).json({ ok: false, error: error.message });
+        return res.status(500).json({ ok: false, error: 'Error interno al consultar reportes' });
     } finally {
         if (conn) conn.release();
     }
@@ -440,6 +466,7 @@ router.get('/api/nomina/reportes/gastos', requiereSesion, async (req, res) => {
 router.get('/api/nomina/reportes/exportar/:tipo', requiereSesion, async (req, res) => {
     const db = getDB(req);
     const tipo = String(req.params.tipo || '').toLowerCase();
+    if (tipo !== 'novedades' && !esAdmin(req)) return res.status(403).json({ ok: false, error: 'Acceso no autorizado' });
     let conn = null;
     try {
         conn = await db.getConnection();
@@ -471,13 +498,14 @@ router.get('/api/nomina/reportes/exportar/:tipo', requiereSesion, async (req, re
             `;
             if (!esAdmin(req)) {
                 sql += ` AND n.empleado_id = ? `;
-                params.push(req.session.empleadoID);
+                params.push(Number(req.session.empleadoID) || 0);
             }
             if (buscar) {
                 const l = `%${buscar}%`;
-                sql += ` AND (e.nombre LIKE ? OR e.numero_documento LIKE ?)`;
-                params.push(l, l);
+                sql += ` AND (e.nombre LIKE ? OR e.numero_documento LIKE ? OR t.nombre LIKE ?)`;
+                params.push(l, l, l);
             }
+            if (tipoFiltro) { sql += ` AND t.nombre = ? `; params.push(tipoFiltro); }
             if (estado) { sql += ` AND n.estado = ? `; params.push(estado); }
             sql += construirFiltroFecha('n.fecha_inicio', tipo_fecha, fecha, mes, ano, desde, hasta, params);
             sql += ` ORDER BY n.fecha_creacion DESC`;
@@ -626,11 +654,11 @@ router.get('/api/nomina/reportes/exportar/:tipo', requiereSesion, async (req, re
         // ----------------------------------------------------
         else if (tipo === 'gastos') {
             columnas = [
-                'ID', 'Código', 'Descripción', 'Fecha', 'Vínculo', 'Monto'
+                'ID', 'Código', 'Descripción', 'Fecha', 'Vínculo', 'Monto', 'Tipo', 'Categoría'
             ];
             sql = `
                 SELECT 
-                    g.id, g.codigo_gasto, g.nombre_gasto, 
+                    g.id, g.codigo_gasto, g.nombre_gasto, g.tipo, g.categoria, 
                     DATE_FORMAT(g.fecha_registro, '%Y-%m-%d') AS fecha_registro, 
                     g.prestamo_id,
                     g.origen,
@@ -659,7 +687,7 @@ router.get('/api/nomina/reportes/exportar/:tipo', requiereSesion, async (req, re
                 return [
                     r.id, r.codigo_gasto, r.nombre_gasto, r.fecha_registro,
                     vinculo,
-                    r.monto
+                    r.monto, r.tipo, r.categoria
                 ];
             };
         }
@@ -674,7 +702,7 @@ router.get('/api/nomina/reportes/exportar/:tipo', requiereSesion, async (req, re
         let csv = '\uFEFF' + columnas.join(';') + '\n';
         rows.forEach(r => {
             csv += mapear(r)
-                .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`)
+                .map(v => `"${(typeof v === 'string' && /^[\s]*[=+@-]/.test(v) && !/^-?\d+(?:\.\d+)?$/.test(v) ? "'" + v : String(v ?? '')).replace(/"/g, '""')}"`)
                 .join(';') + '\n';
         });
 
@@ -687,7 +715,7 @@ router.get('/api/nomina/reportes/exportar/:tipo', requiereSesion, async (req, re
 
     } catch (error) {
         console.error('❌ Error exportando CSV:', error);
-        return res.status(500).json({ ok: false, error: error.message });
+        return res.status(500).json({ ok: false, error: 'Error interno al consultar reportes' });
     } finally {
         if (conn) conn.release();
     }

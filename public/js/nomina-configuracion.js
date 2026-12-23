@@ -1507,9 +1507,7 @@ async function editarHoraExtraDesdeFila(fila) {
             Number(horaExtra.porcentaje_recargo) || 0;
 
         const porcentajePantalla =
-            porcentajeBD <= 1
-                ? porcentajeBD * 100
-                : porcentajeBD;
+            porcentajeBD * 100;
 
         const factorBD =
             Number(horaExtra.factor_pago) || 1;
@@ -2245,7 +2243,7 @@ async function guardarHoraExtra(event, id) {
     // 0.25 = 25%
     // 1.25 = 125%
     //
-    // Por eso hacemos las conversiones aquí.
+    // La API de horas extra recibe el porcentaje entero y lo convierte al guardar.
     // =====================================================
 
     const datos = {
@@ -2254,7 +2252,7 @@ async function guardarHoraExtra(event, id) {
             descripcion.value.trim(),
 
         porcentaje_recargo:
-            valorPorcentaje / 100,
+            valorPorcentaje,
 
         factor_pago:
             1 + (valorPorcentaje / 100),
@@ -2504,9 +2502,7 @@ function renderizarHorasExtra() {
             </td>
 
             <td>
-                ${Number(
-                    hora.porcentaje_recargo
-                ).toFixed(2)}%
+                ${(Number(hora.porcentaje_recargo) * 100).toFixed(2)}%
             </td>
 
             <td>
@@ -2515,6 +2511,7 @@ function renderizarHorasExtra() {
                 ).toFixed(4)}
             </td>
 
+            <td><span class="estado-activo">Activo</span></td>
            <td>
     <button
         type="button"
@@ -2555,10 +2552,9 @@ function nuevoTipoHoraExtra() {
                 onsubmit="
                     event.preventDefault();
                     mostrarNotificacion(
-                        'La creación de horas extra se conectará con la base de datos en el siguiente paso.',
-                        'success'
+                        'La creación de horas extra todavía no está disponible en la API.',
+                        'error'
                     );
-                    cerrarModal();
                 "
             >
 
@@ -3029,13 +3025,7 @@ function prepararBotonesRecargos() {
                             'button';
 
 
-                        boton.addEventListener(
-                            'click',
-                            () =>
-                                editarRecargoDesdeFila(
-                                    fila
-                                )
-                        );
+                        boton.onclick = () => editarRecargoDesdeFila(fila);
 
                     }
                 );
@@ -3673,10 +3663,9 @@ function nuevoRecargo() {
                 onsubmit="
                     event.preventDefault();
                     mostrarNotificacion(
-                        'La creación de recargos se conectará con la base de datos en el siguiente paso.',
-                        'success'
+                        'La creación de recargos todavía no está disponible en la API.',
+                        'error'
                     );
-                    cerrarModal();
                 "
             >
 
@@ -4765,6 +4754,13 @@ renderizarMateriales();
    RENDERIZAR MATERIALES
    ========================================================= */
 
+function parsearPrecioCOP(texto) {
+    const valor = String(texto ?? '').trim();
+    if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(valor)) return NaN;
+    const numero = Number(valor.replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(numero) && numero <= 9999999999999.99 ? numero : NaN;
+}
+
 function renderizarMateriales() {
 
     const tbody =
@@ -4805,6 +4801,7 @@ function renderizarMateriales() {
             </tr>
         `;
 
+        prepararBotonesMateriales();
         return;
 
     }
@@ -5165,7 +5162,7 @@ function editarMaterialDesdeFila(fila) {
                             <input
                                 type="text"
                                 id="editarMaterialPrecio"
-                                inputmode="numeric"
+                                inputmode="decimal"
                                 autocomplete="off"
                                 value="${precio.toLocaleString('es-CO')}"
                                 required
@@ -5356,22 +5353,8 @@ function editarMaterialDesdeFila(fila) {
             'input',
             () => {
 
-                let valor =
-                    inputPrecio.value
-                        .replace(/\D/g, '');
-
-
-                if (!valor) {
-
-                    inputPrecio.value = '';
-
-                    return;
-                }
-
-
-                inputPrecio.value =
-                    Number(valor)
-                        .toLocaleString('es-CO');
+                const valor = inputPrecio.value.replace(/[^0-9.,]/g, '');
+                inputPrecio.value = valor;
 
             }
         );
@@ -5437,11 +5420,7 @@ function editarMaterialDesdeFila(fila) {
 
 
             const precio =
-                Number(
-                    precioTexto
-                        .replace(/\./g, '')
-                        .replace(',', '.')
-                );
+                parsearPrecioCOP(precioTexto);
 
 
             // =============================================
@@ -5991,11 +5970,7 @@ if (inputUnidad && etiquetaPrecio) {
 
 
             const precio =
-                Number(
-                    precioTexto
-                        .replace(/\./g, '')
-                        .replace(',', '.')
-                );
+                parsearPrecioCOP(precioTexto);
 
 
             // ---------------------------------------------
@@ -6185,19 +6160,10 @@ modalesAnteriores.forEach(
             );
 
         if (instancia) {
+            modalAnterior.classList.remove('fade');
             instancia.hide();
         }
-
-        setTimeout(() => {
-
-            if (
-                modalAnterior.parentNode &&
-                !modalAnterior.classList.contains('show')
-            ) {
-                modalAnterior.remove();
-            }
-
-        }, 400);
+        modalAnterior.remove();
 
     }
 );
@@ -6669,3 +6635,135 @@ window.mostrarNotificacion =
 
 window.cerrarModal =
     cerrarModal;
+
+/* =========================================================
+   SALARIOS INDIVIDUALES DE COLABORADORES
+   ========================================================= */
+document.addEventListener('DOMContentLoaded', () => {
+    const el = id => document.getElementById(id);
+    if (!el('salariosColaboradoresSection')) return;
+    const api = '/api/nomina/configuracion/salarios-colaboradores';
+    const buscar = el('salariosColaboradoresBuscar');
+    const fecha = el('salariosColaboradoresFecha');
+    const body = el('salariosColaboradoresBody');
+    const historial = el('salarioColaboradorHistorial');
+    const modal = el('modalSalarioColaborador');
+    const form = el('formSalarioColaborador');
+    const guardar = el('btnGuardarSalarioColaborador');
+    const mensaje = el('salariosColaboradoresMensaje');
+    const mensajeModal = el('salarioColaboradorMensaje');
+    if (![buscar, fecha, body, historial, modal, form, guardar, mensaje, mensajeModal].every(Boolean)) return;
+    let colaboradores = [], seleccionado = null, consulta = 0, consultaHistorial = 0, guardando = false;
+    const cop = new Intl.NumberFormat('es-CO', {style:'currency', currency:'COP', minimumFractionDigits:2, maximumFractionDigits:2});
+    const numero = new Intl.NumberFormat('es-CO', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const hoy = () => new Intl.DateTimeFormat('en-CA', {timeZone:'America/Bogota', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+    const aviso = (destino, texto, error = false) => {
+        destino.textContent = texto;
+        destino.classList.toggle('text-danger', error);
+    };
+    const fila = (destino, valores) => {
+        const tr = destino.insertRow();
+        valores.forEach(valor => { tr.insertCell().textContent = valor ?? '—'; });
+        return tr;
+    };
+    const vacio = (destino, columnas, texto) => {
+        destino.replaceChildren();
+        fila(destino, [texto]).cells[0].colSpan = columnas;
+    };
+    const boton = (tr, texto, accion) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn btn-sm btn-outline-primary'; b.textContent = texto;
+        b.addEventListener('click', accion); tr.insertCell().appendChild(b);
+    };
+    async function solicitar(url, opciones = {}) {
+        const r = await fetch(url, {credentials:'same-origin', cache:'no-store', ...opciones,
+            headers:{Accept:'application/json', ...(opciones.headers || {})}});
+        const d = await r.json().catch(() => null);
+        if (!r.ok || d?.ok !== true) throw new Error(d?.mensaje || d?.error || `Error HTTP ${r.status}`);
+        return d;
+    }
+    function renderizar() {
+        const q = buscar.value.trim().toLocaleLowerCase('es-CO');
+        body.replaceChildren();
+        const lista = colaboradores.filter(c => `${c.codigo || ''} ${c.nombre || ''}`.toLocaleLowerCase('es-CO').includes(q));
+        if (!lista.length) return vacio(body, 7, 'No se encontraron colaboradores.');
+        lista.forEach(c => {
+            const tr = fila(body, [c.codigo, c.nombre, c.salario_id == null ? 'Sin configurar' : cop.format(Number(c.salario)), c.tipo_salario, c.fecha_inicio, c.fecha_fin || 'Sin fecha final']);
+            boton(tr, 'Configurar / historial', () => abrir(c));
+        });
+    }
+    async function cargar() {
+        const token = ++consulta;
+        colaboradores = [];
+        vacio(body, 7, 'Consultando salarios...'); aviso(mensaje, '');
+        if (!fecha.value) return vacio(body, 7, 'Selecciona una fecha de consulta.');
+        try {
+            const d = await solicitar(`${api}?fecha=${encodeURIComponent(fecha.value)}`);
+            if (token !== consulta) return;
+            if (!Array.isArray(d.data)) throw new Error('Respuesta de salarios inválida.');
+            colaboradores = d.data; renderizar();
+        } catch (e) {
+            if (token !== consulta) return;
+            vacio(body, 7, 'No fue posible consultar los salarios.'); aviso(mensaje, e.message, true);
+        }
+    }
+    function completar(s, inicio) {
+        el('salarioColaboradorValor').value = s?.salario != null ? numero.format(Number(s.salario)) : '';
+        el('salarioColaboradorTipo').value = s?.tipo_salario || 'MENSUAL';
+        el('salarioColaboradorInicio').value = inicio;
+        el('salarioColaboradorObservacion').value = s?.observacion || '';
+    }
+    async function cargarHistorial(id) {
+        const token = ++consultaHistorial;
+        vacio(historial, 6, 'Consultando historial...');
+        try {
+            const d = await solicitar(`${api}/${id}`);
+            if (token !== consultaHistorial || seleccionado?.empleado_id !== id) return;
+            if (!Array.isArray(d.data)) throw new Error('Respuesta de historial inválida.');
+            historial.replaceChildren();
+            if (!d.data.length) vacio(historial, 6, 'Sin salarios registrados.');
+            d.data.forEach(s => {
+                const activo = Number(s.activo) === 1;
+                const tr = fila(historial, [cop.format(Number(s.salario)), s.tipo_salario, s.fecha_inicio, s.fecha_fin || 'Sin fecha final', s.observacion || '—']);
+                if (activo) boton(tr, 'Editar', () => { if (!guardando) completar(s, s.fecha_inicio); });
+                else tr.insertCell().textContent = 'Inactivo';
+            });
+        } catch (e) {
+            if (token !== consultaHistorial) return;
+            vacio(historial, 6, e.message);
+        }
+    }
+    function abrir(c) {
+        if (guardando || !Number.isSafeInteger(Number(c.empleado_id)) || Number(c.empleado_id) <= 0) return;
+        seleccionado = c;
+        el('salarioColaboradorEmpleadoId').value = c.empleado_id;
+        el('salarioColaboradorNombre').textContent = `${c.codigo || ''} — ${c.nombre || ''}`;
+        completar(c, fecha.value || hoy()); aviso(mensajeModal, '');
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+        cargarHistorial(c.empleado_id);
+    }
+    modal.addEventListener('hide.bs.modal', e => { if (guardando) e.preventDefault(); });
+    modal.addEventListener('hidden.bs.modal', () => { ++consultaHistorial; seleccionado = null; });
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (guardando || !seleccionado || !form.reportValidity()) return;
+        const raw = el('salarioColaboradorValor').value.trim();
+        const salario = raw.replace(/\./g, '').replace(',', '.');
+        if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(raw) || !/^\d{1,13}(?:\.\d{1,2})?$/.test(salario) || Number(salario) <= 0) {
+            return aviso(mensajeModal, 'Ingresa un salario positivo en formato colombiano, con máximo dos decimales.', true);
+        }
+        const datos = {salario, tipo_salario:el('salarioColaboradorTipo').value, fecha_inicio:el('salarioColaboradorInicio').value, observacion:el('salarioColaboradorObservacion').value.trim() || null};
+        const id = seleccionado.empleado_id;
+        guardando = true; guardar.disabled = true; aviso(mensajeModal, 'Guardando salario...');
+        try {
+            const d = await solicitar(`${api}/${id}`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(datos)});
+            aviso(mensajeModal, d.mensaje || 'Salario guardado correctamente.');
+            await Promise.all([cargar(), cargarHistorial(id)]);
+        } catch (e) { aviso(mensajeModal, e.message, true); }
+        finally { guardando = false; guardar.disabled = false; }
+    });
+    fecha.value = hoy();
+    fecha.addEventListener('change', cargar);
+    buscar.addEventListener('input', () => { if (colaboradores.length) renderizar(); });
+    cargar();
+});

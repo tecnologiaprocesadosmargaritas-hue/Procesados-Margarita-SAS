@@ -1,0 +1,760 @@
+/* PROCESADOS MARGARITA S.A.S. | Gestión Comercial
+   Base compartida · diseño corporativo adaptable
+   Cargar antes de la hoja específica de cada módulo. */
+.comercial-body {
+ --gc-sidebar:280px; --gc-top:76px; --gc-gutter:clamp(16px,2.5vw,36px); --gc-ink:#0b2345; --gc-muted:#475569;
+ --gc-green:#079455; --gc-blue:#155eef; --gc-border:#d8e4ed;
+ --gc-gradient:linear-gradient(115deg,#102c65 0%,#174eb5 32%,#08738a 67%,#087347 100%);
+ --gc-surface:radial-gradient(ellipse at 100% 0%,#dceafb 0%,transparent 55%),linear-gradient(145deg,#ffffff 12%,#f5faf9 55%,#e4f4ec 100%);
+ --gc-shadow:0 8px 26px rgba(11,35,69,.08); --gc-ease:.28s cubic-bezier(.2,.8,.2,1);
+ margin:0; padding-top:0; min-height:100vh; min-height:100dvh; color:var(--gc-ink);
+ font-family:'Averia Libre',sans-serif; line-height:1.55;
+}
+.comercial-body .sidebar {height:100vh;height:100dvh;box-sizing:border-box;overscroll-behavior:contain;}
+.comercial-body .sidebar .menu-group.open .submenu {max-height:none;overflow:visible;}
+.comercial-body .sidebar .datos-sidebar {min-width:0;overflow-wrap:anywhere;}
+.comercial-body .sidebar .menu-item {transition:background var(--gc-ease),color var(--gc-ease),padding var(--gc-ease);}
+.comercial-body .comercial-main {margin-left:var(--gc-sidebar);width:calc(100% - var(--gc-sidebar));min-width:0;box-sizing:border-box;padding:0 var(--gc-gutter) 40px;}
+.comercial-body .comercial-top {position:sticky;top:0;min-height:var(--gc-top);height:auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px;box-sizing:border-box;padding:12px var(--gc-gutter);margin:0 calc(-1 * var(--gc-gutter)) 24px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--gc-border);box-shadow:var(--gc-shadow);z-index:999;backdrop-filter:blur(12px);}
+.comercial-top nav {font-size:clamp(15px,1.7vw,23px);font-weight:700;min-width:0;overflow-wrap:anywhere;}
+.comercial-main #btnOpenSidebar {display:none;flex-shrink:0;min-width:44px;min-height:44px;padding:8px;}
+.comercial-main h1 {font-size:clamp(25px,3vw,36px);line-height:1.2;margin:0 0 12px;}
+.comercial-main h2 {font-size:clamp(19px,2vw,24px);margin:0 0 14px;line-height:1.3;}
+.comercial-main h3,.comercial-main h4 {margin:12px 0;font-size:18px;}
+.comercial-main p {margin:8px 0 14px;overflow-wrap:anywhere;}
+.comercial-main a {color:#1249b5;text-decoration:none;transition:color var(--gc-ease);}
+.comercial-main a:hover {color:#05603a;text-decoration:underline;}
+.comercial-main section {min-width:0;margin:0 0 20px;padding:clamp(14px,2vw,25px);border:1px solid var(--gc-border);border-radius:20px;background:var(--gc-surface);box-shadow:var(--gc-shadow);}
+.comercial-main section section {background:#fff;box-shadow:none;margin-top:16px;}
+.comercial-main > section:first-of-type {border-top:4px solid #079455;background:radial-gradient(circle at 100% 0%,#c9e5ff,transparent 55%),linear-gradient(125deg,#e4f9eb,#fff 65%);}
+.comercial-main section,.comercial-main article {overflow-wrap:anywhere;}
+.comercial-main button {font:inherit;font-weight:700;min-height:42px;padding:9px 16px;margin:0;border:1px solid transparent;border-radius:12px;color:#fff;background:var(--gc-gradient);background-size:180% 100%;background-position:0 50%;cursor:pointer;box-shadow:0 3px 10px #155eef20;transition:background-position var(--gc-ease),box-shadow var(--gc-ease),transform var(--gc-ease);}
+.comercial-main button:not(:disabled):hover {background-position:100% 50%;box-shadow:0 7px 18px #08774730;transform:translateY(-1px);}
+.comercial-main button:not(:disabled):active {transform:translateY(0);}
+.comercial-main button:disabled,.comercial-main fieldset:disabled button {opacity:.55;cursor:not-allowed;box-shadow:none;transform:none;}
+.comercial-main button[type=reset],.comercial-main button[id$=Cerrar],.comercial-main button[id$=Cancelar] {background:#fff;color:var(--gc-ink);border-color:var(--gc-border);}
+.comercial-main :is(a,button,input,select,textarea,summary):focus-visible {outline:3px solid #155eef;outline-offset:3px;}
+.comercial-main form {min-width:0;margin:12px 0;}
+.comercial-main fieldset {min-width:0;border:1px solid var(--gc-border);border-radius:15px;padding:16px;margin:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px 16px;align-items:center;background:#ffffffb8;}
+.comercial-main legend {padding:0 8px;font-weight:700;color:#05603a;}
+.comercial-main label {font-weight:600;min-width:0;}
+/* Los campos encapsulados deben ocupar UNA columna, no toda la fila.
+   Se conservan los grupos amplios y los formularios de etiquetas sueltas. */
+.comercial-main fieldset > :is(p,section,fieldset,legend),
+.comercial-main fieldset > div:not(:where(.sc-campo,.adm-campo,.ventas-campo,.inventarios-campo,.panel-campo,.catalogo-campo)) {grid-column:1/-1;}
+.comercial-main fieldset > :is(.sc-ancho,.adm-ancho,.ventas-campo-amplio,.inventarios-campo-amplio,.catalogo-campo-completo) {grid-column:1/-1;}
+.comercial-main :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) {font:inherit;box-sizing:border-box;min-width:0;width:100%;max-width:100%;min-height:44px;padding:10px 12px;border:1px solid #b8cbd9;border-radius:11px;background:#fff;color:var(--gc-ink);transition:border-color var(--gc-ease),box-shadow var(--gc-ease);}
+.comercial-main textarea {resize:vertical;}
+.comercial-main :is(input,select,textarea):focus {border-color:#155eef;box-shadow:0 0 0 3px #155eef18;}
+.comercial-main :is(input[type=checkbox],input[type=radio]) {accent-color:#087747;width:18px;height:18px;vertical-align:middle;margin-right:6px;}
+.comercial-main :is(input,select,textarea):disabled {background:#eef2f6;color:#475569;cursor:not-allowed;}
+.comercial-main .comercial-tabla-contenedor {max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;border-radius:12px;}
+.comercial-main div:has(>table) {max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;border-radius:12px;}
+.comercial-main table {width:100%;border-collapse:separate;border-spacing:0;font-size:14px;background:#fff;}
+.comercial-main section > table,.comercial-main dialog > table {display:block;overflow-x:auto;max-width:100%;}
+.comercial-main caption {text-align:left;padding:12px 10px;font-weight:700;color:var(--gc-muted);caption-side:top;}
+.comercial-main th {background:#123e60;color:#fff;text-align:left;font-weight:700;white-space:nowrap;}
+.comercial-main th,.comercial-main td {padding:12px 14px;border-bottom:1px solid #e4edf3;vertical-align:middle;}
+.comercial-main td {min-width:72px;overflow-wrap:anywhere;}
+.comercial-main tbody tr:nth-child(even) {background:#f5f9fc;}
+.comercial-main tbody tr:hover {background:#e6f5ee;}
+.comercial-main td button {font-size:13px;white-space:nowrap;}
+.comercial-main nav[aria-label^='Paginación'] {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-top:16px;}
+.comercial-main [data-tipo],.comercial-main p[role=status]:not(:empty),.comercial-main p[role=alert]:not(:empty) {padding:10px 14px;border-radius:10px;border-left:4px solid #155eef;background:#eaf2ff;color:#123e60;}
+.comercial-main [data-tipo=exito] {background:#dcfce7;color:#14532d;border-left-color:#079455;}
+.comercial-main [data-tipo=error],.comercial-main p[role=alert]:not(:empty) {background:#fee2e2;color:#991b1b;border-left-color:#dc2626;}
+.comercial-main [data-tipo=advertencia] {background:#fef3c7;color:#78350f;border-left-color:#d97706;}
+.comercial-main [aria-busy=true] {cursor:progress;}
+.comercial-main dialog {position:fixed;inset:0;box-sizing:border-box;margin:auto;width:min(1000px,calc(100% - 32px));max-width:calc(100% - 32px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--gc-border);border-radius:20px;padding:clamp(16px,3vw,28px);background:#f8fbfd;color:var(--gc-ink);box-shadow:0 24px 90px #0b23454d;}
+.comercial-main dialog::backdrop {background:#071b2db3;backdrop-filter:blur(4px);}
+.comercial-main dl {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 16px;margin:12px 0;}
+.comercial-main dt {font-weight:700;color:var(--gc-muted);}
+.comercial-main dd {margin:0;min-width:0;overflow-wrap:anywhere;}
+.comercial-main img {max-width:100%;height:auto;object-fit:contain;}
+.comercial-main figure {margin:8px 0;min-width:0;}
+.comercial-main pre {white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;}
+.comercial-body [hidden] {display:none!important;}
+.comercial-main dialog:not([open]) {display:none!important;}
+@media(max-width:992px) {
+ .comercial-body {--gc-top:72px;}
+ .comercial-body .comercial-main {margin-left:0;width:100%;}
+ 
+ .comercial-main #btnOpenSidebar {display:inline-flex;align-items:center;justify-content:center;}
+ .comercial-body .sidebar {max-width:calc(100vw - 24px);}
+}
+@media(max-width:600px) {
+ .comercial-body {--gc-gutter:12px;}
+ .comercial-main section {padding:14px;border-radius:14px;}
+ .comercial-main fieldset,.comercial-main dl {grid-template-columns:minmax(0,1fr);gap:8px;}
+ .comercial-main dd {margin-bottom:8px;}
+ .comercial-main th,.comercial-main td {padding:10px;}
+ .comercial-main dialog {width:calc(100% - 16px);max-width:calc(100% - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:14px;}
+}
+@media(prefers-reduced-motion:reduce) {
+ .comercial-body *, .comercial-body *::before,.comercial-body *::after {animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+}
+
+/* Refinamiento corporativo: profundidad, contraste y movimiento discreto */
+.comercial-body {--gc-shadow:0 12px 32px rgba(11,35,69,.09),0 2px 6px rgba(11,35,69,.04);}
+.comercial-body .sidebar {background:radial-gradient(ellipse at 100% 0%,rgba(52,211,153,.13),transparent 42%),linear-gradient(155deg,#071e1b,#013b2b 58%,#064b35);box-shadow:5px 0 24px #071e1b20;}
+.comercial-body .sidebar .menu-item.active {background:linear-gradient(110deg,#07513c,#096047);border-left-color:#6ee7b7;box-shadow:0 4px 14px #0002;}
+.comercial-body .comercial-top {background:linear-gradient(110deg,#ffffff,#e8f5ff 65%,#d9f5e9);border-bottom:1px solid #cbdde5;}
+.comercial-main > section:first-of-type:has(> h1) {position:relative;isolation:isolate;background:radial-gradient(ellipse at 100% 0%,#ffffff19,transparent 55%),var(--gc-gradient);border:1px solid #ffffff26;color:#fff;box-shadow:0 14px 35px #102c652b;}
+.comercial-main > section:first-of-type:has(> h1) h1,.comercial-main > section:first-of-type:has(> h1) > h2 {color:#fff;text-shadow:0 2px 8px #0002;}
+.comercial-main > section:first-of-type:has(> h1) > p:not([role]):not([data-tipo]) {color:#f0f8ff;}
+.comercial-main > section:first-of-type:has(> h1) > a {color:#fff;text-decoration:underline;}
+.comercial-main > section:first-of-type:has(> h1) > button:not(:disabled) {background:#fff;color:#123b66;border-color:#ffffff80;}
+.comercial-main section:not(:first-of-type) {border-color:#cddfe7;}
+.comercial-main section h2 {letter-spacing:-.025em;}
+
+
+.comercial-main button {border:1px solid #ffffff30;box-shadow:0 4px 12px #102c6526,inset 0 1px 0 #ffffff26;}
+.comercial-main button:not(:disabled):hover {box-shadow:0 8px 20px #102c6533;}
+.comercial-main th {background:#123e60;}
+.comercial-main tbody tr {transition:background-color var(--gc-ease);}
+.comercial-main fieldset {background:linear-gradient(145deg,#fff,#f5faf9);}
+.comercial-main dialog {background:linear-gradient(145deg,#fff,#f2f8fc);}
+@media (prefers-reduced-motion:reduce) {.comercial-main button:not(:disabled):hover {transform:none;}}
+/* Navegación compartida y contraste institucional */
+.comercial-body {--gc-gradient:linear-gradient(115deg,#123579,#1559c8 35%,#007e91 68%,#087b46);--gc-surface:linear-gradient(145deg,#fff,#f7fafc);--gc-border:#c3d9e5;--gc-shadow:0 8px 24px #102c651c,0 2px 5px #102c650d;}
+.comercial-body .comercial-main {background:transparent;}
+.comercial-body .comercial-top {border-bottom:2px solid #087b46;box-shadow:0 5px 18px #102c6526;}
+.comercial-top > nav {flex:1 1 auto;}
+.comercial-top .comercial-nav-acciones {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;}
+.comercial-top .comercial-nav-acciones a {display:inline-flex;box-sizing:border-box;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 14px;border-radius:10px;background:linear-gradient(115deg,#087b46,#075e53);color:#fff;text-decoration:none;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px #087b4633;transition:transform var(--gc-ease),box-shadow var(--gc-ease),filter var(--gc-ease);}
+.comercial-top .comercial-nav-acciones a[data-destino=erp] {background:linear-gradient(115deg,#123579,#1559c8);}
+.comercial-top .comercial-nav-acciones a:hover {color:#fff;text-decoration:none;filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 7px 18px #102c6538;}
+.comercial-top .comercial-nav-acciones a:active {transform:none;}
+.comercial-top .comercial-nav-acciones a:focus-visible {outline:3px solid #155eef;outline-offset:3px;}
+.comercial-main section {transition:border-color var(--gc-ease),box-shadow var(--gc-ease);}
+
+.comercial-main > section:first-of-type:has(> h1) {background:radial-gradient(ellipse at 90% 0%,#ffffff30,transparent 55%),var(--gc-gradient);}
+.comercial-main button:not(:disabled):hover {filter:brightness(1.08);}
+.comercial-main button {transition:background-position var(--gc-ease),box-shadow var(--gc-ease),transform var(--gc-ease),filter var(--gc-ease);}
+.comercial-main tbody tr:hover {background:#dff4ec;}
+@media(max-width:600px) {
+ .comercial-body {--gc-top:0px;}
+ .comercial-body .comercial-top {flex-wrap:wrap;align-content:center;gap:5px 10px;padding:8px 12px;}
+ .comercial-top > nav {flex:1 1 0;}
+ .comercial-top .comercial-nav-acciones {flex:1 0 100%;min-width:0;flex-wrap:wrap;justify-content:flex-end;gap:6px;}
+ .comercial-top .comercial-nav-acciones a {min-height:44px;max-width:100%;padding:6px 10px;font-size:13px;white-space:normal;overflow-wrap:anywhere;text-align:center;}
+}
+@media(prefers-reduced-motion:reduce) {.comercial-top .comercial-nav-acciones a:hover {transform:none;}}
+/* Ajustes responsive mínimos: evitar recortes sin alterar la identidad visual */
+.comercial-body .sidebar {overflow-y:auto;}
+@media(max-width:600px) {
+ /* La cabecera participa en el flujo: su altura real reserva el espacio
+    necesario incluso cuando los enlaces o el texto ocupan varias líneas. */
+ .comercial-body .comercial-top {position:relative;position:sticky;top:0;left:auto;right:auto;min-height:var(--gc-top);height:auto;margin:0 -12px 18px;}
+ .comercial-body .comercial-main {padding-top:0;}
+ .comercial-main .comercial-tabla-contenedor {max-width:100%;}
+}
+/* En pantallas muy bajas, la cabecera no debe consumir toda el área visible. */
+@media(max-width:600px) and (max-height:420px) {
+ .comercial-body .comercial-top {position:relative;min-height:0;}
+}
+
+/* ========================================================================
+   SISTEMA COMÚN DE DISEÑO
+   Reglas de baja especificidad: los estilos particulares conservan prioridad.
+   ======================================================================== */
+
+/* 01. Escala visual, legibilidad y distribución */
+.comercial-body {
+    --gc-radius:16px;
+    --gc-radius-control:10px;
+    --gc-gap:clamp(12px,1.4vw,20px);
+    --gc-focus:#1763d6;
+    --gc-primary:#076747;
+    --gc-subtle:#f4f8f7;
+    --gc-border:#cbd9df;
+    --gc-shadow:0 2px 6px #102c650a,0 8px 24px #102c6510;
+    line-height:1.5;
+}
+.comercial-body .comercial-main {
+    min-height:100vh;
+    min-height:100dvh;
+    text-size-adjust:100%;
+    -webkit-text-size-adjust:100%;
+    scroll-padding-top:calc(var(--gc-top) + 24px);
+}
+.comercial-main,
+.comercial-main :where(*, *::before, *::after) { box-sizing:border-box; }
+.comercial-main :where(section,article,header,footer,form,fieldset,nav,div) { min-width:0; }
+.comercial-main :where(h1,h2,h3,h4) { overflow-wrap:anywhere; text-wrap:balance; }
+.comercial-main h1 { letter-spacing:-.035em; font-size:clamp(24px,2.6vw,36px); }
+.comercial-main h2 { letter-spacing:-.025em; font-size:clamp(19px,1.8vw,25px); }
+.comercial-main :where(p, li) { text-wrap:pretty; }
+
+/* 02. Cabecera y navegación: la altura real reserva su propio espacio. */
+.comercial-body .comercial-top {
+    align-items:center;
+    gap:10px clamp(10px,1.4vw,18px);
+    min-width:0;
+    background:linear-gradient(110deg,#fff 15%,#f0f7fb 70%,#e8f6ef);
+    border-bottom:2px solid #087b46;
+    box-shadow:0 3px 16px #0b234515;
+    /* El encabezado queda en el flujo incluso al cambiar zoom o tamaño. */
+    position:sticky;
+    top:0;
+    left:auto;
+    right:auto;
+    height:auto;
+    margin:0 calc(-1 * var(--gc-gutter)) var(--gc-gap);
+}
+.comercial-top > nav { flex:1 1 220px; line-height:1.35; font-size:clamp(15px,1.55vw,21px); }
+.comercial-top > nav a { font-weight:700; }
+.comercial-top .comercial-nav-acciones { flex:0 1 auto; min-width:0; flex-wrap:wrap; }
+.comercial-top .comercial-nav-acciones a {
+    min-height:44px;
+    max-width:100%;
+    padding:8px 13px;
+    font-size:clamp(13px,1.1vw,15px);
+    line-height:1.25;
+    white-space:normal;
+    text-align:center;
+    overflow-wrap:anywhere;
+    border-radius:var(--gc-radius-control);
+}
+.comercial-top .comercial-nav-acciones a i { flex:none; }
+.comercial-body .sidebar { scrollbar-width:thin; scrollbar-color:#498976 transparent; }
+
+/* 03. Superficies limpias, separación de bloques y jerarquía */
+.comercial-main section {
+    border-radius:var(--gc-radius);
+    padding:clamp(16px,2vw,28px);
+    margin-bottom:var(--gc-gap);
+}
+.comercial-main section section { border-radius:12px; }
+.comercial-main > section:first-of-type:has(> h1) {
+    background:radial-gradient(ellipse at 95% 0%,#ffffff18,transparent 50%),var(--gc-gradient);
+    border-radius:var(--gc-radius);
+}
+.comercial-main :where(.panel-indicadores,.ventas-indicadores,.inventarios-indicadores,.clientes-indicadores,.adm-indicadores,.sc-indicadores) {
+    min-width:0;
+    align-items:stretch;
+}
+.comercial-main :where(.panel-indicadores,.ventas-indicadores,.inventarios-indicadores,.clientes-indicadores,.adm-indicadores,.sc-indicadores) > article {
+    min-width:0;
+    overflow-wrap:anywhere;
+    font-variant-numeric:tabular-nums;
+}
+
+/* 04. Formularios: campos alineados y controles de tamaño coherente */
+.comercial-main fieldset {
+    gap:12px 16px;
+    padding:clamp(12px,1.5vw,18px);
+    border-radius:12px;
+    align-items:start;
+}
+.comercial-main fieldset:has(> :where(.sc-campo,.adm-campo,.ventas-campo,.inventarios-campo,.panel-campo,.catalogo-campo)) {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));
+    align-items:end;
+}
+.comercial-main :where(.sc-campo,.adm-campo,.ventas-campo,.inventarios-campo,.panel-campo,.catalogo-campo) {
+    min-width:0;
+}
+.comercial-main :where(.sc-campo,.adm-campo,.ventas-campo,.inventarios-campo,.panel-campo,.catalogo-campo) > label {
+    display:block;
+    margin-bottom:6px;
+    line-height:1.35;
+}
+.comercial-main label { line-height:1.4; }
+.comercial-main :where(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) {
+    border-radius:var(--gc-radius-control);
+    line-height:1.4;
+}
+.comercial-main :where(input,textarea)::placeholder { color:#64748b; opacity:1; }
+.comercial-main :where(input,textarea)[readonly] { background:#f1f5f8; color:#334155; }
+.comercial-main :where(input[type=checkbox],input[type=radio]) { flex-shrink:0; }
+.comercial-main :where(label:has(> input[type=checkbox]),label:has(> input[type=radio])) { cursor:pointer; }
+.comercial-main input[type=file] { padding:7px; }
+.comercial-main input[type=file]::file-selector-button {
+    font:inherit;
+    font-weight:700;
+    padding:8px 12px;
+    margin-inline-end:10px;
+    color:var(--gc-primary);
+    background:#eaf5ef;
+    border:1px solid #b5d4c4;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+/* 05. Botones y acciones: contraste, foco y consistencia */
+.comercial-main button {
+    min-height:44px;
+    line-height:1.3;
+    border-radius:var(--gc-radius-control);
+    max-width:100%;
+    box-shadow:0 2px 6px #102c6516;
+}
+.comercial-main button:not(:disabled):hover { box-shadow:0 4px 12px #102c6526; }
+.comercial-main :where(.sc-acciones,.sc-form-acciones,.adm-acciones,.adm-form-acciones,.ventas-form-acciones,.ventas-filtros-acciones,.inventarios-form-acciones,.inventarios-filtros-acciones,.catalogo-acciones,.catalogo-dialogo-acciones,.panel-filtros-acciones) {
+    min-width:0;
+    flex-wrap:wrap;
+    gap:10px;
+}
+.comercial-main :is(.sc-secundario,.adm-secundario,button[type=reset]) {
+    color:#164b3d;
+    border-color:#b8cfc5;
+    background:#fff;
+}
+.comercial-main :is(a,button,input,select,textarea,summary):focus-visible {
+    outline:3px solid var(--gc-focus);
+    outline-offset:2px;
+}
+.comercial-main :where(button,a,input,select,textarea) { -webkit-tap-highlight-color:transparent; }
+.comercial-main :where(button[aria-disabled=true],input:disabled,select:disabled,textarea:disabled) { cursor:not-allowed; }
+
+/* 06. Tablas: el desplazamiento horizontal queda dentro de la tabla */
+.comercial-main :where(.comercial-tabla-contenedor,div:has(> table)) {
+    max-width:100%;
+    min-width:0;
+    border-radius:12px;
+    scrollbar-width:thin;
+    scrollbar-color:#a8bdc6 #eff4f6;
+    -webkit-overflow-scrolling:touch;
+}
+.comercial-main table { font-variant-numeric:tabular-nums; }
+.comercial-main th { line-height:1.35; }
+.comercial-main td { line-height:1.4; }
+.comercial-main td button { white-space:normal; overflow-wrap:anywhere; }
+.comercial-main tbody tr:last-child td { border-bottom:0; }
+.comercial-main nav[aria-label^='Paginación'] { row-gap:10px; }
+.comercial-main nav[aria-label^='Paginación'] button { min-width:44px; }
+
+/* 07. Diálogos: margen visible, scroll propio y respeto al viewport.
+   Los componentes específicos (p. ej. Catálogo) gestionan su propio interior. */
+.comercial-main dialog {
+    max-inline-size:calc(100% - 32px);
+    max-block-size:calc(100vh - 32px);
+    max-block-size:calc(100dvh - 32px);
+    scrollbar-width:thin;
+    scrollbar-color:#a8bdc6 transparent;
+    scroll-padding:16px;
+    background:#fff;
+    border-radius:var(--gc-radius);
+}
+.comercial-main dialog :where(header,footer,form,fieldset) { min-width:0; }
+.comercial-main dialog::backdrop { background:rgba(7,27,45,.70); }
+
+/* 08. Adaptación real a espacio disponible, orientación y zoom */
+@media(max-width:992px) {
+    .comercial-body .comercial-main { width:100%; margin-left:0; }
+    .comercial-body .comercial-top { min-height:64px; }
+}
+@media(max-width:600px) {
+    .comercial-body { --gc-gutter:12px; --gc-top:0px; --gc-gap:14px; }
+    .comercial-body .comercial-main { padding:0 var(--gc-gutter) 24px; }
+    .comercial-body .comercial-top { min-height:0; padding:10px var(--gc-gutter); }
+    .comercial-top > nav { flex:1 1 0; font-size:16px; }
+    .comercial-top .comercial-nav-acciones { flex:1 1 100%; justify-content:stretch; gap:8px; }
+    .comercial-top .comercial-nav-acciones a { flex:1 1 130px; }
+    .comercial-main section { padding:14px; border-radius:12px; }
+    .comercial-main fieldset,
+    .comercial-main fieldset:has(> :where(.sc-campo,.adm-campo,.ventas-campo,.inventarios-campo,.panel-campo,.catalogo-campo)) {
+        grid-template-columns:minmax(0,1fr);
+    }
+    .comercial-main :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) { font-size:16px; }
+    .comercial-main dialog {
+        max-inline-size:calc(100% - 16px);
+        max-block-size:calc(100vh - 16px);
+        max-block-size:calc(100dvh - 16px);
+        padding:14px;
+        border-radius:12px;
+    }
+    .comercial-main nav[aria-label^='Paginación'] { justify-content:center; }
+}
+@media(max-width:360px) {
+    .comercial-body { --gc-gutter:8px; }
+    .comercial-main section { padding:12px; }
+    .comercial-top .comercial-nav-acciones a { flex-basis:100%; }
+}
+@media(max-height:480px) {
+    .comercial-body .comercial-top { position:relative; min-height:0; }
+}
+@media(hover:none) {
+    .comercial-main button:not(:disabled):hover,
+    .comercial-top .comercial-nav-acciones a:hover { transform:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .comercial-main button:not(:disabled):hover,
+    .comercial-top .comercial-nav-acciones a:hover { transform:none; }
+}
+@media(forced-colors:active) {
+    .comercial-main button,
+    .comercial-top .comercial-nav-acciones a { border:1px solid ButtonText; }
+    .comercial-main :is(a,button,input,select,textarea,summary):focus-visible { outline:3px solid Highlight; }
+    .comercial-main section,.comercial-main dialog { border:1px solid CanvasText; }
+}
+
+/* ==========================================================================
+   06. IDENTIDAD CORPORATIVA UNIFICADA | Gestión Comercial
+   Paleta azul océano, blanco hielo, verde esmeralda.
+   Aplicación: siete módulos existentes. La clase .comercial-body por sí sola
+   no basta: el encabezado comercial debe estar presente en el DOM.
+   Esta sección exclusivamente visual incluye selectores de prioridad superior
+   para convivir con las hojas específicas que cargan después de esta base.
+   No modifica la visibilidad de controles, permisos, eventos ni tamaños de las tablas.
+   ========================================================================== */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) {
+    --gc-ink:#143451;
+    --gc-muted:#41627c;
+    --gc-green:#08795c;
+    --gc-blue:#1e5e9c;
+    --gc-border:#bcdae4;
+    --gc-gradient:linear-gradient(118deg,#102e58 0%,#194c76 38%,#1b7382 68%,#08765c 100%);
+    --gc-surface:linear-gradient(140deg,#f8fcff 0%,#e9f3fc 52%,#e7f7ef 100%);
+    --gc-shadow:0 10px 30px #103b651c,0 2px 7px #103b650a;
+    --pm-navy:#102e58;
+    --pm-blue:#23689d;
+    --pm-emerald:#08795c;
+    --pm-teal:#199886;
+    --pm-ice:#eaf5ff;
+    --pm-mint:#e2f6ec;
+    --pm-line:#c6dfe7;
+    --pm-canvas:radial-gradient(ellipse at 12% 12%,#c6e4f4 0%,transparent 48%),
+                radial-gradient(ellipse at 94% 23%,#b9e6d5 0%,transparent 47%),
+                linear-gradient(145deg,#e5f1fb 0%,#d9eaf1 50%,#d7f0e4 100%);
+    --pm-hero:radial-gradient(ellipse at 93% 0%,#72d7b04d,transparent 45%),
+              radial-gradient(ellipse at 70% 110%,#279dbe2b,transparent 47%),
+              linear-gradient(112deg,#102f59 0%,#194b77 37%,#226c83 68%,#08765c 100%);
+    --pm-surface:radial-gradient(ellipse at 100% 0%,#c5e8da65,transparent 52%),
+                 radial-gradient(ellipse at 0% 0%,#c7e1fc6b,transparent 47%),
+                 linear-gradient(145deg,#f9fcff 10%,#edf6fb 58%,#e7f6ee 100%);
+    --pm-card:linear-gradient(145deg,#f7fbff,#e5f1fc 56%,#dff3e9);
+    --pm-card-alt:linear-gradient(145deg,#f6fcfa,#e0f3eb 60%,#e9f4ff);
+    --pm-soft:linear-gradient(125deg,#e7f2ff,#e7f7ef);
+    --pm-control:linear-gradient(155deg,#fff,#f1f8fc);
+    --pm-primary:linear-gradient(125deg,#087456,#12896b);
+    --pm-secondary:linear-gradient(125deg,#174778,#236ca4);
+    --pm-shadow:0 12px 30px #123b6520,0 2px 8px #0b53630d;
+    --pm-hover-shadow:0 12px 24px #1455752d;
+    --pm-motion:230ms cubic-bezier(.2,.75,.28,1);
+    background:var(--pm-canvas);
+    color:var(--gc-ink);
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main {
+    background:transparent;
+}
+
+/* 06.1. Barra superior y navegación institucional. */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > .comercial-top {
+    background:linear-gradient(110deg,#f7fbff,#e6f2ff 48%,#dff4e9 100%);
+    border-bottom:2px solid #2b9888;
+    box-shadow:0 6px 18px #143d6821;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main .comercial-top > nav {color:#133d66;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main .comercial-top > nav a {color:#194e85;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main .comercial-top .comercial-nav-acciones a {
+    background:var(--pm-primary);border:1px solid #0f8965;
+    box-shadow:0 4px 12px #0c79562e;border-radius:12px;
+    transition:transform var(--pm-motion),box-shadow var(--pm-motion),filter var(--pm-motion);
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main .comercial-top .comercial-nav-acciones a[data-destino="erp"] {
+    background:var(--pm-secondary);border-color:#245d98;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) .sidebar {
+    background:radial-gradient(ellipse at 96% 12%,#3da99b38,transparent 48%),linear-gradient(160deg,#102c51,#124763 54%,#075b47);
+    box-shadow:4px 0 25px #103b6530;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) .sidebar .menu-item.active {
+    background:linear-gradient(115deg,#1d6591,#0c815f);border-left-color:#9cebc7;
+    box-shadow:0 4px 16px #092b4540;
+}
+
+/* 06.2. Encabezados: el mismo fondo del Catálogo en los siete módulos. */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero) {
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    background:var(--pm-hero);
+    color:#fff;
+    border:1px solid #ffffff35;
+    border-radius:26px;
+    box-shadow:0 18px 38px #153e6638, inset 0 1px 0 #ffffff26;
+    animation:pm-hero-in .36s ease-out both;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)::before,
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)::after {
+    content:"";
+    position:absolute;
+    z-index:-1;
+    pointer-events:none;
+    width:clamp(180px,34vw,420px);
+    height:auto;
+    aspect-ratio:1;
+    display:block;
+    border-radius:36%;
+    border:1px solid #ffffff2a;
+    transform:rotate(-27deg);
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)::before {
+    top:-75%;right:-7%;bottom:auto;left:auto;
+    background:#ffffff0b;
+    box-shadow:0 0 0 30px #ffffff09,0 0 0 60px #ffffff05;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)::after {
+    bottom:-130%;right:14%;left:auto;top:auto;
+    background:#87e5c70d;
+    box-shadow:0 0 0 18px #ffffff06;
+}
+@keyframes pm-hero-in {
+    from {opacity:.65;transform:translateY(4px);}
+    to {opacity:1;transform:translateY(0);}
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero) h1 {
+    color:#fff;
+    font-size:clamp(1.8rem,3.1vw,2.65rem);
+    font-weight:800;
+    letter-spacing:-.045em;
+    text-shadow:0 2px 10px #0a25452b;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero) h1 i {color:#b7f4dc;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-hero-contenido,.catalogo-hero-contenido,.ventas-hero-contenido,.inventarios-hero-contenido,.clientes-hero-cabecera,.sc-hero-cabecera,.adm-hero-cabecera) :is(h1 + p) {
+    color:#edf7ff;
+    line-height:1.6;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero) :is(#panelFechaConsulta,#inventariosFecha,#ventasFecha,#clientesFechaConsulta,#scFechaConsulta,#admFechaConsulta) {
+    color:#e7f5ff;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero) :is(#panelActualizar,#catalogoActualizar,#ventasActualizar,#inventariosNuevo,#clientesActualizar,#scActualizar,#admActualizar):not(:disabled) {
+    background:linear-gradient(135deg,#fff,#e9f7f2);
+    color:#154b68;border-color:#ffffffa0;
+    box-shadow:0 6px 17px #102f5933;
+    border-radius:13px;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.inventarios-hero) :is(a.panel-boton,a.catalogo-boton,#inventariosActualizar):not(:disabled) {
+    background:#ffffff18;border-color:#ffffff65;color:#fff;
+    box-shadow:0 2px 10px #103b6518,inset 0 1px 0 #ffffff22;
+    border-radius:13px;
+}
+@media(hover:hover) {
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero) :is(#panelActualizar,#catalogoActualizar,#ventasActualizar,#inventariosNuevo,#clientesActualizar,#scActualizar,#admActualizar):not(:disabled):hover {
+        background:#dff7ec;color:#075b49;transform:translateY(-1px);
+    }
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.inventarios-hero) :is(a.panel-boton,a.catalogo-boton,#inventariosActualizar):not(:disabled):hover {background:#ffffff36;color:#fff;transform:translateY(-1px);}
+}
+
+/* 06.3. Superficies operativas: reflejos azul hielo y verde agua, no blanco plano.
+   No se modifica la cuadrícula ni el tamaño de ningún contenedor. */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-seccion,.panel-indicadores,.catalogo-seccion,.ventas-vista,.inventarios-vista,.inventarios-resumen,.clientes-listado,.sc-panel,.adm-panel) {
+    background:var(--pm-surface);
+    border-color:#c8dfe8;
+    border-radius:23px;
+    box-shadow:var(--pm-shadow),inset 0 1px 0 #ffffffc9;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-detalle,.panel-grafica,.catalogo-ficha,#catalogoExcelRevision,.ventas-ficha-seccion,.inventarios-ficha-seccion,.clientes-resumen,.sc-ficha,.adm-ficha) {
+    background:linear-gradient(145deg,#f9fcff,#e9f4fb 65%,#e8f7ef);
+    border-color:#c9e0e8;
+    border-radius:17px;
+    box-shadow:0 4px 13px #1647650d,inset 0 1px 0 #ffffffb8;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main .adm-ficha:has(#admServiciosDatos) {background:var(--pm-surface);}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-seccion-cabecera,.catalogo-seccion-cabecera,.ventas-seccion-cabecera,.inventarios-seccion-cabecera,.sc-panel-cabecera,.adm-panel-cabecera) h2,
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.clientes-listado,.panel-seccion,.sc-panel,.adm-panel) > h2 {
+    color:#1b4b74;
+    font-weight:780;
+    letter-spacing:-.025em;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-seccion-cabecera,.catalogo-seccion-cabecera,.ventas-seccion-cabecera,.inventarios-seccion-cabecera,.sc-panel-cabecera,.adm-panel-cabecera) {
+    border-bottom-color:#c6dfe7;
+}
+
+/* 06.4. Indicadores: color corporativo real en las tarjetas.
+   Los iconos y bordes de criticidad originales siguen diferenciando estados. */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-indicador,.panel-area,.ventas-indicador,.inventarios-indicador,.adm-indicador,.clientes-indicadores > article,.sc-indicadores > article) {
+    background:var(--pm-card);
+    border-color:#bedce7;
+    box-shadow:0 5px 16px #143c6213,inset 0 1px 0 #ffffffdc;
+    border-radius:17px;
+    transition:box-shadow var(--pm-motion),background var(--pm-motion),border-color var(--pm-motion),transform var(--pm-motion);
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-indicador,.panel-area,.ventas-indicador,.inventarios-indicador,.adm-indicador,.clientes-indicadores > article,.sc-indicadores > article):nth-child(even) {
+    background:var(--pm-card-alt);
+    border-color:#c1e3d5;
+}
+/* Los avisos operativos críticos mantienen contraste y señal de estado. */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.inventarios-indicador-critica,.inventarios-indicador-advertencia) {background:var(--inv-kpi-bg);border-color:var(--inv-kpi-border);border-inline-start-width:4px;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.clientes-indicadores,.sc-indicadores) > article span {color:#284d6a;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.clientes-indicadores,.sc-indicadores) > article strong {color:#104c67;}
+@media(hover:hover) {
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-area,.panel-indicador,.ventas-indicador,.inventarios-indicador,.adm-indicador,.clientes-indicadores > article,.sc-indicadores > article):hover {
+        box-shadow:var(--pm-hover-shadow);transform:translateY(-2px);
+    }
+}
+
+/* 06.5. Controles de sección: pestañas azul/verde, con estado actual intacto. */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(#catalogoNavegacion,.ventas-navegacion,.inventarios-navegacion,.sc-navegacion,.adm-navegacion,.clientes-detalle-nav) {
+    background:linear-gradient(120deg,#e5f1ff,#f0f9f6 50%,#d7f0e5);
+    border-color:#c4dfe6;
+    border-radius:19px;
+    box-shadow:0 5px 16px #1b4c7115,inset 0 1px 0 #ffffffb5;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(#catalogoNavegacion,.ventas-navegacion,.inventarios-navegacion,.sc-navegacion,.adm-navegacion) :is(button[role="tab"],button[data-vista]):not(:disabled) {
+    background:linear-gradient(145deg,#f7fcff,#e7f4f4);
+    color:#224f74;
+    border-color:#d0e3eb;
+    border-radius:13px;
+    transition:background var(--pm-motion),color var(--pm-motion),box-shadow var(--pm-motion),transform var(--pm-motion);
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(#catalogoNavegacion,.ventas-navegacion,.inventarios-navegacion,.sc-navegacion,.adm-navegacion) :is([aria-selected="true"],[aria-pressed="true"]):not(:disabled) {
+    background:linear-gradient(120deg,#143a69,#1c7180 65%,#08775c);
+    color:#fff;border-color:#225b75;
+    box-shadow:0 6px 15px #124b733b,inset 0 1px 0 #ffffff32;
+}
+@media(hover:hover) {
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(#catalogoNavegacion,.ventas-navegacion,.inventarios-navegacion,.sc-navegacion,.adm-navegacion) :is([aria-selected="false"],[aria-pressed="false"]):not(:disabled):hover {
+        background:#d5eee5;color:#075b48;border-color:#9bcdbd;
+    }
+}
+
+/* 06.6. Filtros y formularios, sutiles superficies de vidrio esmerilado. */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-filtros,.catalogo-filtros,.ventas-filtros,.inventarios-filtros,.sc-filtros,.adm-filtros,#clientesFiltros) {
+    background:linear-gradient(125deg,#e1effc,#e0f4ec);
+    border-color:#c6dfe6;border-radius:16px;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main fieldset {
+    background:linear-gradient(135deg,#f1f8ff,#e9f6ef);
+    border-color:#c5dfe5;
+    box-shadow:inset 0 1px 0 #ffffffc0;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main fieldset legend {color:#155d58;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),select,textarea):not(:disabled):not([readonly]) {
+    background:var(--pm-control);
+    border-color:#accbd9;
+    box-shadow:inset 0 1px 3px #154b6d08,0 2px 4px #143b600a;
+    transition:background var(--pm-motion),border-color var(--pm-motion),box-shadow var(--pm-motion);
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),select,textarea):not(:disabled):focus {
+    border-color:#249985;
+    box-shadow:0 0 0 4px #269d881e;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(input[type="checkbox"],input[type="radio"]) {accent-color:#08795c;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(input,select,textarea):disabled {cursor:not-allowed;}
+/* Mantener clases y significados de acciones. Solo se estilizan los primarios
+   existentes; no se aplica estilo primario a eliminar, cancelar o cerrar. */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.ventas-boton-primario,.inventarios-boton-primario,#catalogoArticuloNuevo,#catalogoCategoriaNueva,#catalogoPrecioNuevo,#catalogoVarianteNueva,#catalogoImagenNueva,#admTarifasNueva):not(:disabled),
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-boton-excel,#catalogoExcelConfirmar):not(:disabled) {
+    background:var(--pm-primary);
+    border-color:#08795c;color:#fff;box-shadow:0 5px 13px #0b795b25;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-boton-pdf,#catalogoExcelExportar,#catalogoExcelPrevisualizar):not(:disabled) {
+    background:var(--pm-secondary);color:#fff;border-color:#23689d;
+    box-shadow:0 5px 13px #185d9327;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-boton-secundario,.catalogo-boton-secundario,.ventas-boton-secundario,.inventarios-boton-secundario,.sc-secundario,.adm-secundario):not(:disabled):not([data-accion-visual]) {
+    border-color:#b3d0df;
+    box-shadow:0 3px 9px #1b4c7110;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(button,a.panel-boton,a.catalogo-boton):not(:disabled) {
+    transition:background var(--pm-motion),background-color var(--pm-motion),color var(--pm-motion),border-color var(--pm-motion),box-shadow var(--pm-motion),transform var(--pm-motion);
+}
+
+/* 06.7. Tablas: encabezado intenso, filas alternadas de hielo y menta.
+   No se tocan los anchos, mínimos, scroll, tarjetas responsive ni celdas ocultas. */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.comercial-tabla-contenedor,.ventas-tabla-contenedor,.inventarios-tabla-contenedor,.adm-tabla,.sc-tabla) {
+    border-color:#c5dde7;
+    box-shadow:0 3px 10px #153b5d11;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main table {border-color:#c5dde7;background:#f0f8fd;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main table thead {background:linear-gradient(110deg,#14365f,#1b6082 60%,#08775c);}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main table thead th {
+    background:transparent;
+    color:#fff;
+    border-color:#ffffff22;
+    text-shadow:0 1px 2px #12365730;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main table tbody tr:nth-child(odd) {
+    background:#f0f7ff;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main table tbody tr:nth-child(even) {
+    background:#e5f3ed;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main table tbody tr:nth-child(odd) > td {background-color:#f0f7ff;border-color:#d0e2eb;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main table tbody tr:nth-child(even) > td {background-color:#e5f3ed;border-color:#cce4dd;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main table tbody tr > td {
+    transition:background-color var(--pm-motion);
+}
+@media(hover:hover) {
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main table tbody tr:hover > td {background-color:#d8efe5;}
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main table tbody tr:focus-within > td {background-color:#dfeefc;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main .catalogo-precio-resumen[data-modalidad-visual="unitario"] {background:linear-gradient(150deg,#f2fff9,#d5f0e4);border-color:#b8e0cf;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main .catalogo-precio-resumen[data-modalidad-visual="lote"] {background:linear-gradient(150deg,#f5faff,#d8eafe);border-color:#bcd6ed;}
+@container cat-tabla (max-width:880px) {
+    /* En Catálogo, respetar el fondo de cada tarjeta en lugar de colorear
+       cada celda por separado al desaparecer el formato tabular. */
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main .catalogo-tabla-adaptable tbody {background:linear-gradient(135deg,#dcecf9,#deefe7);}
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main .catalogo-tabla-adaptable tbody tr:nth-child(odd) {background:var(--pm-card)!important;}
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main .catalogo-tabla-adaptable tbody tr:nth-child(even) {background:var(--pm-card-alt)!important;}
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main .catalogo-tabla-adaptable tbody tr > td {background:transparent!important;}
+}
+
+/* 06.8. Paginadores, datos y paneles de detalle. */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.catalogo-paginacion,.ventas-paginacion,.inventarios-paginacion,.sc-paginacion,.adm-paginacion) > span,
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main nav[aria-label^="Paginación"] > span {
+    background:linear-gradient(140deg,#e5f1ff,#e4f5ed);
+    border-color:#c7dee6;color:#285577;border-radius:10px;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.catalogo-datos-nuevos,.ventas-datos,.inventarios-datos,.sc-datos,.adm-datos,#catalogoFichaDatos) {
+    background:linear-gradient(145deg,#f0f7ff,#e9f7ef);
+    border-color:#c6dfe6;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.catalogo-datos-nuevos,.ventas-datos,.inventarios-datos,.sc-datos,.adm-datos,#catalogoFichaDatos) dt {background:#e3f0fa;color:#214f70;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.catalogo-datos-nuevos,.ventas-datos,.inventarios-datos,.sc-datos,.adm-datos,#catalogoFichaDatos) dd {background:#f0f8f5;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.catalogo-nota,.panel-nota,.ventas-nota,.inventarios-nota,.clientes-nota,.sc-nota,.adm-nota) {
+    background:linear-gradient(125deg,#e3f0ff,#e0f5ec);
+    border-color:#c2dde4;color:#284e68;
+}
+
+/* 06.9. Diálogos: misma identidad, sin alterar posición, top layer ni foco. */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main dialog {
+    background:linear-gradient(150deg,#f6fbff,#e4f2fc 65%,#e1f5ea);
+    border-color:#b9d6e3;
+    box-shadow:0 28px 85px #102f5960;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main dialog::backdrop {background:#0f315b88;backdrop-filter:blur(5px);}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main dialog > :is(.catalogo-dialogo-cabecera,.ventas-dialogo-cabecera,.inventarios-dialogo-cabecera,.sc-dialogo-cabecera,.adm-dialogo-cabecera,header) {
+    background:linear-gradient(115deg,#e4f1ff,#d9f4e8);
+    border-bottom-color:#badce2;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main dialog > :is(.catalogo-dialogo-cabecera,.ventas-dialogo-cabecera,.inventarios-dialogo-cabecera,.sc-dialogo-cabecera,.adm-dialogo-cabecera,header) :is(h2,h3) {color:#133e68;}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main dialog :is(.catalogo-articulo-cuerpo,.catalogo-dialogo-interior) {
+    background:linear-gradient(145deg,#f3f8ff,#eaf7ef);
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main dialog :is(.catalogo-dialogo-acciones,.ventas-form-acciones,.inventarios-form-acciones,.sc-form-acciones,.adm-form-acciones) {
+    background:linear-gradient(110deg,#ecf5ff,#e1f4ea);
+    border-top-color:#c4dfe5;
+}
+
+/* 06.10. Accesibilidad, impresión y movimiento reducido. */
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(a,button,input,select,textarea,[tabindex]):focus-visible {
+    outline-color:#1b619e;
+}
+body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero) :is(a,button):focus-visible {outline-color:#fff;}
+@media(max-width:600px) {
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero) {border-radius:20px;}
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-seccion,.panel-indicadores,.catalogo-seccion,.ventas-vista,.inventarios-vista,.inventarios-resumen,.clientes-listado,.sc-panel,.adm-panel) {border-radius:18px;}
+}
+@media(prefers-reduced-motion:reduce) {
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main *,body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main *::before,body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main *::after {
+        animation:none!important;transition:none!important;scroll-behavior:auto!important;
+    }
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(button,a,.panel-indicador,.panel-area,.ventas-indicador,.inventarios-indicador,.adm-indicador):hover {transform:none!important;}
+}
+@media(forced-colors:active) {
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero),
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(.panel-seccion,.catalogo-seccion,.ventas-vista,.inventarios-vista,.clientes-listado,.sc-panel,.adm-panel,dialog) {border:1px solid CanvasText;}
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(a,button,input,select,textarea,[tabindex]):focus-visible {outline:3px solid Highlight;}
+}
+@media print {
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) {background:#fff;}
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(section,article,dialog,table,fieldset,td,th) {background:#fff!important;color:#000!important;box-shadow:none!important;text-shadow:none!important;}
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero) {color:#000!important;}
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main :is(h1,h2,h3,h4,p,span,strong) {text-shadow:none!important;}
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero) :is(h1,p) {color:#000!important;}
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)::before,
+    body.comercial-body:has(#contenidoComercial > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)) #contenidoComercial.comercial-main > :is(.panel-hero,.catalogo-hero,.ventas-hero,.inventarios-hero,.clientes-hero,.sc-hero,.adm-hero)::after {display:none;}
+}

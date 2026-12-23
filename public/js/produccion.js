@@ -16,6 +16,8 @@ const estadoNomina = {
   detalleProduccion: [],
   liquidaciones: [],
   guardando: false,
+  cargandoProduccion: false,
+  solicitudProduccion: 0,
   confirmando: false,
   liquidacionDetalleActual: null,
 };
@@ -89,10 +91,10 @@ const $modalColaborador       = document.getElementById("modalColaborador");
 const $modalPeriodo           = document.getElementById("modalPeriodo");
 const $modalKilos             = document.getElementById("modalKilos");
 const $modalTotal             = document.getElementById("modalTotal");
-const $modalDetalle           = document.getElementById("modalDetalle");
+const $modalDetalle           = document.getElementById("modalDetalleConfirmacion") || $modalConfirmar?.querySelector(".prod-summary-detail");
 const $btnConfirmarGuardar    = document.getElementById("btnConfirmarGuardar");
 
-const $modalDetalleLiq        = document.getElementById("modalDetalle");
+const $modalDetalleLiq        = document.querySelector(".prod-modal#modalDetalle");
 const $modalDetalleSubtitle   = document.getElementById("modalDetalleSubtitle");
 const $detColaborador         = document.getElementById("detColaborador");
 const $detPeriodo             = document.getElementById("detPeriodo");
@@ -117,7 +119,8 @@ const formatearMoneda = (valor) =>
   new Intl.NumberFormat("es-CO", {
     style: "currency",
     currency: "COP",
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(Number(valor) || 0);
 
 const formatearFecha = (iso) => {
@@ -144,6 +147,8 @@ const formatearPeriodo = (inicio, fin) => {
 };
 
 const redondear = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+const subtotalFila = (f) => Number((BigInt(Math.round(f.kilos * 100)) * BigInt(Math.round(f.tarifaKilo * 100)) + 50n) / 100n) / 100;
 
 const normalizar = (str) =>
   String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -180,7 +185,7 @@ function mostrarToast(mensaje, tipo = "info", duracion = 3500) {
 async function apiGet(url) {
   const res = await fetch(url, { credentials: "same-origin" });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.ok === false) throw new Error(data.msg || data.error || `Error ${res.status}`);
+  if (!res.ok || data.ok !== true) throw new Error(data.msg || data.mensaje || data.message || data.error || `Error ${res.status}`);
   return data;
 }
 
@@ -192,7 +197,7 @@ async function apiPost(url, body) {
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.ok === false) throw new Error(data.msg || data.error || `Error ${res.status}`);
+  if (!res.ok || data.ok !== true) throw new Error(data.msg || data.mensaje || data.message || data.error || `Error ${res.status}`);
   return data;
 }
 
@@ -272,7 +277,18 @@ async function inicializar() {
     if (borrador.periodoFin) $inpPeriodoFin.value = borrador.periodoFin;
     if (borrador.colaboradorId) {
       const c = estadoNomina.colaboradores.find((x) => x.contratoId === borrador.colaboradorId);
-      if (c) seleccionarColaborador(c.contratoId, false);
+      if (c) {
+        seleccionarColaborador(c.contratoId, false);
+        estadoNomina.periodoInicio = $inpPeriodoInicio.value;
+        estadoNomina.periodoFin = $inpPeriodoFin.value;
+        if (validarPeriodoSilencioso() && Array.isArray(borrador.detalle)) {
+          estadoNomina.detalleProduccion = borrador.detalle.flatMap(f => {
+            const m = estadoNomina.materiales.find(x => Number(x.materialId) === Number(f.materialId));
+            return m && Number.isFinite(Number(f.kilos)) && Number.isFinite(Number(f.tarifaKilo)) && Number(f.kilos) >= 0 && Number(f.tarifaKilo) >= 0 ? [{...m, kilos: redondear(f.kilos), tarifaKilo: redondear(f.tarifaKilo)}] : [];
+          });
+        }
+        if (!estadoNomina.detalleProduccion.length) await recargarProduccion();
+      }
     }
   }
 
@@ -298,8 +314,7 @@ function registrarEventos() {
 
   if ($btnRecargar) {
     $btnRecargar.addEventListener("click", async () => {
-      await recargarProduccion();
-      mostrarToast("Producción recargada", "info", 2000);
+      if (await recargarProduccion()) mostrarToast("Producción recargada", "info", 2000);
     });
   }
 
@@ -353,7 +368,7 @@ function aplicarAtajoPeriodo(tipo) {
 
   $inpPeriodoInicio.value = inicio;
   $inpPeriodoFin.value    = fin;
-  recargarProduccion().then(() => mostrarToast("Periodo aplicado", "success", 1800));
+  recargarProduccion().then(ok => { if (ok) mostrarToast("Periodo aplicado", "success", 1800); });
 }
 
 function validarPeriodoSilencioso() {
@@ -509,7 +524,6 @@ function seleccionarColaborador(contratoId, dispararRecarga = true) {
 
   if (dispararRecarga) {
     recargarProduccion();
-    guardarBorrador();
   }
 }
 
@@ -523,6 +537,14 @@ function manejarCambioColaborador() {
    ====================================================================== */
 
 async function recargarProduccion() {
+  if (estadoNomina.confirmando) return false;
+  const solicitud = ++estadoNomina.solicitudProduccion;
+  estadoNomina.cargandoProduccion = true;
+  if ($chkConfirmo) $chkConfirmo.checked = false;
+  estadoNomina.detalleProduccion = [];
+  renderizarTablaProduccion();
+  actualizarResumen();
+  actualizarBotonGenerar();
   estadoNomina.periodoInicio = $inpPeriodoInicio?.value;
   estadoNomina.periodoFin    = $inpPeriodoFin?.value;
 
@@ -531,13 +553,16 @@ async function recargarProduccion() {
     renderizarTablaProduccion();
     actualizarResumen();
     actualizarStepper();
+    estadoNomina.cargandoProduccion = false;
     actualizarBotonGenerar();
-    return;
+    return false;
   }
 
   try {
     const url = `/api/nomina/produccion/kilos?contratoId=${estadoNomina.colaboradorId}&desde=${estadoNomina.periodoInicio}&hasta=${estadoNomina.periodoFin}`;
-    const data = await apiGet(url);
+    const [data, catalogo] = await Promise.all([apiGet(url), apiGet("/api/nomina/produccion/materiales")]);
+    if (solicitud !== estadoNomina.solicitudProduccion) return false;
+    estadoNomina.materiales = catalogo.materiales || [];
     const kilosPorMaterial = data.kilosPorMaterial || {};
 
     estadoNomina.detalleProduccion = estadoNomina.materiales.map((mat) => ({
@@ -552,13 +577,21 @@ async function recargarProduccion() {
     actualizarStepper();
     actualizarBotonGenerar();
     guardarBorrador();
+    return true;
   } catch (e) {
+    if (solicitud !== estadoNomina.solicitudProduccion) return false;
     mostrarToast("Error al cargar producción: " + e.message, "error", 4500);
     estadoNomina.detalleProduccion = [];
     renderizarTablaProduccion();
     actualizarResumen();
     actualizarStepper();
     actualizarBotonGenerar();
+    return false;
+  } finally {
+    if (solicitud === estadoNomina.solicitudProduccion) {
+      estadoNomina.cargandoProduccion = false;
+      actualizarBotonGenerar();
+    }
   }
 }
 
@@ -585,7 +618,7 @@ function renderizarTablaProduccion() {
   }
 
   $tblProduccionBody.innerHTML = detalle.map((fila, indice) => {
-    const subtotal = redondear(fila.kilos * fila.tarifaKilo);
+    const subtotal = subtotalFila(fila);
     return `
       <tr>
         <td>
@@ -599,7 +632,7 @@ function renderizarTablaProduccion() {
                  style="width: 100px; text-align: right; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px;" />
         </td>
         <td class="text-end">
-          <input type="number" class="prod-precio-input" min="0" step="1" data-indice-precio="${indice}" value="${fila.tarifaKilo}" 
+          <input type="number" class="prod-precio-input" min="0" step="0.01" data-indice-precio="${indice}" value="${fila.tarifaKilo}" 
                  style="width: 100px; text-align: right; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px;" />
         </td>
         <td class="text-end prod-subtotal" data-subtotal="${indice}">${formatearMoneda(subtotal)}</td>
@@ -610,7 +643,7 @@ function renderizarTablaProduccion() {
   $tblProduccionBody.querySelectorAll(".prod-kilos-input").forEach((input) => {
     input.addEventListener("input", (e) => {
       const idx = Number(e.target.dataset.indiceKilos);
-      estadoNomina.detalleProduccion[idx].kilos = Math.max(0, parseFloat(e.target.value) || 0);
+      estadoNomina.detalleProduccion[idx].kilos = redondear(Math.max(0, parseFloat(e.target.value) || 0));
       recalcularFila(idx);
     });
   });
@@ -619,7 +652,7 @@ function renderizarTablaProduccion() {
   $tblProduccionBody.querySelectorAll(".prod-precio-input").forEach((input) => {
     input.addEventListener("input", (e) => {
       const idx = Number(e.target.dataset.indicePrecio);
-      estadoNomina.detalleProduccion[idx].tarifaKilo = Math.max(0, parseFloat(e.target.value) || 0);
+      estadoNomina.detalleProduccion[idx].tarifaKilo = redondear(Math.max(0, parseFloat(e.target.value) || 0));
       recalcularFila(idx);
     });
   });
@@ -630,7 +663,7 @@ function renderizarTablaProduccion() {
 function recalcularFila(idx) {
   const f = estadoNomina.detalleProduccion[idx];
   const celdaSub = $tblProduccionBody.querySelector(`[data-subtotal="${idx}"]`);
-  if (celdaSub) celdaSub.textContent = formatearMoneda(redondear(f.kilos * f.tarifaKilo));
+  if (celdaSub) celdaSub.textContent = formatearMoneda(subtotalFila(f));
   
   actualizarTotalesTabla();
   actualizarResumen();
@@ -651,7 +684,7 @@ function actualizarTotalesTabla() {
 function actualizarResumen() {
   const detalle = estadoNomina.detalleProduccion;
   const totalKilos = redondear(detalle.reduce((s, f) => s + f.kilos, 0));
-  const totalPagar = redondear(detalle.reduce((s, f) => s + f.kilos * f.tarifaKilo, 0));
+  const totalPagar = redondear(detalle.reduce((s, f) => s + subtotalFila(f), 0));
   const materialesLiquidados = detalle.filter((f) => f.kilos > 0).length;
 
   const c = estadoNomina.colaboradores.find((x) => x.contratoId === estadoNomina.colaboradorId);
@@ -717,7 +750,7 @@ function actualizarBotonGenerar() {
   const tieneProduccion  = estadoNomina.detalleProduccion.some((f) => f.kilos > 0);
   const confirmado       = $chkConfirmo?.checked;
 
-  const habilitado = tieneColaborador && tienePeriodo && tieneProduccion && confirmado && !estadoNomina.guardando;
+  const habilitado = tieneColaborador && tienePeriodo && tieneProduccion && confirmado && !estadoNomina.guardando && !estadoNomina.confirmando && !estadoNomina.cargandoProduccion;
   $btnGenerar.disabled = !habilitado;
 
   if (habilitado) $btnGenerar.classList.add("prod-btn--ready");
@@ -729,6 +762,7 @@ function actualizarBotonGenerar() {
    ====================================================================== */
 
 function abrirModalConfirmar() {
+  if (estadoNomina.cargandoProduccion || estadoNomina.confirmando || !$chkConfirmo?.checked) return;
   if (!estadoNomina.colaboradorId) return mostrarToast("Selecciona un colaborador.", "error");
   if (!validarPeriodoConToast()) return;
 
@@ -737,7 +771,7 @@ function abrirModalConfirmar() {
 
   const c = estadoNomina.colaboradores.find((x) => x.contratoId === estadoNomina.colaboradorId);
   const totalKilos = redondear(detalle.reduce((s, f) => s + f.kilos, 0));
-  const totalPagar = redondear(detalle.reduce((s, f) => s + f.kilos * f.tarifaKilo, 0));
+  const totalPagar = redondear(detalle.reduce((s, f) => s + subtotalFila(f), 0));
 
   if ($modalColaborador) $modalColaborador.textContent = c?.nombre || "—";
   if ($modalPeriodo) $modalPeriodo.textContent = formatearPeriodo(estadoNomina.periodoInicio, estadoNomina.periodoFin);
@@ -755,7 +789,7 @@ function abrirModalConfirmar() {
               <td>${f.nombreMaterial}</td>
               <td class="text-end">${f.kilos}</td>
               <td class="text-end">${formatearMoneda(f.tarifaKilo)}</td>
-              <td class="text-end">${formatearMoneda(f.kilos * f.tarifaKilo)}</td>
+              <td class="text-end">${formatearMoneda(subtotalFila(f))}</td>
             </tr>
           `).join("")}
         </tbody>
@@ -765,8 +799,9 @@ function abrirModalConfirmar() {
 }
 
 async function confirmarYGuardar() {
-  if (estadoNomina.confirmando) return;
+  if (estadoNomina.confirmando || estadoNomina.cargandoProduccion || !$chkConfirmo?.checked || !estadoNomina.colaboradorId || !validarPeriodoConToast() || !estadoNomina.detalleProduccion.some(f => f.kilos > 0)) return;
   estadoNomina.confirmando = true;
+  actualizarBotonGenerar();
   
   if ($btnConfirmarGuardar) {
     $btnConfirmarGuardar.disabled = true;
@@ -775,7 +810,7 @@ async function confirmarYGuardar() {
 
   const detalle = estadoNomina.detalleProduccion.filter((f) => f.kilos > 0);
   const totalKilos = redondear(detalle.reduce((s, f) => s + f.kilos, 0));
-  const totalPagar = redondear(detalle.reduce((s, f) => s + f.kilos * f.tarifaKilo, 0));
+  const totalPagar = redondear(detalle.reduce((s, f) => s + subtotalFila(f), 0));
 
   const payload = {
     contratoId: estadoNomina.colaboradorId,
@@ -788,7 +823,7 @@ async function confirmarYGuardar() {
       material: f.nombreMaterial,
       kilos: f.kilos,
       tarifaKilo: f.tarifaKilo,
-      subtotal: redondear(f.kilos * f.tarifaKilo),
+      subtotal: subtotalFila(f),
     })),
   };
 
@@ -798,11 +833,13 @@ async function confirmarYGuardar() {
     await cargarHistorialDesdeBackend();
     actualizarStepper();
     limpiarBorrador();
+    if ($chkConfirmo) $chkConfirmo.checked = false;
     mostrarToast(`Liquidación guardada · ID #${data.liquidacionId} · ${formatearMoneda(totalPagar)}`, "success", 4500);
   } catch (e) {
     mostrarToast("Error al guardar: " + e.message, "error", 5000);
   } finally {
     estadoNomina.confirmando = false;
+    actualizarBotonGenerar();
     if ($btnConfirmarGuardar) {
       $btnConfirmarGuardar.disabled = false;
       $btnConfirmarGuardar.innerHTML = '<i class="fas fa-check"></i> Sí, guardar liquidación';
@@ -830,7 +867,8 @@ if ($btnAgregarMaterialManual) {
 if ($btnConfirmarMaterial) {
   $btnConfirmarMaterial.addEventListener("click", () => {
     const materialId = Number($selMaterialManual.value);
-    const kilos = Number($inpKilosManual.value);
+    const kilos = redondear(Number($inpKilosManual.value));
+    if (estadoNomina.cargandoProduccion || estadoNomina.confirmando || !estadoNomina.colaboradorId) return;
 
     if (!materialId) return mostrarToast("Selecciona un material", "error");
     if (isNaN(kilos) || kilos <= 0) return mostrarToast("Ingresa una cantidad de kilos válida", "error");
@@ -838,8 +876,9 @@ if ($btnConfirmarMaterial) {
     const indexExistente = estadoNomina.detalleProduccion.findIndex(m => m.materialId === materialId);
     const materialInfo = estadoNomina.materiales.find(m => m.materialId === materialId);
 
+    if (!materialInfo) return mostrarToast("Material no disponible", "error");
     if (indexExistente !== -1) {
-      estadoNomina.detalleProduccion[indexExistente].kilos += kilos;
+      estadoNomina.detalleProduccion[indexExistente].kilos = redondear(estadoNomina.detalleProduccion[indexExistente].kilos + kilos);
     } else {
       estadoNomina.detalleProduccion.push({
         materialId: materialInfo.materialId,
@@ -1088,6 +1127,9 @@ function imprimirDetalle() {
    ====================================================================== */
 
 function limpiarFormulario() {
+  if (estadoNomina.confirmando) return;
+  ++estadoNomina.solicitudProduccion;
+  estadoNomina.cargandoProduccion = false;
   estadoNomina.colaboradorId = null;
   estadoNomina.detalleProduccion = [];
 

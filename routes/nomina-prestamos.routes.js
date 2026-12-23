@@ -8,6 +8,13 @@ const path = require('path');
 
 const router = express.Router();
 
+function fechaPrestamoValida(fecha) {
+    if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha < '1000-01-01') return false;
+    const d = new Date(fecha + 'T00:00:00Z');
+    return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === fecha;
+}
+
+
 // Proteger únicamente las rutas de este módulo.
 router.use('/nomina/prestamos', (req, res, next) => {
     if (!req.session || !req.session.usuarioID) {
@@ -212,7 +219,8 @@ router.get('/nomina/prestamos/indicadores', async (req, res) => {
                       AND tipo_movimiento IN (
                           'PAGO_CUOTA',
                           'ABONO_EXTRAORDINARIO',
-                          'CANCELACION_ANTICIPADA'
+                          'CANCELACION_ANTICIPADA',
+                          'DESCUENTO_NOMINA'
                       )
                 `, [
                     prestamo.id,
@@ -411,7 +419,8 @@ for (let i = 5; i >= 0; i--) {
                             WHEN m.tipo_movimiento IN (
                                 'PAGO_CUOTA',
                                 'ABONO_EXTRAORDINARIO',
-                                'CANCELACION_ANTICIPADA'
+                                'CANCELACION_ANTICIPADA',
+                                'DESCUENTO_NOMINA'
                             )
                             THEN m.valor
                             ELSE 0
@@ -1180,7 +1189,7 @@ router.post('/nomina/prestamos/:id/pagar-cuota', async (req, res) => {
             });
         }
 
-        if (!fecha_pago) {
+        if (!fechaPrestamoValida(fecha_pago)) {
             return res.status(400).json({
                 ok: false,
                 error: 'Debe indicar la fecha del pago.'
@@ -1660,7 +1669,7 @@ router.post(
             }
 
 
-            if (!fecha_abono) {
+            if (!fechaPrestamoValida(fecha_abono)) {
 
                 return res.status(400).json({
                     ok: false,
@@ -2304,7 +2313,7 @@ router.post(
             }
 
 
-            if (!fecha_aplazamiento) {
+            if (!fechaPrestamoValida(fecha_aplazamiento)) {
                 return res.status(400).json({
                     ok: false,
                     error:
@@ -2314,7 +2323,7 @@ router.post(
 
             if (
     opcion_aplazamiento === 'REPROGRAMAR' &&
-    !fecha_reprogramada
+    !fechaPrestamoValida(fecha_reprogramada)
 ) {
     return res.status(400).json({
         ok: false,
@@ -3280,7 +3289,7 @@ router.post(
                VALIDAR FECHA
                ================================================= */
 
-            if (!fecha_cancelacion) {
+            if (!fechaPrestamoValida(fecha_cancelacion)) {
 
                 return res.status(400).json({
                     ok: false,
@@ -4005,7 +4014,7 @@ router.post('/nomina/prestamos', async (req, res) => {
             });
         }
 
-        if (!fecha_prestamo) {
+        if (!fechaPrestamoValida(fecha_prestamo)) {
             return res.status(400).json({
                 ok: false,
                 error: 'Debe indicar la fecha del préstamo.'
@@ -4040,7 +4049,7 @@ router.post('/nomina/prestamos', async (req, res) => {
             });
         }
 
-        if (!fecha_primera_cuota) {
+        if (!fechaPrestamoValida(fecha_primera_cuota)) {
             return res.status(400).json({
                 ok: false,
                 error: 'Debe indicar la fecha de la primera cuota.'
@@ -4926,7 +4935,7 @@ router.post(
                VALIDAR FECHA
                ==================================================== */
 
-            if (!fecha_descuento) {
+            if (!fechaPrestamoValida(fecha_descuento)) {
 
                 return res.status(400).json({
                     ok: false,
@@ -5680,102 +5689,4 @@ router.get(
     }
 );
 
-/* ============================================================
-   HISTORIAL DE DESCUENTOS DE PRÉSTAMOS POR EMPLEADO
-   ============================================================ */
-
-router.get(
-    '/nomina/prestamos/empleado/:empleadoId/historial-descuentos',
-    async (req, res) => {
-
-        const db = req.app.get('db');
-
-        let connection = null;
-
-        try {
-
-            const empleadoId =
-                Number(req.params.empleadoId);
-
-
-            if (
-                !Number.isInteger(empleadoId) ||
-                empleadoId <= 0
-            ) {
-
-                return res.status(400).json({
-                    ok: false,
-                    error: 'El empleado indicado no es válido.'
-                });
-
-            }
-
-
-            connection =
-                await db.getConnection();
-
-
-            const [historial] =
-                await connection.query(
-                    `
-                    SELECT
-                        id,
-                        empleado_id,
-                        fecha_descuento,
-                        tipo_periodo,
-                        saldo_inicial,
-                        valor_descuento,
-                        saldo_final,
-                        observacion,
-                        usuario_id,
-                        fecha_registro
-                    FROM nomina_descuentos_prestamos
-                    WHERE empleado_id = ?
-                    ORDER BY
-                        fecha_descuento DESC,
-                        id DESC
-                    `,
-                    [empleadoId]
-                );
-
-
-            return res.json({
-
-                ok: true,
-
-                historial
-
-            });
-
-
-        } catch (error) {
-
-            console.error(
-                '❌ Error consultando historial de descuentos:',
-                error
-            );
-
-
-            return res.status(500).json({
-
-                ok: false,
-
-                error:
-                    'No fue posible consultar el historial de descuentos.'
-
-            });
-
-
-        } finally {
-
-            if (connection) {
-
-                connection.release();
-
-            }
-
-        }
-
-    }
-);
 module.exports = router;

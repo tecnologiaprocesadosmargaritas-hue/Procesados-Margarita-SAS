@@ -1,4 +1,3 @@
-
 /* ==========================================
    LIQUIDACIÓN DE NÓMINA
 ========================================== */
@@ -1948,3 +1947,124 @@
 
 
 
+
+/* Respetar la visibilidad controlada por JavaScript. */
+.contenido-nomina [hidden] {
+    display: none !important;
+}
+
+/* ==========================================
+   AJUSTES RESPONSIVE COMPLEMENTARIOS
+========================================== */
+@media screen {
+    .contenido-nomina,
+    .contenido-nomina .indicador-nomina,
+    .contenido-nomina .paso,
+    .contenido-nomina .panel-liquidacion,
+    .contenido-nomina .panel-resumen,
+    .contenido-nomina .campo-nomina input,
+    .contenido-nomina .campo-nomina select,
+    .contenido-nomina .tramo-etapa input,
+    .contenido-nomina .tramo-etapa select,
+    .contenido-nomina .resultado-colaborador,
+    .contenido-nomina .btn-generar-liquidacion {
+        box-sizing: border-box;
+    }
+    .contenido-nomina .resumen-nomina,
+    .contenido-nomina .pasos-liquidacion,
+    .contenido-nomina .layout-liquidacion,
+    .contenido-nomina .columna-liquidacion,
+    .contenido-nomina .panel-resumen,
+    .contenido-nomina .formulario-grid > *,
+    .contenido-nomina .datos-laborales-grid > *,
+    .contenido-nomina .etapas-resumen > *,
+    .contenido-nomina .tramo-etapa > *,
+    .contenido-nomina .indicador-nomina > *,
+    .contenido-nomina .paso > *,
+    .contenido-nomina .panel-titulo > * {
+        min-width: 0;
+    }
+    .contenido-nomina .campo-nomina input,
+    .contenido-nomina .campo-nomina select,
+    .contenido-nomina .tramo-etapa input,
+    .contenido-nomina .tramo-etapa select {
+        min-width: 0;
+        max-width: 100%;
+    }
+    .contenido-nomina .resumen-nomina { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .contenido-nomina .pasos-liquidacion { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .contenido-nomina .datos-laborales-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .contenido-nomina .etapas-resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .contenido-nomina .tramo-etapa { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+    .contenido-nomina .paso > span { flex-shrink: 0; min-width: 34px; }
+    .contenido-nomina .avatar-colaborador { flex-shrink: 0; }
+    .contenido-nomina .botones-periodo { flex-wrap: wrap; }
+    .contenido-nomina .botones-periodo button { flex: 1 1 90px; min-width: 0; }
+    .contenido-nomina .colaborador-seleccionado,
+    .contenido-nomina .detalle-fila,
+    .contenido-nomina .total-dias-etapa,
+    .contenido-nomina .resumen-concepto,
+    .contenido-nomina .resumen-neto { flex-wrap: wrap; gap: 8px; }
+    .contenido-nomina .resumen-concepto strong,
+    .contenido-nomina .resumen-neto strong { white-space: normal; text-align: right; }
+    .contenido-nomina .indicador-nomina,
+    .contenido-nomina .paso,
+    .contenido-nomina .panel-titulo,
+    .contenido-nomina .datos-colaborador,
+    .contenido-nomina .datos-laborales-grid,
+    .contenido-nomina .etapa-info,
+    .contenido-nomina .detalle-fila,
+    .contenido-nomina .resumen-encabezado,
+    .contenido-nomina .resumen-concepto,
+    .contenido-nomina .resumen-neto,
+    .contenido-nomina .resultado-colaborador { overflow-wrap: anywhere; }
+    .contenido-nomina .resultados-colaboradores { max-width: 100%; overscroll-behavior: contain; }
+}
+@media screen and (min-width: 1201px) and (max-width: 1400px) {
+    .contenido-nomina .layout-liquidacion { grid-template-columns: minmax(0, 1fr); }
+    .contenido-nomina .panel-resumen { position: static; }
+}
+@media screen and (max-width: 1200px) {
+    .contenido-nomina .layout-liquidacion { grid-template-columns: minmax(0, 1fr); }
+}
+@media screen and (min-width: 993px) and (max-width: 1200px) {
+    .contenido-nomina .pasos-liquidacion { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 768px) {
+    .contenido-nomina { padding: 18px 16px; }
+    .contenido-nomina .pasos-liquidacion { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .contenido-nomina .tramo-etapa { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .contenido-nomina .resumen-nomina { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 650px) {
+    .contenido-nomina .resumen-nomina,
+    .contenido-nomina .formulario-grid,
+    .contenido-nomina .datos-laborales-grid,
+    .contenido-nomina .etapas-resumen { grid-template-columns: minmax(0, 1fr); }
+}
+@media screen and (max-width: 480px) {
+    .contenido-nomina { padding: 14px 12px; }
+    .contenido-nomina .encabezado-nomina,
+    .contenido-nomina .panel-liquidacion { padding: 14px; }
+    .contenido-nomina .encabezado-nomina h1 { font-size: 21px; }
+    .contenido-nomina .tramo-etapa { grid-template-columns: minmax(0, 1fr); }
+    .contenido-nomina .btn-eliminar-tramo { justify-self: end; }
+    .contenido-nomina .resumen-encabezado strong { font-size: clamp(21px, 6vw, 27px); }
+}
+@media screen and (max-width: 360px) {
+    .contenido-nomina .pasos-liquidacion { grid-template-columns: minmax(0, 1fr); }
+}
+@media screen and (pointer: coarse) {
+    .contenido-nomina .campo-nomina input,
+    .contenido-nomina .campo-nomina select,
+    .contenido-nomina .tramo-etapa input,
+    .contenido-nomina .tramo-etapa select { font-size: 16px; min-height: 44px; }
+    .contenido-nomina .botones-periodo button,
+    .contenido-nomina .btn-cambiar,
+    .contenido-nomina .btn-agregar-tramo,
+    .contenido-nomina .btn-generar-liquidacion { min-height: 44px; }
+    .contenido-nomina .btn-eliminar-tramo { width: 44px; height: 44px; }
+}
+@media screen and (max-height: 500px) {
+    .contenido-nomina .resultados-colaboradores { max-height: 35vh; }
+}

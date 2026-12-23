@@ -791,3 +791,52 @@
     max-width: 100%;
     overflow-wrap: anywhere;
 }
+/* ============================================================
+   20. AJUSTES RESPONSIVE COMPLEMENTARIOS
+   ============================================================ */
+@media screen {
+    .gastos-dashboard .cabecera-gastos > *,
+    .gastos-dashboard .card-header-gastos > *,
+    .gastos-dashboard .card-body-gastos .row > *,
+    .gastos-dashboard .filtros-historial > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+    .gastos-dashboard .icono-cabecera-gastos { flex-shrink: 0; }
+    .gastos-dashboard .cabecera-gastos > .d-flex,
+    .gastos-dashboard .card-header-gastos,
+    .gastos-dashboard .filtros-historial,
+    .gastos-dashboard .total-dia-container { flex-wrap: wrap; }
+    .gastos-dashboard .table-responsive-gastos { width: 100%; min-width: 0; }
+    .gastos-dashboard .total-dia-container span,
+    .gastos-dashboard .excel-drop-zone { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    .gastos-dashboard .btn-header-action,
+    .gastos-dashboard .btn-volver,
+    .gastos-dashboard .btn-gastos-primary { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+}
+/* Alinear con el punto de corte del sidebar de los demás módulos. */
+@media screen and (min-width: 993px) and (max-width: 1200px) {
+    .gastos-dashboard { margin-left: 280px; padding-left: 20px; padding-right: 20px; }
+}
+@media screen and (max-width: 768px) {
+    .gastos-dashboard .filtros-historial > * { max-width: 100%; }
+    .gastos-dashboard .filtros-historial input[type="date"] { min-height: 44px; }
+}
+@media screen and (max-width: 480px) {
+    .gastos-dashboard .filtros-historial input[type="date"] { font-size: 16px; }
+    .gastos-dashboard .card-header-gastos .btn-header-action { width: 100%; }
+}
+@media screen and (max-width: 360px) {
+    .gastos-dashboard { padding-left: 10px; padding-right: 10px; }
+    .gastos-dashboard .card-body-gastos,
+    .gastos-dashboard .card-header-gastos { padding: 12px; }
+    .gastos-dashboard .cabecera-gastos .titulo-seccion { gap: 9px; }
+    .gastos-dashboard .cabecera-gastos h1 { font-size: 1.35rem; }
+}
+@media screen and (pointer: coarse) {
+    .gastos-dashboard .btn-eliminar-gasto { min-width: 44px; min-height: 44px; }
+    .gastos-dashboard .btn-header-action,
+    .gastos-dashboard .btn-volver,
+    .gastos-dashboard .btn-gastos-primary { min-height: 44px; }
+    .gastos-dashboard .excel-drop-zone:hover { transform: none; }
+}

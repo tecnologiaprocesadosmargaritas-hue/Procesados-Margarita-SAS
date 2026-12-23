@@ -1,0 +1,1195 @@
+/* ==========================================================================
+   PROCESADOS MARGARITA S.A.S. | Gestión Comercial — Administración
+   Hoja exclusiva del módulo. Cargar después de comercial-base.css.
+   Compatible con administracion.html y administracion.js.
+   ========================================================================== */
+
+body[data-pagina="comercial-administracion"] #contenidoComercial {
+    --adm-navy: #102c65;
+    --adm-blue: #174eb5;
+    --adm-teal: #08738a;
+    --adm-green: #087347;
+    --adm-green-dark: #07513c;
+    --adm-ink: #172e42;
+    --adm-muted: #506575;
+    --adm-line: #d0dee6;
+    --adm-control: #92a8b6;
+    --adm-gap: clamp(12px,1.5vw,20px);
+    --adm-soft: #f3f7f9;
+    --adm-blue-soft: #edf4ff;
+    --adm-green-soft: #e5f4eb;
+    --adm-amber: #80520d;
+    --adm-amber-soft: #fff5df;
+    --adm-red: #922d35;
+    --adm-red-soft: #fff0ef;
+    --adm-focus: #155eef;
+    --adm-radius: 18px;
+    --adm-shadow: 0 8px 26px rgb(16 44 101 / 9%);
+    --adm-gradient: linear-gradient(120deg,#102c65,#17487d 40%,#08738a 74%,#087347);
+    --adm-ease: 150ms ease;
+    min-width: 0;
+    color: var(--adm-ink);
+}
+#contenidoComercial :is(.adm-hero,.adm-navegacion,.adm-panel,.adm-dialogo),
+#contenidoComercial :is(.adm-hero,.adm-navegacion,.adm-panel,.adm-dialogo) *,
+#contenidoComercial :is(.adm-hero,.adm-navegacion,.adm-panel,.adm-dialogo) *::before,
+#contenidoComercial :is(.adm-hero,.adm-navegacion,.adm-panel,.adm-dialogo) *::after {
+    box-sizing: border-box;
+}
+body[data-pagina="comercial-administracion"] #contenidoComercial [hidden],
+#contenidoComercial dialog.adm-dialogo:not([open]) {
+    display: none !important;
+}
+#contenidoComercial :is(.adm-hero,.adm-navegacion,.adm-panel,.adm-dialogo) :is(a,button,input,select,textarea,[tabindex]):focus-visible,
+#contenidoComercial .adm-panel:focus-visible {
+    outline: 3px solid var(--adm-focus);
+    outline-offset: 3px;
+}
+#contenidoComercial .adm-hero #admActualizar:focus-visible {
+    outline-color: #fff;
+}
+#contenidoComercial :is(.adm-panel,.adm-dialogo) .adm-tabla[tabindex]:focus-visible {
+    outline-offset: -3px;
+}
+
+/* 01. Encabezado y navegación */
+#contenidoComercial > section.adm-hero {
+    display: block;
+    margin: 0 0 18px;
+    min-width: 0;
+    padding: clamp(18px,3vw,34px);
+    border: 1px solid #1b5275;
+    border-radius: 22px;
+    background: radial-gradient(ellipse at 94% 4%,#79e4c43d,transparent 50%),var(--adm-gradient);
+    color: #fff;
+    box-shadow: var(--adm-shadow);
+}
+#contenidoComercial :is(.adm-hero-cabecera,.adm-panel-cabecera,.adm-dialogo-cabecera) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    min-width: 0;
+}
+#contenidoComercial :is(.adm-hero-cabecera,.adm-panel-cabecera,.adm-dialogo-cabecera) > div {
+    flex: 1 1 230px;
+    min-width: 0;
+}
+#contenidoComercial #admTitulo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 8px;
+    color: #fff;
+    text-shadow: none;
+    letter-spacing: -.035em;
+    font-size: clamp(26px,2.7vw,38px);
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+}
+#admTitulo i { flex: 0 0 auto; font-size: .82em; }
+#contenidoComercial .adm-hero-cabecera p {
+    margin: 0;
+    max-width: 78ch;
+    color: #edf7ff;
+    line-height: 1.55;
+}
+#contenidoComercial #admFechaConsulta {
+    margin: 16px 0 0;
+    color: #e1f1ff;
+    font-size: .86rem;
+    font-variant-numeric: tabular-nums;
+}
+#contenidoComercial .adm-navegacion {
+    display: block;
+    min-width: 0;
+    margin: 0 0 16px;
+    padding: 7px;
+    border: 1px solid var(--adm-line);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: var(--adm-shadow);
+}
+#contenidoComercial #admPestanas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr));
+    gap: 6px;
+    min-width: 0;
+}
+#contenidoComercial #admPestanas button {
+    display: flex;
+    min-height: 52px;
+    padding: 10px;
+    background: #f4f8fa;
+    color: #284960;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: .88rem;
+    font-weight: 700;
+}
+#contenidoComercial #admPestanas button[aria-selected="true"] {
+    background: linear-gradient(115deg,#102c65,#08738a);
+    color: #fff;
+    border-color: #17536c;
+    box-shadow: 0 4px 12px #102c6526;
+}
+#contenidoComercial #admPestanas button:not(:disabled):not([aria-selected="true"]):hover {
+    background: #e5f4eb;
+    color: var(--adm-green-dark);
+    border-color: #a1c7b6;
+}
+#contenidoComercial #admPestanas button:disabled {
+    background: #e3ebef;
+    color: #536773;
+    border-color: #c9d5dd;
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: 1;
+}
+
+/* 02. Paneles, tarjetas e indicadores */
+#contenidoComercial > section.adm-panel {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0 0 18px;
+    padding: clamp(14px,2.5vw,26px);
+    border: 1px solid var(--adm-line);
+    border-top: 3px solid var(--adm-teal);
+    border-radius: var(--adm-radius);
+    background: linear-gradient(150deg,#fff,#f7fafb);
+    color: var(--adm-ink);
+    box-shadow: var(--adm-shadow);
+}
+#contenidoComercial .adm-panel-cabecera { margin: 0 0 16px; }
+#contenidoComercial :is(.adm-panel,.adm-dialogo) :is(h2,h3) {
+    color: var(--adm-navy);
+    line-height: 1.3;
+    letter-spacing: -.025em;
+    text-shadow: none;
+    overflow-wrap: anywhere;
+}
+#contenidoComercial :is(.adm-panel,.adm-dialogo) h2 {
+    font-size: clamp(21px,2.5vw,29px);
+    margin: 0 0 6px;
+}
+#contenidoComercial :is(.adm-panel,.adm-dialogo) h3 {
+    margin: 0 0 12px;
+    font-size: clamp(17px,1.8vw,20px);
+}
+#contenidoComercial :is(.adm-panel,.adm-dialogo) :is(h2,h3)::after {
+    content: none;
+}
+#contenidoComercial :is(.adm-panel-cabecera,.adm-dialogo-cabecera) p {
+    margin: 0;
+    color: var(--adm-muted);
+    line-height: 1.5;
+    font-size: .91rem;
+    overflow-wrap: anywhere;
+}
+#contenidoComercial .adm-indicadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,185px),1fr));
+    align-items: stretch;
+    gap: 12px;
+    margin: 0 0 22px;
+}
+#contenidoComercial .adm-indicador {
+    --adm-card-color: var(--adm-teal);
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-rows: 1fr auto;
+    align-items: start;
+    min-width: 0;
+    gap: 10px;
+    margin: 0;
+    padding: 15px;
+    border: 1px solid var(--adm-line);
+    border-top: 3px solid var(--adm-card-color);
+    border-radius: 14px;
+    background: linear-gradient(145deg,#fff,#f0f7f6);
+    box-shadow: 0 3px 10px #102c6509;
+}
+#contenidoComercial .adm-indicador:nth-child(3n+1) { --adm-card-color: var(--adm-blue); }
+#contenidoComercial .adm-indicador:nth-child(3n+2) { --adm-card-color: var(--adm-green); }
+#contenidoComercial .adm-indicador:has(:is(#admIndicadorCondicionesPendientes,#admIndicadorBloqueosVencidos)) {
+    --adm-card-color: #a16a11;
+    background: linear-gradient(145deg,#fff,#fff7e9);
+}
+#contenidoComercial .adm-indicador > i {
+    grid-area: 1 / 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    background: #fff;
+    color: var(--adm-card-color);
+    border: 1px solid var(--adm-line);
+    border-radius: 10px;
+    font-size: 17px;
+}
+#contenidoComercial .adm-indicador > span {
+    grid-area: 1 / 1;
+    color: #435c6d;
+    font-size: .85rem;
+    font-weight: 700;
+    line-height: 1.38;
+    overflow-wrap: anywhere;
+}
+#contenidoComercial .adm-indicador > strong {
+    grid-column: 1/-1;
+    min-width: 0;
+    color: var(--adm-navy);
+    font-size: clamp(25px,3vw,35px);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+#contenidoComercial .adm-resumen-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+    align-items: start;
+}
+#contenidoComercial :is(.adm-panel,.adm-dialogo) .adm-ficha {
+    min-width: 0;
+    margin: 0 0 14px;
+    padding: clamp(12px,2vw,20px);
+    border: 1px solid var(--adm-line);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--adm-ink);
+    box-shadow: 0 3px 12px #102c6507;
+}
+#contenidoComercial .adm-resumen-grid > .adm-ficha { margin: 0; }
+#contenidoComercial .adm-resumen-grid > .adm-ficha:first-child {
+    grid-column: 1/-1;
+}
+
+/* 03. Mensajes y estados del backend */
+#contenidoComercial :is(.adm-panel,.adm-dialogo,.adm-hero) :is(.adm-mensaje,.adm-nota,.adm-total) {
+    min-width: 0;
+    max-width: 100%;
+    margin: 12px 0;
+    padding: 11px 13px;
+    border: 1px solid #c4d9e9;
+    border-left: 4px solid var(--adm-teal);
+    border-radius: 9px;
+    background: var(--adm-blue-soft);
+    color: #244963;
+    font-size: .88rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+#contenidoComercial .adm-nota { font-weight: 400; }
+#contenidoComercial :is(.adm-panel,.adm-dialogo) .adm-total {
+    border-color: #bedbcb;
+    border-left-color: var(--adm-green);
+    background: var(--adm-green-soft);
+    color: var(--adm-green-dark);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+#contenidoComercial :is(.adm-mensaje,.adm-total,.adm-dialogo-cabecera p):empty {
+    display: none;
+}
+#contenidoComercial .adm-mensaje[data-tipo="exito"] {
+    background: var(--adm-green-soft);
+    color: #165136;
+    border-color: #a8d1b8;
+    border-left-color: var(--adm-green);
+}
+#contenidoComercial .adm-mensaje[data-tipo="advertencia"] {
+    background: var(--adm-amber-soft);
+    color: var(--adm-amber);
+    border-color: #e7cd91;
+    border-left-color: #a16a11;
+}
+#contenidoComercial .adm-mensaje[data-tipo="error"] {
+    background: var(--adm-red-soft);
+    color: var(--adm-red);
+    border-color: #e9b9ba;
+    border-left-color: var(--adm-red);
+}
+#contenidoComercial .adm-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    padding: 4px 9px;
+    border: 1px solid #c8d7df;
+    border-radius: 999px;
+    background: #edf2f5;
+    color: #354e60;
+    font-size: .76rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+#contenidoComercial .adm-badge--neutral { background: #edf2f5; color: #354e60; }
+#contenidoComercial .adm-badge--exito { background: #e2f3e9; color: #145236; border-color: #a8d1b8; }
+#contenidoComercial .adm-badge--pendiente { background: #fff3d9; color: #794d0c; border-color: #e9ce91; }
+#contenidoComercial .adm-badge--error { background: #fce9e8; color: #922d35; border-color: #e8b6ba; }
+#contenidoComercial .adm-badge--cerrado { background: #e6eaf2; color: #44516c; border-color: #c1cad9; }
+#contenidoComercial :is(.adm-panel,.adm-dialogo) [aria-busy="true"] { cursor: progress; }
+
+/* 04. Botones, filtros y formularios */
+#contenidoComercial :is(.adm-hero,.adm-navegacion,.adm-panel,.adm-dialogo) button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 15px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: linear-gradient(115deg,#07513c,#087347);
+    color: #fff;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: box-shadow var(--adm-ease),background var(--adm-ease);
+}
+#contenidoComercial :is(.adm-hero,.adm-panel,.adm-dialogo,.adm-navegacion) button i { flex: 0 0 auto; }
+#contenidoComercial :is(.adm-panel,.adm-dialogo) button.adm-secundario,
+#contenidoComercial .adm-paginacion button {
+    background: #fff;
+    color: var(--adm-navy);
+    border-color: var(--adm-control);
+}
+#contenidoComercial #admActualizar {
+    background: #fff;
+    color: var(--adm-navy);
+    border-color: #ffffffa8;
+}
+#contenidoComercial :is(.adm-panel,.adm-dialogo) button.adm-peligro {
+    background: #a13842;
+    color: #fff;
+    border-color: #8f2932;
+}
+#contenidoComercial :is(.adm-panel,.adm-dialogo) button.adm-detalle-boton {
+    min-height: 44px;
+    padding: 8px 12px;
+    background: var(--adm-blue-soft);
+    border-color: #9bb9d6;
+    color: #15447a;
+}
+#contenidoComercial :is(.adm-hero,.adm-panel,.adm-dialogo) button:not(:disabled):hover {
+    box-shadow: 0 4px 12px #102c6528;
+    filter: brightness(.96);
+    transform: none;
+}
+#contenidoComercial :is(.adm-hero,.adm-panel,.adm-dialogo,.adm-navegacion) button:disabled {
+    background: #e3ebef;
+    color: #536773;
+    border-color: #c9d5dd;
+    cursor: not-allowed;
+    box-shadow: none;
+    filter: none;
+    opacity: 1;
+}
+#contenidoComercial #admPestanas button[aria-selected="true"]:disabled {
+    background: #38566d;
+    color: #fff;
+}
+#contenidoComercial :is(.adm-panel,.adm-dialogo) form {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
+#contenidoComercial :is(.adm-filtros,.adm-formulario) fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr));
+    align-items: end;
+    gap: 12px 16px;
+    width: 100%;
+    min-width: 0;
+    min-inline-size: 0;
+    margin: 12px 0 16px;
+    padding: clamp(12px,2vw,18px);
+    border: 1px solid var(--adm-line);
+    border-radius: 12px;
+    background: linear-gradient(145deg,#fff,#f0f7f6);
+    color: var(--adm-ink);
+}
+#contenidoComercial .adm-formulario fieldset {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-items: start;
+    background: #f7fafb;
+}
+#contenidoComercial :is(.adm-filtros,.adm-formulario) legend {
+    max-width: 100%;
+    padding: 0 8px;
+    color: var(--adm-green-dark);
+    font-size: .9rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+#contenidoComercial .adm-campo {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    align-self: stretch;
+    min-width: 0;
+    gap: 6px;
+    margin: 0;
+}
+#contenidoComercial :is(.adm-panel,.adm-dialogo) .adm-campo label {
+    display: block;
+    margin: 0;
+    color: #29465b;
+    font-size: .86rem;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+#contenidoComercial .adm-campo :is(input,select,textarea) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-inline-size: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 9px 11px;
+    border: 1px solid var(--adm-control);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--adm-ink);
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.45;
+}
+#contenidoComercial .adm-campo select {
+    padding-inline-end: 28px;
+    text-overflow: ellipsis;
+}
+#contenidoComercial .adm-campo small {
+    color: var(--adm-muted);
+    font-size: .82rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+#contenidoComercial .adm-campo textarea { min-height: 100px; resize: vertical; }
+#contenidoComercial .adm-campo :is(input[type="number"],input[inputmode="decimal"],input[type="date"]) {
+    font-variant-numeric: tabular-nums;
+}
+#contenidoComercial .adm-campo :is(input,select,textarea):focus { border-color: var(--adm-focus); }
+#contenidoComercial #admActualizar:disabled {
+    background: #e3ebef;
+    color: #536773;
+    border-color: #c9d5dd;
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: 1;
+}
+#contenidoComercial :is(.adm-panel,.adm-dialogo) :is(input,select,textarea):disabled {
+    background: #eaf0f3;
+    color: #526773;
+    cursor: not-allowed;
+}
+#contenidoComercial :is(.adm-filtros,.adm-formulario) fieldset > .adm-campo { grid-column: auto; }
+#contenidoComercial :is(.adm-filtros,.adm-formulario) fieldset > .adm-ancho,
+#contenidoComercial .adm-ancho,
+#contenidoComercial .adm-formulario fieldset > :is(.adm-confirmacion,.adm-casilla,.adm-dato-destacado,.adm-mensaje) {
+    grid-column: 1/-1;
+    min-width: 0;
+}
+#contenidoComercial :is(.adm-form-acciones,.adm-acciones,.adm-opcion-acciones,.adm-control-grupo) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+#contenidoComercial .adm-form-acciones { grid-column: 1/-1; margin-top: 3px; }
+#contenidoComercial .adm-acciones { margin: 12px 0; }
+#contenidoComercial .adm-control-grupo > input { flex: 1 1 170px; width: auto; }
+#contenidoComercial .adm-control-grupo > button { flex: 0 1 auto; }
+#contenidoComercial :is(.adm-confirmacion,.adm-casilla) {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #c5d7e0;
+    border-radius: 10px;
+    background: #fff;
+    color: #25445b;
+    font-size: .9rem;
+    font-weight: 600;
+    line-height: 1.5;
+    cursor: pointer;
+}
+#contenidoComercial .adm-confirmacion {
+    border-color: #e0c68e;
+    background: #fff8e9;
+    color: #6e4c15;
+}
+#contenidoComercial :is(.adm-confirmacion,.adm-casilla) input[type="checkbox"] {
+    flex: 0 0 21px;
+    width: 21px;
+    height: 21px;
+    min-height: 0;
+    margin: 1px 0 0;
+    padding: 0;
+    accent-color: var(--adm-green);
+}
+#contenidoComercial :is(.adm-confirmacion,.adm-casilla) span { min-width: 0; overflow-wrap: anywhere; }
+#contenidoComercial .adm-dato-destacado {
+    margin: 0;
+    padding: 12px;
+    border-left: 4px solid var(--adm-teal);
+    border-radius: 8px;
+    background: var(--adm-blue-soft);
+    color: var(--adm-navy);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* 05. Tablas y paginación. El desplazamiento es local, nunca de la página. */
+#contenidoComercial .adm-tabla {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0 0 12px;
+    height: auto;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: auto;
+    border: 1px solid var(--adm-line);
+    border-radius: 12px;
+    background: #fff;
+    scrollbar-color: #8aa9b7 #edf3f6;
+    scrollbar-width: auto;
+    overscroll-behavior-inline: contain;
+}
+#contenidoComercial .adm-tabla table {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    table-layout: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--adm-ink);
+    font-variant-numeric: tabular-nums;
+}
+#contenidoComercial .adm-tabla caption {
+    padding: 10px 13px;
+    background: #edf3f7;
+    color: #435c6d;
+    text-align: left;
+    font-size: .84rem;
+    font-weight: 600;
+    caption-side: top;
+}
+#contenidoComercial .adm-tabla th {
+    margin: 0;
+    padding: 12px;
+    background: #174e60;
+    color: #fff;
+    border-bottom: 1px solid #194858;
+    font-size: .82rem;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: normal;
+    text-align: left;
+}
+#contenidoComercial .adm-tabla td {
+    padding: 11px 12px;
+    border-bottom: 1px solid #e0e9ee;
+    background: transparent;
+    color: var(--adm-ink);
+    font-size: .88rem;
+    line-height: 1.45;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+#contenidoComercial .adm-tabla tbody tr:nth-child(even) { background: #f5f8fa; }
+#contenidoComercial .adm-tabla tbody tr:hover { background: #eaf5ef; }
+#contenidoComercial .adm-tabla tbody tr:last-child td { border-bottom: 0; }
+#contenidoComercial .adm-tabla td[colspan] {
+    padding: 24px 12px;
+    background: #f8fafc;
+    color: var(--adm-muted);
+    text-align: center;
+    white-space: normal;
+}
+#contenidoComercial :is(#admResumenNotificacionesTabla,#admResumenVerificacionesTabla) { min-width: 250px; }
+#contenidoComercial #admImpuestosTabla { min-width: 480px; }
+#contenidoComercial #admConfiguracionesTabla { min-width: 680px; }
+#contenidoComercial #admTarifasTabla { min-width: 1330px; }
+#contenidoComercial #admNotificacionesTabla { min-width: 1210px; }
+#contenidoComercial #admVerificacionesTabla { min-width: 1110px; }
+#contenidoComercial #admAutorizacionesTabla { min-width: 820px; }
+#contenidoComercial #admHistorialTabla { min-width: 900px; }
+#contenidoComercial #admConfiguracionOpcionesTabla { min-width: 440px; }
+#contenidoComercial #admTarifasTabla td:nth-child(3) { min-width: 155px; }
+#contenidoComercial #admHistorialTabla td:nth-child(6) { min-width: 200px; max-width: 460px; }
+#contenidoComercial #admNotificacionesTabla td:nth-child(2) { min-width: 150px; }
+#contenidoComercial #admTarifasTabla td:is(:nth-child(4),:nth-child(6)),
+#contenidoComercial #admAutorizacionesTabla td:nth-child(n+3),
+#contenidoComercial :is(#admResumenNotificacionesTabla,#admResumenVerificacionesTabla) td:last-child {
+    text-align: right;
+}
+#contenidoComercial .adm-tabla td[colspan] { text-align: center; }
+#contenidoComercial .adm-paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    margin: 14px 0 0;
+    color: #385267;
+    font-size: .87rem;
+    font-weight: 600;
+}
+#contenidoComercial .adm-paginacion:empty { display: none; }
+#contenidoComercial .adm-paginacion span { text-align: center; font-variant-numeric: tabular-nums; }
+
+/* 06. Diálogos nativos. Los contenidos largos conservan scroll vertical. */
+#contenidoComercial dialog.adm-dialogo {
+    position: fixed;
+    inset: 0;
+    width: min(960px,calc(100% - 32px));
+    max-width: calc(100% - 32px);
+    min-width: 0;
+    height: auto;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin: auto;
+    padding: clamp(14px,2.5vw,24px);
+    border: 1px solid var(--adm-line);
+    border-top: 4px solid var(--adm-teal);
+    border-radius: 18px;
+    scroll-padding-block-start: 96px;
+    background: linear-gradient(145deg,#fff,#f2f7f6);
+    color: var(--adm-ink);
+    box-shadow: 0 24px 80px #102c6550;
+    scrollbar-color: #8aa9b7 #edf3f6;
+}
+#contenidoComercial dialog.adm-dialogo[open] { display: block; }
+#contenidoComercial dialog.adm-dialogo::backdrop { background: rgb(12 30 51 / 65%); }
+#contenidoComercial #admNotificacionDetalleModal { width: min(800px,calc(100% - 32px)); }
+#contenidoComercial .adm-dialogo-cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 0 0 16px;
+    padding: 8px 0 14px;
+    background: #f7fafb;
+    border-bottom: 1px solid var(--adm-line);
+}
+#contenidoComercial .adm-dialogo .adm-operacion {
+    border: 1px solid #dfc68c;
+    border-top: 3px solid #a16a11;
+    background: #fffcf5;
+    scroll-margin-block-start: 96px;
+}
+#contenidoComercial .adm-datos {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.1fr);
+    gap: 0;
+    min-width: 0;
+    margin: 10px 0 14px;
+    border: 1px solid var(--adm-line);
+    border-radius: 11px;
+    background: #fff;
+}
+#contenidoComercial .adm-datos :is(dt,dd) {
+    min-width: 0;
+    margin: 0;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e1e9ee;
+    line-height: 1.5;
+    font-size: .88rem;
+    overflow-wrap: anywhere;
+}
+#contenidoComercial .adm-datos dt { color: var(--adm-muted); font-weight: 600; background: #f6f9fa; }
+#contenidoComercial .adm-datos dd { color: #203e55; font-weight: 600; white-space: pre-wrap; }
+#contenidoComercial .adm-datos :is(dt,dd):nth-last-child(-n+2) { border-bottom: 0; }
+#contenidoComercial #admConfiguracionLista h3 { margin-top: 2px; }
+
+/* 07. Responsive: no modificar las dimensiones del sidebar del ERP. */
+@media (max-width: 1100px) {
+    #contenidoComercial .adm-resumen-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 760px) {
+    #contenidoComercial .adm-formulario fieldset {
+        grid-template-columns: minmax(0,1fr);
+    }
+    #contenidoComercial #admPestanas {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+@media (max-width: 560px) {
+    #contenidoComercial > :is(.adm-hero,.adm-panel) { padding: 13px; border-radius: 15px; }
+    #contenidoComercial .adm-hero-cabecera > button,
+    #contenidoComercial .adm-panel-cabecera > button,
+    #contenidoComercial .adm-form-acciones > button,
+    #contenidoComercial .adm-acciones > button,
+    #contenidoComercial .adm-control-grupo > button { width: 100%; flex: 1 1 100%; }
+    #contenidoComercial .adm-indicadores { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    #contenidoComercial .adm-indicador { padding: 10px; gap: 7px; grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr auto; }
+    #contenidoComercial .adm-indicador > i { grid-area: 1 / 1; width: 30px; height: 30px; font-size: 15px; }
+    #contenidoComercial .adm-indicador > span { grid-area: 2 / 1; font-size: .8rem; }
+    #contenidoComercial .adm-indicador > strong { grid-row: 3; font-size: 26px; }
+    #contenidoComercial :is(.adm-filtros,.adm-formulario) fieldset { grid-template-columns: minmax(0,1fr); padding: 11px; }
+    #contenidoComercial dialog.adm-dialogo,
+    #contenidoComercial #admNotificacionDetalleModal {
+        width: calc(100% - 16px);
+        max-width: calc(100% - 16px);
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+        padding: 12px;
+        border-radius: 12px;
+    }
+    #contenidoComercial .adm-dialogo-cabecera { position: static; }
+    #contenidoComercial dialog.adm-dialogo { scroll-padding-block-start: 10px; }
+    #contenidoComercial .adm-dialogo .adm-operacion { scroll-margin-block-start: 10px; }
+    #contenidoComercial :is(.adm-panel,.adm-dialogo) button.adm-detalle-boton { min-height: 44px; }
+    #contenidoComercial .adm-control-grupo > input { flex: 1 1 100%; width: 100%; }
+    #contenidoComercial .adm-datos { grid-template-columns: minmax(0,1fr); }
+    #contenidoComercial .adm-datos dt { border: 0; padding-bottom: 4px; background: #fff; }
+    #contenidoComercial .adm-datos dd { padding-top: 4px; }
+    #contenidoComercial .adm-datos dt:nth-last-child(2) { border: 0; }
+    #contenidoComercial .adm-paginacion { justify-content: center; }
+    #contenidoComercial .adm-paginacion span { order: -1; flex: 1 0 100%; }
+    #contenidoComercial .adm-tabla :is(td,th) { padding: 10px; }
+}
+/* En pantallas de poca altura el encabezado no debe tapar los campos. */
+@media (max-height: 480px) {
+    #contenidoComercial .adm-dialogo-cabecera { position: static; }
+    #contenidoComercial dialog.adm-dialogo { scroll-padding-block-start: 10px; }
+    #contenidoComercial .adm-dialogo .adm-operacion { scroll-margin-block-start: 10px; }
+}
+@media (max-width: 350px) {
+    #contenidoComercial #admPestanas,
+    #contenidoComercial .adm-indicadores { grid-template-columns: minmax(0,1fr); }
+}
+/* ========================================================================
+   08. Refinamiento administrativo y consultas por ancho real del contenido.
+   Se mantienen acciones, permisos, advertencias y estados originales.
+   ======================================================================== */
+#contenidoComercial > :is(.adm-hero,.adm-panel) {
+    container-name: adm-panel;
+    container-type: inline-size;
+    padding: clamp(14px,1.9vw,26px);
+    margin-bottom: var(--adm-gap);
+}
+#contenidoComercial > section.adm-hero {
+    border-radius: var(--adm-radius);
+    background: radial-gradient(ellipse at 94% 4%,#79e4c420,transparent 50%),var(--adm-gradient);
+    box-shadow: 0 8px 26px #102c6525;
+}
+#contenidoComercial #admTitulo { align-items: flex-start; text-wrap: balance; }
+#admTitulo i { margin-top: .15em; }
+#contenidoComercial .adm-hero-cabecera {
+    padding-bottom: 13px;
+    border-bottom: 1px solid #ffffff35;
+}
+#contenidoComercial #admFechaConsulta { margin-top: 12px; }
+#contenidoComercial > section.adm-panel {
+    background: #fff;
+    border-top: 1px solid var(--adm-line);
+}
+#contenidoComercial .adm-panel-cabecera {
+    margin-bottom: 16px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e3ebef;
+}
+#contenidoComercial .adm-panel-cabecera h2 { font-size: clamp(21px,2vw,28px); }
+#contenidoComercial .adm-ficha .adm-panel-cabecera h3 { margin: 0; }
+#contenidoComercial :is(.adm-panel,.adm-dialogo) :where(div,form,fieldset,section,article,header,footer,nav) {
+    min-width: 0;
+}
+
+/* Pestañas: distribución flexible para siete secciones y textos completos. */
+#contenidoComercial .adm-navegacion {
+    container-name: adm-nav;
+    container-type: inline-size;
+    margin-bottom: var(--adm-gap);
+    padding: 7px;
+    border-radius: 13px;
+}
+#contenidoComercial #admPestanas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+#contenidoComercial #admPestanas button {
+    flex: 1 1 145px;
+    min-height: 48px;
+    padding: 10px 12px;
+    border-color: #e3ebef;
+    border-radius: 9px;
+    background: #f4f7f9;
+    font-size: .9rem;
+}
+#contenidoComercial #admPestanas button[aria-selected="true"] {
+    background: linear-gradient(115deg,#123f69,#08694e);
+    border-color: #08694e;
+}
+#contenidoComercial #admPestanas button[aria-selected="true"]:disabled {
+    background: #38566d;
+    border-color: #38566d;
+}
+#contenidoComercial #admPestanas button[aria-selected="false"]:disabled {
+    background: #e3ebef;
+    color: #536773;
+    border-color: #c9d5dd;
+}
+
+/* Nueve indicadores administrativos con cifras y alertas diferenciadas. */
+#contenidoComercial .adm-indicadores {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+#contenidoComercial .adm-indicador {
+    grid-template-columns: minmax(0,1fr) 38px;
+    grid-template-rows: 1fr auto;
+    min-height: 110px;
+    padding: 15px;
+    gap: 10px;
+    background: #fff;
+    box-shadow: 0 3px 12px #102c650d;
+}
+#contenidoComercial .adm-indicador > i {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 11px;
+    background: #eaf2f3;
+    background: color-mix(in srgb,var(--adm-card-color) 12%,#fff);
+}
+#contenidoComercial .adm-indicador > span {
+    align-self: center;
+    font-size: .9rem;
+    line-height: 1.38;
+}
+#contenidoComercial .adm-indicador > strong {
+    color: var(--adm-card-color);
+    font-size: clamp(27px,2.6vw,36px);
+    letter-spacing: -.025em;
+    grid-row: 2;
+    grid-column: 1/-1;
+    align-self: end;
+}
+#contenidoComercial .adm-indicador:has(:is(#admIndicadorCondicionesPendientes,#admIndicadorBloqueosVencidos)) {
+    background: #fffaf2;
+    border-color: #e7d4b2;
+    border-top-color: var(--adm-card-color);
+}
+#contenidoComercial .adm-resumen-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+    align-items: stretch;
+}
+#contenidoComercial :is(.adm-panel,.adm-dialogo) .adm-ficha {
+    padding: clamp(12px,1.7vw,20px);
+    border-radius: 13px;
+}
+#contenidoComercial .adm-ficha > h3 {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e3ebef;
+}
+
+/* Filtros y controles: respetar campo ancho, notas y confirmaciones. */
+#contenidoComercial .adm-filtros fieldset {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,200px),1fr));
+    background: #f6f9fa;
+    gap: 14px 16px;
+    padding: clamp(12px,1.5vw,18px);
+}
+#contenidoComercial .adm-formulario fieldset {
+    background: #fbfcfd;
+    padding: clamp(12px,1.5vw,18px);
+    gap: 14px 16px;
+}
+#contenidoComercial :is(.adm-filtros,.adm-formulario) fieldset > .adm-campo:not(.adm-ancho) {
+    grid-column: auto;
+}
+#contenidoComercial :is(.adm-filtros,.adm-formulario) fieldset > :is(.adm-ancho,.adm-form-acciones,.adm-nota,.adm-mensaje,.adm-confirmacion,.adm-casilla,.adm-dato-destacado) {
+    grid-column: 1/-1;
+}
+#contenidoComercial .adm-form-acciones {
+    justify-content: flex-end;
+    border-top: 1px solid #dce7ec;
+    margin-top: 2px;
+    padding-top: 12px;
+    gap: 10px;
+}
+#contenidoComercial .adm-form-acciones > button { min-width: min(100%,125px); }
+#contenidoComercial :is(.adm-panel,.adm-dialogo) .adm-campo label {
+    font-size: .9rem;
+    line-height: 1.4;
+}
+#contenidoComercial .adm-campo :is(input,select,textarea) { border-radius: 10px; min-inline-size: 0; }
+#contenidoComercial .adm-campo :is(input,select,textarea):focus {
+    border-color: var(--adm-focus);
+    box-shadow: 0 0 0 3px #155eef16;
+}
+#contenidoComercial .adm-campo :is(input,textarea)[readonly] {
+    background: #f0f5f7;
+    color: #3d5362;
+}
+#contenidoComercial :is(.adm-confirmacion,.adm-casilla) {
+    min-height: 48px;
+    align-items: flex-start;
+}
+#contenidoComercial .adm-confirmacion:has(> input:checked) {
+    border-color: #c7ae75;
+    background: #fff3db;
+}
+#contenidoComercial :is(.adm-confirmacion,.adm-casilla):has(> input:disabled) {
+    cursor: not-allowed;
+}
+#contenidoComercial .adm-control-grupo { gap: 9px; }
+#contenidoComercial .adm-opcion-acciones { gap: 8px; }
+
+/* Tablas: mantener datos completos, estado, fecha, valor y acciones. */
+#contenidoComercial .adm-tabla {
+    scrollbar-width: thin;
+    scrollbar-color: #9aafba #edf2f4;
+    box-shadow: 0 2px 8px #102c6509;
+    -webkit-overflow-scrolling: touch;
+}
+#contenidoComercial .adm-tabla th {
+    background: #17485f;
+    border-bottom-color: #17485f;
+    font-size: .85rem;
+}
+#contenidoComercial .adm-tabla td { font-size: .9rem; line-height: 1.45; }
+#contenidoComercial .adm-tabla tbody tr:focus-within { background: #e7f4ee; }
+#contenidoComercial .adm-tabla td[colspan] { font-weight: 500; }
+#contenidoComercial .adm-paginacion > button { min-width: 44px; }
+#contenidoComercial .adm-badge { min-height: 27px; font-size: .82rem; }
+
+/* Diálogos: margen y cabecera visibles, sin barras verticales duplicadas. */
+#contenidoComercial dialog.adm-dialogo {
+    --adm-dialog-pad: clamp(14px,1.8vw,24px);
+    container-name: adm-dialogo;
+    container-type: inline-size;
+    padding: 0 var(--adm-dialog-pad) var(--adm-dialog-pad);
+    border-radius: 16px;
+    background: #f5f9fa;
+    scrollbar-width: thin;
+    scrollbar-color: #9aafba #edf2f4;
+    scroll-padding-block-end: 16px;
+}
+#contenidoComercial dialog.adm-dialogo::backdrop { background: rgb(9 25 38 / 70%); }
+#contenidoComercial .adm-dialogo-cabecera {
+    padding: 14px var(--adm-dialog-pad);
+    margin: 0 calc(-1 * var(--adm-dialog-pad)) 14px;
+    gap: 10px;
+    background: #fff;
+    border-bottom: 2px solid #b9d9cf;
+    box-shadow: 0 3px 10px #102c650d;
+}
+#contenidoComercial .adm-dialogo-cabecera > div { flex: 1 1 0; min-width: 0; }
+#contenidoComercial .adm-dialogo-cabecera h2 { font-size: clamp(18px,1.8vw,24px); }
+#contenidoComercial .adm-dialogo-cabecera > button { flex: 0 0 auto; min-height: 44px; }
+#contenidoComercial .adm-datos {
+    grid-template-columns: minmax(120px,.85fr) minmax(0,1.15fr);
+}
+#contenidoComercial .adm-datos dt { font-size: .9rem; }
+#contenidoComercial .adm-datos dd { font-size: .94rem; }
+#contenidoComercial .adm-dialogo .adm-operacion {
+    border-top-color: #a16a11;
+    background: #fffcf5;
+}
+
+/* Respaldos de viewport: los contenedores siguientes afinan el ancho real. */
+@media(max-width: 1100px) {
+    #contenidoComercial .adm-resumen-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media(max-width: 760px) {
+    #contenidoComercial .adm-formulario fieldset { grid-template-columns: minmax(0,1fr); }
+}
+@media(max-width: 560px) {
+    #contenidoComercial #admPestanas button { flex-basis: 125px; font-size: .88rem; }
+    #contenidoComercial .adm-indicadores { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+    #contenidoComercial .adm-indicador:last-child { grid-column: 1/-1; }
+    #contenidoComercial .adm-indicador {
+        grid-template-columns: minmax(0,1fr);
+        grid-template-rows: auto 1fr auto;
+        padding: 12px;
+        min-height: 100px;
+    }
+    #contenidoComercial .adm-indicador > i { grid-area: 1/1; width: 34px; height: 34px; }
+    #contenidoComercial .adm-indicador > span { grid-area: 2/1; font-size: .88rem; }
+    #contenidoComercial .adm-indicador > strong { grid-row: 3; font-size: 27px; }
+    #contenidoComercial :is(.adm-filtros,.adm-formulario) fieldset { grid-template-columns: minmax(0,1fr); }
+    #contenidoComercial dialog.adm-dialogo { --adm-dialog-pad: 12px; }
+    #contenidoComercial .adm-datos { grid-template-columns: minmax(0,1fr); }
+    #contenidoComercial .adm-campo :is(input,select,textarea) { font-size: 16px; }
+}
+@media(max-width: 350px) {
+    #contenidoComercial .adm-indicadores { grid-template-columns: minmax(0,1fr); }
+    #contenidoComercial #admPestanas button { flex-basis: 100%; justify-content: flex-start; }
+}
+@container adm-panel (width >= 820px) {
+    #contenidoComercial .adm-resumen-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container adm-panel (width < 820px) {
+    #contenidoComercial .adm-resumen-grid { grid-template-columns: minmax(0,1fr); }
+}
+@container adm-panel (520px <= width < 720px) {
+    #contenidoComercial .adm-indicadores { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    #contenidoComercial .adm-indicador {
+        grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr auto;
+        padding: 12px;
+    }
+    #contenidoComercial .adm-indicador > i { grid-area: 1/1; }
+    #contenidoComercial .adm-indicador > span { grid-area: 2/1; }
+    #contenidoComercial .adm-indicador > strong { grid-row: 3; }
+    #contenidoComercial .adm-indicador:last-child { grid-column: auto; }
+}
+@container adm-panel (340px <= width < 520px) {
+    #contenidoComercial .adm-indicadores { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+    #contenidoComercial .adm-indicador {
+        grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr auto;
+        padding: 12px;
+    }
+    #contenidoComercial .adm-indicador > i { grid-area: 1/1; }
+    #contenidoComercial .adm-indicador > span { grid-area: 2/1; }
+    #contenidoComercial .adm-indicador > strong { grid-row: 3; }
+    #contenidoComercial .adm-indicador:last-child { grid-column: 1/-1; }
+}
+@container adm-panel (width < 340px) {
+    #contenidoComercial .adm-indicadores { grid-template-columns: minmax(0,1fr); }
+}
+@container adm-panel (width < 460px) {
+    #contenidoComercial .adm-filtros fieldset { grid-template-columns: minmax(0,1fr); }
+    #contenidoComercial .adm-form-acciones > button { flex: 1 1 125px; }
+}
+@container adm-nav (width < 340px) {
+    #contenidoComercial #admPestanas button { flex-basis: 100%; justify-content: flex-start; text-align: left; }
+}
+@container adm-dialogo (width < 500px) {
+    #contenidoComercial .adm-formulario fieldset { grid-template-columns: minmax(0,1fr); }
+    #contenidoComercial .adm-control-grupo > input { flex: 1 1 100%; width: 100%; }
+    #contenidoComercial .adm-form-acciones > button { flex: 1 1 130px; }
+    #contenidoComercial .adm-datos { grid-template-columns: minmax(0,1fr); }
+    #contenidoComercial .adm-datos dt { border: 0; padding-bottom: 4px; }
+    #contenidoComercial .adm-datos dd { padding-top: 4px; }
+}
+@media(hover:none) {
+    #contenidoComercial :is(.adm-hero,.adm-panel,.adm-dialogo,.adm-navegacion) button:not(:disabled):hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #contenidoComercial :is(.adm-hero,.adm-navegacion,.adm-panel,.adm-dialogo),
+    #contenidoComercial :is(.adm-hero,.adm-navegacion,.adm-panel,.adm-dialogo) * {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+@media (forced-colors: active) {
+    #contenidoComercial #admPestanas button[aria-selected="true"] { border: 2px solid Highlight; }
+    #contenidoComercial .adm-badge { border: 1px solid CanvasText; }
+    #contenidoComercial .adm-confirmacion { border: 2px solid CanvasText; }
+    #contenidoComercial :is(.adm-hero,.adm-navegacion,.adm-panel,.adm-dialogo) :focus-visible,
+    #contenidoComercial .adm-panel:focus-visible { outline: 3px solid Highlight; }
+}
+/* Impresión: conserva únicamente la sección visible y evita tablas recortadas. */
+@media print {
+    #contenidoComercial > :is(.adm-panel,.adm-hero),
+    #contenidoComercial .adm-navegacion,
+    #contenidoComercial dialog.adm-dialogo { container-type: normal; container-name: none; }
+    #contenidoComercial :is(.adm-navegacion,.adm-filtros,.adm-paginacion,.adm-acciones,.adm-dialogo),
+    #contenidoComercial :is(.adm-hero,.adm-panel) button { display: none !important; }
+    #contenidoComercial > :is(.adm-panel,.adm-hero) {
+        border: 1px solid #999;
+        background: #fff;
+        color: #111;
+        box-shadow: none;
+    }
+    #contenidoComercial :is(#admTitulo,#admFechaConsulta,.adm-hero-cabecera p) { color: #111; }
+    #contenidoComercial .adm-tabla { overflow: visible; height: auto; max-height: none; }
+    #contenidoComercial .adm-tabla table { min-width: 0 !important; width: 100%; table-layout: fixed; }
+    #contenidoComercial .adm-tabla :is(th,td) { padding: 4px; font-size: 8pt; white-space: normal; min-width: 0 !important; max-width: none; overflow-wrap: anywhere; }
+    #contenidoComercial .adm-tabla th { background: #eee; color: #111; }
+    #contenidoComercial .adm-tabla thead { display: table-header-group; }
+    #contenidoComercial .adm-tabla tr,
+    #contenidoComercial .adm-indicador { break-inside: avoid; }
+}
+
+/* Panel de diagnóstico: conserva indicadores reales devueltos por el servidor. */
+#contenidoComercial .adm-resumen-grid > .adm-ficha:has(#admServiciosDatos) {
+    padding:clamp(14px,2vw,23px);
+    border-radius:20px;
+    border:1px solid #d5e6ee;
+    background:linear-gradient(145deg,#fff,#f5fbfa);
+    box-shadow:0 6px 20px #123b650d;
+    container-type:inline-size;
+    container-name:adm-servicios;
+}
+#contenidoComercial #admServiciosTitulo {
+    display:flex;align-items:center;gap:10px;
+    font-size:1.25rem;font-weight:800;color:#183e67;
+    padding-bottom:12px;margin-bottom:12px;
+}
+#contenidoComercial #admServiciosTitulo::before {
+    content:"";height:24px;width:5px;border-radius:4px;
+    background:linear-gradient(#2163a4,#098665);
+}
+#contenidoComercial #admServiciosDatos {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(90px,auto);
+    grid-auto-rows:minmax(48px,auto);
+    gap:0;
+    overflow:hidden;
+    border:1px solid #d8e6ef;border-radius:15px;
+    background:#fff;
+    margin:13px 0;
+}
+#contenidoComercial #admServiciosDatos :is(dt,dd) {
+    min-width:0;
+    display:flex;
+    align-items:center;
+    margin:0;
+    padding:11px 14px;
+    border-bottom:1px solid #e1ecf1;
+    color:#254965;
+    overflow-wrap:anywhere;
+}
+#contenidoComercial #admServiciosDatos dt {font-weight:700;background:linear-gradient(110deg,#f0f6fc,#f5faf8);}
+#contenidoComercial #admServiciosDatos dd {justify-content:flex-end;background:#fff;}
+#contenidoComercial #admServiciosDatos :is(dt,dd):nth-last-child(-n+2) {border-bottom:0;}
+#contenidoComercial #admServiciosDatos .adm-badge {
+    display:inline-flex;gap:7px;align-items:center;justify-content:center;
+    min-width:58px;min-height:28px;
+    padding:5px 12px;border-radius:999px;font-size:.78rem;font-weight:750;
+}
+#contenidoComercial #admServiciosDatos .adm-badge::before {
+    content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none;
+}
+#contenidoComercial #admServiciosDatos .adm-badge--exito {background:#e6f7ee;color:#096d4d;border-color:#c7e9d7;}
+#contenidoComercial #admServiciosDatos .adm-badge--neutral {background:#eaf2fc;color:#224c7b;border-color:#cddff0;}
+#contenidoComercial #admServicioDesfaseMinutos {font-variant-numeric:tabular-nums;font-weight:750;color:#1d506f;}
+@container adm-servicios (max-width:350px) {
+    #contenidoComercial #admServiciosDatos {grid-template-columns:minmax(0,1fr) minmax(60px,auto);}
+    #contenidoComercial #admServiciosDatos :is(dt,dd) {padding:9px 7px;font-size:.81rem;}
+    #contenidoComercial #admServiciosDatos .adm-badge {min-width:45px;padding:4px 7px;}
+}

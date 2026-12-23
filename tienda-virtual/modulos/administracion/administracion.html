@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="same-origin">
+    <title>Administración comercial | Procesados Margarita</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style1.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/tienda-recursos/compartidos/css/comercial-base.css">
+    <link rel="stylesheet" href="/tienda-recursos/modulos/administracion/administracion.css">
+</head>
+<body data-pagina="comercial-administracion" class="comercial-body">
+    <div id="sidebarContainer"></div>
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+    <main id="contenidoComercial" class="comercial-main">
+        <header class="comercial-top">
+            <button id="btnOpenSidebar" type="button" aria-label="Abrir o cerrar menú lateral" aria-controls="sidebarContainer"><i class="fas fa-bars" aria-hidden="true"></i></button>
+            <nav aria-label="Ubicación"><a href="/comercial">Gestión Comercial</a> / Administración</nav>
+        </header>
+        <section id="admInicio" class="adm-hero" aria-labelledby="admTitulo">
+            <div class="adm-hero-cabecera">
+                <div>
+                    <h1 id="admTitulo"><i class="fa-solid fa-gear" aria-hidden="true"></i> Administración comercial</h1>
+                    <p>Gestiona parámetros comerciales, tarifas tributarias y seguimiento operativo.</p>
+                </div>
+                <button id="admActualizar" type="button" disabled><i class="fa-solid fa-rotate" aria-hidden="true"></i> Actualizar</button>
+            </div>
+            <p id="admFechaConsulta">Sin consulta realizada.</p>
+            <p id="admMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+        </section>
+        <nav class="adm-navegacion" aria-label="Secciones de Administración">
+            <div id="admPestanas" role="tablist" aria-label="Administración comercial">
+                <button id="admResumenTab" type="button" role="tab" aria-selected="true" aria-controls="admResumenPanel" tabindex="0" disabled><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> Resumen</button>
+                <button id="admConfiguracionesTab" type="button" role="tab" aria-selected="false" aria-controls="admConfiguracionesPanel" tabindex="-1" disabled><i class="fa-solid fa-sliders" aria-hidden="true"></i> Configuración</button>
+                <button id="admTarifasTab" type="button" role="tab" aria-selected="false" aria-controls="admTarifasPanel" tabindex="-1" disabled><i class="fa-solid fa-percent" aria-hidden="true"></i> Impuestos y tarifas</button>
+                <button id="admNotificacionesTab" type="button" role="tab" aria-selected="false" aria-controls="admNotificacionesPanel" tabindex="-1" disabled><i class="fa-solid fa-envelope" aria-hidden="true"></i> Notificaciones</button>
+                <button id="admVerificacionesTab" type="button" role="tab" aria-selected="false" aria-controls="admVerificacionesPanel" tabindex="-1" disabled><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Verificaciones</button>
+                <button id="admAutorizacionesTab" type="button" role="tab" aria-selected="false" aria-controls="admAutorizacionesPanel" tabindex="-1" disabled><i class="fa-solid fa-user-shield" aria-hidden="true"></i> Autorizaciones</button>
+                <button id="admHistorialTab" type="button" role="tab" aria-selected="false" aria-controls="admHistorialPanel" tabindex="-1" disabled><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Historial</button>
+            </div>
+        </nav>
+<section id="admResumenPanel" class="adm-panel" role="tabpanel" aria-labelledby="admResumenTab" tabindex="0">
+    <div class="adm-panel-cabecera">
+        <div><h2 id="admResumenTitulo">Estado general</h2><p>Consulta el estado de los registros y la configuración declarada por el servidor.</p></div>
+    </div>
+<p id="admResumenMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+<div id="admResumenContenido" hidden>
+<div id="admIndicadores" class="adm-indicadores" aria-label="Indicadores administrativos">
+    <article class="adm-indicador"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Configuraciones registradas</span><strong id="admIndicadorConfiguraciones">—</strong></article>
+    <article class="adm-indicador"><i class="fa-solid fa-percent" aria-hidden="true"></i><span>Impuestos activos</span><strong id="admIndicadorImpuestosActivos">—</strong></article>
+    <article class="adm-indicador"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i><span>Tarifas registradas</span><strong id="admIndicadorTarifas">—</strong></article>
+    <article class="adm-indicador"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i><span>Tarifas activas vigentes</span><strong id="admIndicadorTarifasVigentes">—</strong></article>
+    <article class="adm-indicador"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Condiciones tributarias pendientes</span><strong id="admIndicadorCondicionesPendientes">—</strong></article>
+    <article class="adm-indicador"><i class="fa-solid fa-user-shield" aria-hidden="true"></i><span>Registros de autorización</span><strong id="admIndicadorAutorizaciones">—</strong></article>
+    <article class="adm-indicador"><i class="fa-solid fa-user-check" aria-hidden="true"></i><span>Aceptadas sin revocación registrada</span><strong id="admIndicadorAutorizacionesSinRevocacion">—</strong></article>
+    <article class="adm-indicador"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>Eventos comerciales</span><strong id="admIndicadorEventos">—</strong></article>
+    <article class="adm-indicador"><i class="fa-solid fa-hourglass-end" aria-hidden="true"></i><span>Bloqueos de envío vencidos</span><strong id="admIndicadorBloqueosVencidos">—</strong></article>
+</div>
+<div class="adm-resumen-grid">
+    <section class="adm-ficha" aria-labelledby="admServiciosTitulo">
+        <h3 id="admServiciosTitulo">Configuración de servicios</h3>
+        <p class="adm-nota">Estos indicadores reflejan parámetros declarados; no certifican el envío de correos, la ejecución de tareas ni la conectividad.</p>
+        <dl id="admServiciosDatos" class="adm-datos">
+            <dt>Pedidos habilitados</dt><dd id="admServicioPedidosHabilitados">—</dd>
+            <dt>Notificaciones habilitadas</dt><dd id="admServicioNotificacionesHabilitadas">—</dd>
+            <dt>Envío de cotizaciones habilitado</dt><dd id="admServicioEnvioCotizacionesHabilitado">—</dd>
+            <dt>Verificación por código configurada</dt><dd id="admServicioOtpConfigurado">—</dd>
+            <dt>Política de datos configurada</dt><dd id="admServicioPoliticaConfigurada">—</dd>
+            <dt>Origen administrativo configurado</dt><dd id="admServicioOrigenAdminConfigurado">—</dd>
+            <dt>Origen público configurado</dt><dd id="admServicioOrigenPublicoConfigurado">—</dd>
+            <dt>Desfase horario del servidor (minutos)</dt><dd id="admServicioDesfaseMinutos">—</dd>
+        </dl>
+        <p class="adm-nota">Las variables de entorno se administran en el servidor. Esta pantalla no las modifica ni expone credenciales.</p>
+    </section>
+    <section class="adm-ficha" aria-labelledby="admResumenNotificacionesTitulo">
+        <h3 id="admResumenNotificacionesTitulo">Notificaciones por estado</h3>
+<div class="comercial-tabla-contenedor adm-tabla" role="region" tabindex="0" aria-label="Notificaciones por estado">
+    <table id="admResumenNotificacionesTabla">
+        <caption>Notificaciones por estado</caption>
+        <thead><tr><th scope="col">Estado</th><th scope="col">Cantidad</th></tr></thead>
+        <tbody id="admResumenNotificacionesFilas"><tr><td colspan="2">Pendiente de consulta.</td></tr></tbody>
+    </table>
+</div>
+    </section>
+    <section class="adm-ficha" aria-labelledby="admResumenVerificacionesTitulo">
+        <h3 id="admResumenVerificacionesTitulo">Verificaciones por estado efectivo</h3>
+<div class="comercial-tabla-contenedor adm-tabla" role="region" tabindex="0" aria-label="Verificaciones por estado efectivo">
+    <table id="admResumenVerificacionesTabla">
+        <caption>Verificaciones por estado efectivo</caption>
+        <thead><tr><th scope="col">Estado efectivo</th><th scope="col">Cantidad</th></tr></thead>
+        <tbody id="admResumenVerificacionesFilas"><tr><td colspan="2">Pendiente de consulta.</td></tr></tbody>
+    </table>
+</div>
+    </section>
+</div>
+</div>
+</section>
+<section id="admConfiguracionesPanel" class="adm-panel" role="tabpanel" aria-labelledby="admConfiguracionesTab" tabindex="0" hidden>
+    <div class="adm-panel-cabecera">
+        <div><h2 id="admConfiguracionesTitulo">Configuración comercial</h2><p>Administra las listas de opciones y parámetros permitidos sin eliminar valores históricos.</p></div>
+        <button id="admConfiguracionesActualizar" type="button" class="adm-secundario" disabled><i class="fa-solid fa-rotate" aria-hidden="true"></i> Actualizar</button>
+    </div>
+    <p id="admConfiguracionesMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+<p id="admConfiguracionesTotal" class="adm-total" role="status" aria-live="polite"></p>
+<div class="comercial-tabla-contenedor adm-tabla" role="region" tabindex="0" aria-label="Configuraciones administrables">
+    <table id="admConfiguracionesTabla">
+        <caption>Configuraciones administrables</caption>
+        <thead><tr><th scope="col">Parámetro</th><th scope="col">Estado</th><th scope="col">Valor u opciones activas</th><th scope="col">Última actualización</th><th scope="col">Acciones</th></tr></thead>
+        <tbody id="admConfiguracionesFilas"><tr><td colspan="5">Pendiente de consulta.</td></tr></tbody>
+    </table>
+</div>
+</section>
+<section id="admTarifasPanel" class="adm-panel" role="tabpanel" aria-labelledby="admTarifasTab" tabindex="0" hidden>
+    <div class="adm-panel-cabecera">
+        <div><h2 id="admTarifasTitulo">Impuestos y tarifas</h2><p>Registra tarifas revisadas por el responsable autorizado; conserva el historial de vigencias.</p></div>
+        <button id="admTarifasNueva" type="button" disabled><i class="fa-solid fa-plus" aria-hidden="true"></i> Registrar tarifa</button>
+    </div>
+    <p id="admTarifasMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+<section class="adm-ficha" aria-labelledby="admImpuestosTitulo">
+    <div class="adm-panel-cabecera"><h3 id="admImpuestosTitulo">Conceptos tributarios</h3></div>
+<div class="comercial-tabla-contenedor adm-tabla" role="region" tabindex="0" aria-label="Conceptos tributarios">
+    <table id="admImpuestosTabla">
+        <caption>Conceptos tributarios</caption>
+        <thead><tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Efecto</th><th scope="col">Estado</th></tr></thead>
+        <tbody id="admImpuestosFilas"><tr><td colspan="4">Pendiente de consulta.</td></tr></tbody>
+    </table>
+</div>
+</section>
+<p class="adm-nota">Las tarifas se registran inactivas. La activación exige revisión expresa; su registro no determina si un impuesto aplica a un cliente.</p>
+<form id="admTarifasFiltros" class="adm-filtros" method="get" autocomplete="off">
+    <fieldset id="admTarifasControles" disabled>
+        <legend>Filtros de búsqueda</legend>
+        <div class="adm-campo"><label for="admTarifasBuscar">Nombre, jurisdicción o concepto</label><input id="admTarifasBuscar" name="buscar" type="search" maxlength="150"></div>
+<div class="adm-campo"><label for="admTarifasImpuesto">Impuesto</label><select id="admTarifasImpuesto" name="impuesto_id" ><option value="">Todos</option></select></div>
+<div class="adm-campo"><label for="admTarifasActivo">Estado administrativo</label><select id="admTarifasActivo" name="activo" ><option value="">Todos</option><option value="1">Activo</option><option value="0">Inactivo</option></select></div>
+<div class="adm-campo"><label for="admTarifasVigencia">Vigencia</label><select id="admTarifasVigencia" name="vigencia" ><option value="">Todos</option><option value="VIGENTE">Vigente</option><option value="FUTURA">Futura</option><option value="VENCIDA">Vencida</option></select></div>
+<div class="adm-campo"><label for="admTarifasLimite">Registros por página</label><select id="admTarifasLimite" name="limite" ><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select></div>
+        <div class="adm-form-acciones">
+            <button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar</button>
+            <button type="reset" class="adm-secundario">Limpiar filtros</button>
+        </div>
+    </fieldset>
+</form>
+<p id="admTarifasTotal" class="adm-total" role="status" aria-live="polite"></p>
+<div class="comercial-tabla-contenedor adm-tabla" role="region" tabindex="0" aria-label="Tarifas tributarias">
+    <table id="admTarifasTabla">
+        <caption>Tarifas tributarias</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Impuesto</th><th scope="col">Nombre</th><th scope="col">Tarifa</th><th scope="col">Escala</th><th scope="col">Base mínima (COP)</th><th scope="col">Jurisdicción</th><th scope="col">Desde</th><th scope="col">Hasta</th><th scope="col">Vigencia</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+        <tbody id="admTarifasFilas"><tr><td colspan="12">Pendiente de consulta.</td></tr></tbody>
+    </table>
+</div>
+<nav id="admTarifasPaginacion" class="adm-paginacion" aria-label="Paginación: Tarifas tributarias"></nav>
+</section>
+<section id="admNotificacionesPanel" class="adm-panel" role="tabpanel" aria-labelledby="admNotificacionesTab" tabindex="0" hidden>
+    <div class="adm-panel-cabecera">
+        <div><h2 id="admNotificacionesTitulo">Notificaciones comerciales</h2><p>Consulta la cola de correo. Un envío pendiente puede cancelarse sin cambiar el estado del pedido.</p></div>
+        
+    </div>
+    <p id="admNotificacionesMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+<form id="admNotificacionesFiltros" class="adm-filtros" method="get" autocomplete="off">
+    <fieldset id="admNotificacionesControles" disabled>
+        <legend>Filtros de búsqueda</legend>
+        <div class="adm-campo"><label for="admNotificacionesEstado">Estado</label><select id="admNotificacionesEstado" name="estado" ><option value="">Todos</option><option value="PENDIENTE">Pendiente</option><option value="PROCESANDO">Procesando</option><option value="ENVIADA">Enviada</option><option value="FALLIDA">Fallida</option><option value="CANCELADA">Cancelada</option></select></div>
+<div class="adm-campo"><label for="admNotificacionesTipo">Tipo exacto de notificación</label><input id="admNotificacionesTipo" name="tipo" type="text" maxlength="60"></div>
+<div class="adm-campo"><label for="admNotificacionesPedido">ID del pedido</label><input id="admNotificacionesPedido" name="pedido_id" type="number" min="1" max="2147483647" step="1"></div>
+<div class="adm-campo"><label for="admNotificacionesCotizacion">ID de la cotización</label><input id="admNotificacionesCotizacion" name="cotizacion_id" type="number" min="1" max="2147483647" step="1"></div>
+<div class="adm-campo"><label for="admNotificacionesDesde">Desde</label><input id="admNotificacionesDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31"></div>
+<div class="adm-campo"><label for="admNotificacionesHasta">Hasta</label><input id="admNotificacionesHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31"></div>
+<div class="adm-campo"><label for="admNotificacionesLimite">Registros por página</label><select id="admNotificacionesLimite" name="limite" ><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select></div>
+        <div class="adm-form-acciones">
+            <button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar</button>
+            <button type="reset" class="adm-secundario">Limpiar filtros</button>
+        </div>
+    </fieldset>
+</form>
+<p id="admNotificacionesTotal" class="adm-total" role="status" aria-live="polite"></p>
+<div class="comercial-tabla-contenedor adm-tabla" role="region" tabindex="0" aria-label="Notificaciones">
+    <table id="admNotificacionesTabla">
+        <caption>Notificaciones</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Tipo</th><th scope="col">Canal</th><th scope="col">Pedido</th><th scope="col">Cotización</th><th scope="col">Estado</th><th scope="col">Intentos</th><th scope="col">Próximo intento</th><th scope="col">Fecha de envío</th><th scope="col">Registro</th><th scope="col">Acciones</th></tr></thead>
+        <tbody id="admNotificacionesFilas"><tr><td colspan="11">Pendiente de consulta.</td></tr></tbody>
+    </table>
+</div>
+<nav id="admNotificacionesPaginacion" class="adm-paginacion" aria-label="Paginación: Notificaciones"></nav>
+</section>
+<section id="admVerificacionesPanel" class="adm-panel" role="tabpanel" aria-labelledby="admVerificacionesTab" tabindex="0" hidden>
+    <div class="adm-panel-cabecera">
+        <div><h2 id="admVerificacionesTitulo">Verificaciones de correo</h2><p>Consulta de solo lectura. El estado efectivo considera el vencimiento aunque la tarea automática esté detenida.</p></div>
+        
+    </div>
+    <p id="admVerificacionesMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+<form id="admVerificacionesFiltros" class="adm-filtros" method="get" autocomplete="off">
+    <fieldset id="admVerificacionesControles" disabled>
+        <legend>Filtros de búsqueda</legend>
+        <div class="adm-campo"><label for="admVerificacionesEstado">Estado efectivo</label><select id="admVerificacionesEstado" name="estado" ><option value="">Todos</option><option value="PENDIENTE">Pendiente</option><option value="VERIFICADA">Verificada</option><option value="CONSUMIDA">Consumida</option><option value="EXPIRADA">Expirada</option><option value="BLOQUEADA">Bloqueada</option><option value="ANULADA">Anulada</option></select></div>
+<div class="adm-campo"><label for="admVerificacionesFinalidad">Finalidad</label><select id="admVerificacionesFinalidad" name="finalidad" ><option value="">Todos</option><option value="PEDIDO">Pedido</option><option value="CONSULTA_PEDIDO">Consulta de pedido</option><option value="CANCELACION">Cancelación</option><option value="COTIZACION">Cotización</option></select></div>
+<div class="adm-campo"><label for="admVerificacionesDesde">Desde</label><input id="admVerificacionesDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31"></div>
+<div class="adm-campo"><label for="admVerificacionesHasta">Hasta</label><input id="admVerificacionesHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31"></div>
+<div class="adm-campo"><label for="admVerificacionesLimite">Registros por página</label><select id="admVerificacionesLimite" name="limite" ><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select></div>
+        <div class="adm-form-acciones">
+            <button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar</button>
+            <button type="reset" class="adm-secundario">Limpiar filtros</button>
+        </div>
+    </fieldset>
+</form>
+<p id="admVerificacionesTotal" class="adm-total" role="status" aria-live="polite"></p>
+<div class="comercial-tabla-contenedor adm-tabla" role="region" tabindex="0" aria-label="Verificaciones de correo">
+    <table id="admVerificacionesTabla">
+        <caption>Verificaciones de correo</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Cliente ID</th><th scope="col">Finalidad</th><th scope="col">Estado registrado</th><th scope="col">Estado efectivo</th><th scope="col">Intentos</th><th scope="col">Registro</th><th scope="col">Vencimiento</th><th scope="col">Verificación</th><th scope="col">Consumo</th></tr></thead>
+        <tbody id="admVerificacionesFilas"><tr><td colspan="10">Pendiente de consulta.</td></tr></tbody>
+    </table>
+</div>
+<nav id="admVerificacionesPaginacion" class="adm-paginacion" aria-label="Paginación: Verificaciones"></nav>
+</section>
+<section id="admAutorizacionesPanel" class="adm-panel" role="tabpanel" aria-labelledby="admAutorizacionesTab" tabindex="0" hidden>
+    <div class="adm-panel-cabecera">
+        <div><h2 id="admAutorizacionesTitulo">Autorizaciones de tratamiento de datos</h2><p>Consulta consolidada por versión de la política y finalidad, sin mostrar información personal.</p></div>
+        
+    </div>
+    <p id="admAutorizacionesMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+<form id="admAutorizacionesFiltros" class="adm-filtros" method="get" autocomplete="off">
+    <fieldset id="admAutorizacionesControles" disabled>
+        <legend>Filtros de búsqueda</legend>
+        <div class="adm-campo"><label for="admAutorizacionesDesde">Desde</label><input id="admAutorizacionesDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31"></div>
+<div class="adm-campo"><label for="admAutorizacionesHasta">Hasta</label><input id="admAutorizacionesHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31"></div>
+        <div class="adm-form-acciones">
+            <button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar</button>
+            <button type="reset" class="adm-secundario">Limpiar filtros</button>
+        </div>
+    </fieldset>
+</form>
+<p id="admAutorizacionesTotal" class="adm-total" role="status" aria-live="polite"></p>
+<div class="comercial-tabla-contenedor adm-tabla" role="region" tabindex="0" aria-label="Resumen de registros de autorización">
+    <table id="admAutorizacionesTabla">
+        <caption>Resumen de registros de autorización</caption>
+        <thead><tr><th scope="col">Versión de política</th><th scope="col">Finalidad</th><th scope="col">Total de registros</th><th scope="col">Aceptadas sin revocación</th><th scope="col">No aceptadas</th><th scope="col">Revocadas</th></tr></thead>
+        <tbody id="admAutorizacionesFilas"><tr><td colspan="6">Pendiente de consulta.</td></tr></tbody>
+    </table>
+</div>
+<p class="adm-nota">Los conteos corresponden a registros de autorización, no a clientes únicos. Esta sección no permite modificar ni revocar autorizaciones.</p>
+</section>
+<section id="admHistorialPanel" class="adm-panel" role="tabpanel" aria-labelledby="admHistorialTab" tabindex="0" hidden>
+    <div class="adm-panel-cabecera">
+        <div><h2 id="admHistorialTitulo">Historial de actividad</h2><p>Consulta eventos de Gestión Comercial sin exponer cuerpos de solicitudes ni valores privados.</p></div>
+        <button id="admHistorialExportar" type="button" class="adm-secundario" disabled><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Exportar Excel</button>
+    </div>
+    <p id="admHistorialMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+<form id="admHistorialFiltros" class="adm-filtros" method="get" autocomplete="off">
+    <fieldset id="admHistorialControles" disabled>
+        <legend>Filtros de búsqueda</legend>
+        <div class="adm-campo"><label for="admHistorialAccion">Acción</label><select id="admHistorialAccion" name="accion" ><option value="">Todos</option><option value="CREAR">Crear</option><option value="ACTUALIZAR">Actualizar</option><option value="ACTIVAR">Activar</option><option value="DESACTIVAR">Desactivar</option><option value="CAMBIAR_ESTADO">Cambiar estado</option><option value="IMPORTAR">Importar</option><option value="EXPORTAR">Exportar</option><option value="VERIFICAR">Verificar</option><option value="ANULAR">Anular</option><option value="AJUSTAR">Ajustar</option><option value="RESERVAR">Reservar</option><option value="LIBERAR">Liberar</option><option value="DESPACHAR">Despachar</option></select></div>
+<div class="adm-campo"><label for="admHistorialUsuario">ID del usuario</label><input id="admHistorialUsuario" name="usuario_id" type="number" min="1" max="2147483647" step="1"></div>
+<div class="adm-campo"><label for="admHistorialEmpleado">ID del empleado</label><input id="admHistorialEmpleado" name="empleado_id" type="number" min="1" max="2147483647" step="1"></div>
+<div class="adm-campo"><label for="admHistorialDesde">Desde</label><input id="admHistorialDesde" name="desde" type="date" min="1000-01-01" max="9999-12-31"></div>
+<div class="adm-campo"><label for="admHistorialHasta">Hasta</label><input id="admHistorialHasta" name="hasta" type="date" min="1000-01-01" max="9999-12-31"></div>
+<div class="adm-campo"><label for="admHistorialLimite">Registros por página</label><select id="admHistorialLimite" name="limite" ><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="100">100</option></select></div>
+        <div class="adm-form-acciones">
+            <button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar</button>
+            <button type="reset" class="adm-secundario">Limpiar filtros</button>
+        </div>
+    </fieldset>
+</form>
+<p id="admHistorialTotal" class="adm-total" role="status" aria-live="polite"></p>
+<div class="comercial-tabla-contenedor adm-tabla" role="region" tabindex="0" aria-label="Actividad comercial">
+    <table id="admHistorialTabla">
+        <caption>Actividad comercial</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Usuario ID</th><th scope="col">Empleado ID</th><th scope="col">Acción</th><th scope="col">Módulo</th><th scope="col">Descripción</th><th scope="col">Fecha</th></tr></thead>
+        <tbody id="admHistorialFilas"><tr><td colspan="7">Pendiente de consulta.</td></tr></tbody>
+    </table>
+</div>
+<nav id="admHistorialPaginacion" class="adm-paginacion" aria-label="Paginación: Historial"></nav>
+<p class="adm-nota">La exportación incluye el conjunto filtrado, hasta 10.000 registros. No incluye valores anteriores o nuevos.</p>
+</section>
+<dialog id="admConfiguracionModal" class="adm-dialogo" aria-labelledby="admConfiguracionTitulo">
+    <div class="adm-dialogo-cabecera">
+        <div><h2 id="admConfiguracionTitulo" tabindex="-1">Editar configuración</h2><p id="admConfiguracionSubtitulo"></p></div>
+        <button id="admConfiguracionCerrar" type="button" class="adm-secundario"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cerrar</button>
+    </div>
+    <p id="admConfiguracionMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+<div id="admConfiguracionContenido" hidden>
+    <dl id="admConfiguracionDatos" class="adm-datos"></dl>
+    <form id="admConfiguracionFormulario" class="adm-formulario" method="post" autocomplete="off">
+        <fieldset id="admConfiguracionControles" disabled>
+            <legend>Parámetros permitidos</legend>
+            <div id="admConfiguracionLista" class="adm-ancho" hidden>
+                <h3>Opciones</h3>
+                <p class="adm-nota">Conserva los valores existentes. Desactiva las opciones que ya no deban utilizarse.</p>
+                <div class="adm-campo">
+                    <label for="admConfiguracionNuevaOpcion">Nueva opción</label>
+                    <div class="adm-control-grupo">
+                        <input id="admConfiguracionNuevaOpcion" type="text" maxlength="100" disabled>
+                        <button id="admConfiguracionAgregarOpcion" type="button" disabled><i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar opción</button>
+                    </div>
+                </div>
+                <p id="admConfiguracionOpcionesMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+                <div class="comercial-tabla-contenedor adm-tabla" role="region" tabindex="0" aria-label="Opciones de configuración">
+    <table id="admConfiguracionOpcionesTabla">
+        <caption>Opciones de configuración</caption>
+        <thead><tr><th scope="col">Valor</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+        <tbody id="admConfiguracionOpcionesFilas"><tr><td colspan="3">Pendiente de consulta.</td></tr></tbody>
+    </table>
+</div>
+            </div>
+            <div id="admConfiguracionEntero" class="adm-ancho" hidden>
+                <div class="adm-campo"><label for="admConfiguracionDias">Días de vigencia</label><input id="admConfiguracionDias" name="valor" type="number" min="1" max="365" step="1" required disabled></div>
+            </div>
+            <div class="adm-campo adm-ancho"><label for="admConfiguracionDescripcion">Descripción</label><textarea id="admConfiguracionDescripcion" name="descripcion" rows="4" maxlength="500"></textarea></div>
+            <label class="adm-casilla" for="admConfiguracionActivo"><input id="admConfiguracionActivo" name="activo" type="checkbox"><span>Configuración activa</span></label>
+            <label class="adm-confirmacion" for="admConfiguracionConfirmar"><input id="admConfiguracionConfirmar" name="confirmar" type="checkbox" required><span>Confirmo los cambios en esta configuración y revisé las opciones existentes.</span></label>
+            <div class="adm-form-acciones"><button id="admConfiguracionGuardar" type="submit" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Guardar configuración</button><button id="admConfiguracionCancelar" type="button" class="adm-secundario">Volver</button></div>
+        </fieldset>
+    </form>
+</div>
+</dialog>
+<dialog id="admTarifaNuevaModal" class="adm-dialogo" aria-labelledby="admTarifaNuevaTitulo">
+    <div class="adm-dialogo-cabecera">
+        <div><h2 id="admTarifaNuevaTitulo" tabindex="-1">Registrar tarifa tributaria</h2><p id="admTarifaNuevaSubtitulo"></p></div>
+        <button id="admTarifaNuevaCerrar" type="button" class="adm-secundario"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cerrar</button>
+    </div>
+    <p id="admTarifaNuevaMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+<form id="admTarifaNuevaFormulario" class="adm-formulario" method="post" autocomplete="off">
+    <fieldset id="admTarifaNuevaControles" disabled>
+        <legend>Datos de la tarifa</legend>
+        <p class="adm-nota adm-ancho">Ingresa los valores aprobados por el responsable tributario. Esta operación crea una tarifa inactiva y no la aplica a clientes ni pedidos.</p>
+        <div class="adm-campo"><label for="admTarifaNuevaImpuesto">Concepto tributario</label><select id="admTarifaNuevaImpuesto" name="impuesto_id" required><option value="">Selecciona un impuesto</option></select></div>
+        <div class="adm-campo"><label for="admTarifaNuevaNombre">Nombre o alcance de la tarifa</label><input id="admTarifaNuevaNombre" name="nombre" type="text" maxlength="150" required></div>
+        <div class="adm-campo"><label for="admTarifaNuevaEscala">Escala</label><select id="admTarifaNuevaEscala" name="escala" required><option value="">Selecciona una escala</option><option value="PORCENTAJE">Porcentaje (%)</option><option value="POR_MIL">Por mil (‰)</option></select></div>
+        <div class="adm-campo"><label for="admTarifaNuevaValor">Tarifa</label><input id="admTarifaNuevaValor" name="tarifa" type="text" inputmode="decimal" pattern="[0-9]{1,3}([.][0-9]{1,6})?" maxlength="10" required aria-describedby="admTarifaNuevaPrecision"></div>
+        <p id="admTarifaNuevaPrecision" class="adm-nota adm-ancho">Usa punto decimal, con máximo seis decimales. No escribas el símbolo de porcentaje o por mil.</p>
+        <div class="adm-campo"><label for="admTarifaNuevaBaseMinima">Base mínima (COP, opcional)</label><input id="admTarifaNuevaBaseMinima" name="base_minima" type="text" inputmode="decimal" pattern="[0-9]{1,13}([.][0-9]{1,2})?" maxlength="16" aria-describedby="admTarifaNuevaBaseNota"><small id="admTarifaNuevaBaseNota">Usa punto decimal y máximo dos decimales.</small></div>
+        <div class="adm-campo"><label for="admTarifaNuevaJurisdiccion">Jurisdicción (obligatoria para RETEICA)</label><input id="admTarifaNuevaJurisdiccion" name="jurisdiccion" type="text" maxlength="150"></div>
+        <div class="adm-campo"><label for="admTarifaNuevaDesde">Inicio de vigencia</label><input id="admTarifaNuevaDesde" name="vigencia_inicio" type="date" required min="1000-01-01" max="9999-12-31"></div>
+        <div class="adm-campo"><label for="admTarifaNuevaHasta">Fin de vigencia (opcional)</label><input id="admTarifaNuevaHasta" name="vigencia_fin" type="date" min="1000-01-01" max="9999-12-31"></div>
+        <div class="adm-campo adm-ancho"><label for="admTarifaNuevaCondiciones">Sustento y condiciones de aplicación</label><textarea id="admTarifaNuevaCondiciones" name="condiciones" rows="4" maxlength="4000" required></textarea></div>
+        <label class="adm-confirmacion" for="admTarifaNuevaConfirmar"><input id="admTarifaNuevaConfirmar" name="confirmar" type="checkbox" required><span>Confirmo que los datos fueron revisados y deseo registrar esta tarifa como inactiva.</span></label>
+        <div class="adm-form-acciones"><button id="admTarifaNuevaGuardar" type="submit" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Registrar tarifa inactiva</button><button id="admTarifaNuevaCancelar" type="button" class="adm-secundario">Volver</button></div>
+    </fieldset>
+</form>
+</dialog>
+<dialog id="admTarifaDetalleModal" class="adm-dialogo" aria-labelledby="admTarifaDetalleTitulo">
+    <div class="adm-dialogo-cabecera">
+        <div><h2 id="admTarifaDetalleTitulo" tabindex="-1">Detalle de tarifa</h2><p id="admTarifaDetalleSubtitulo"></p></div>
+        <button id="admTarifaDetalleCerrar" type="button" class="adm-secundario"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cerrar</button>
+    </div>
+    <p id="admTarifaDetalleMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+<div id="admTarifaDetalleContenido" hidden>
+    <section class="adm-ficha" aria-labelledby="admTarifaDetalleDatosTitulo">
+        <h3 id="admTarifaDetalleDatosTitulo">Información tributaria</h3>
+        <dl id="admTarifaDetalleDatos" class="adm-datos"></dl>
+    </section>
+    <section class="adm-ficha" aria-labelledby="admTarifaDetalleReferenciasTitulo">
+        <h3 id="admTarifaDetalleReferenciasTitulo">Registros relacionados</h3>
+        <dl id="admTarifaDetalleReferencias" class="adm-datos"></dl>
+        <p class="adm-nota">Las referencias históricas impiden desactivar una tarifa utilizada. No se reescriben condiciones de clientes ni liquidaciones existentes.</p>
+    </section>
+    <div id="admTarifaDetalleAcciones" class="adm-acciones">
+        <button id="admTarifaDetalleActivar" type="button" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Activar tarifa</button>
+        <button id="admTarifaDetalleDesactivar" type="button" class="adm-peligro" disabled><i class="fa-solid fa-ban" aria-hidden="true"></i> Desactivar tarifa</button>
+        <button id="admTarifaDetalleCerrarVigencia" type="button" class="adm-secundario" disabled><i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i> Cerrar vigencia</button>
+    </div>
+    <section id="admTarifaEstadoSeccion" class="adm-ficha adm-operacion" aria-labelledby="admTarifaEstadoTitulo" hidden>
+        <h3 id="admTarifaEstadoTitulo">Cambiar estado de tarifa</h3>
+        <form id="admTarifaEstadoFormulario" method="post" class="adm-formulario" autocomplete="off">
+            <fieldset id="admTarifaEstadoControles" disabled>
+                <legend>Confirmar cambio</legend>
+                <p id="admTarifaEstadoDecision" class="adm-dato-destacado"></p>
+                <div id="admTarifaEstadoRevisionGrupo" class="adm-ancho" hidden>
+                    <label class="adm-confirmacion" for="admTarifaEstadoRevision"><input id="admTarifaEstadoRevision" name="confirmar_revision" type="checkbox" required disabled><span>Confirmo que el responsable autorizado revisó la tarifa, su sustento y vigencia.</span></label>
+                </div>
+                <label class="adm-confirmacion" for="admTarifaEstadoConfirmar"><input id="admTarifaEstadoConfirmar" name="confirmar" type="checkbox" required><span>Confirmo expresamente el cambio de estado seleccionado.</span></label>
+                <div class="adm-form-acciones"><button id="admTarifaEstadoGuardar" type="submit" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Confirmar cambio</button><button id="admTarifaEstadoCancelar" type="button" class="adm-secundario">Volver</button></div>
+                <p id="admTarifaEstadoMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+            </fieldset>
+        </form>
+    </section>
+    <section id="admTarifaCierreSeccion" class="adm-ficha adm-operacion" aria-labelledby="admTarifaCierreTitulo" hidden>
+        <h3 id="admTarifaCierreTitulo">Cerrar vigencia</h3>
+        <form id="admTarifaCierreFormulario" method="post" class="adm-formulario" autocomplete="off">
+            <fieldset id="admTarifaCierreControles" disabled>
+                <legend>Nueva fecha de fin</legend>
+                <p id="admTarifaCierreNota" class="adm-nota adm-ancho">Solo se puede acortar una vigencia activa desde hoy o una fecha posterior. Las condiciones de clientes no pueden superar la nueva fecha de cierre.</p>
+                <div class="adm-campo"><label for="admTarifaCierreHasta">Último día de vigencia</label><input id="admTarifaCierreHasta" name="vigencia_fin" type="date" required min="1000-01-01" max="9999-12-31" aria-describedby="admTarifaCierreNota"></div>
+                <label class="adm-confirmacion" for="admTarifaCierreConfirmar"><input id="admTarifaCierreConfirmar" name="confirmar" type="checkbox" required><span>Confirmo la fecha de cierre y la revisión de las condiciones tributarias relacionadas.</span></label>
+                <div class="adm-form-acciones"><button id="admTarifaCierreGuardar" type="submit" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Confirmar cierre</button><button id="admTarifaCierreCancelar" type="button" class="adm-secundario">Volver</button></div>
+                <p id="admTarifaCierreMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+            </fieldset>
+        </form>
+    </section>
+</div>
+</dialog>
+<dialog id="admNotificacionDetalleModal" class="adm-dialogo" aria-labelledby="admNotificacionDetalleTitulo">
+    <div class="adm-dialogo-cabecera">
+        <div><h2 id="admNotificacionDetalleTitulo" tabindex="-1">Detalle de notificación</h2><p id="admNotificacionDetalleSubtitulo"></p></div>
+        <button id="admNotificacionDetalleCerrar" type="button" class="adm-secundario"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cerrar</button>
+    </div>
+    <p id="admNotificacionDetalleMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+<div id="admNotificacionDetalleContenido" hidden>
+    <section class="adm-ficha" aria-labelledby="admNotificacionDetalleDatosTitulo">
+        <h3 id="admNotificacionDetalleDatosTitulo">Estado del registro</h3>
+        <dl id="admNotificacionDetalleDatos" class="adm-datos"></dl>
+        <p class="adm-nota">No se muestran destinatarios, cuerpos de correo, códigos de seguridad, errores internos ni credenciales.</p>
+    </section>
+    <div class="adm-acciones"><button id="admNotificacionDetalleCancelarEnvio" type="button" class="adm-peligro" disabled><i class="fa-solid fa-ban" aria-hidden="true"></i> Cancelar notificación pendiente</button></div>
+    <section id="admNotificacionCancelarSeccion" class="adm-ficha adm-operacion" aria-labelledby="admNotificacionCancelarTitulo" hidden>
+        <h3 id="admNotificacionCancelarTitulo">Cancelar notificación</h3>
+        <form id="admNotificacionCancelarFormulario" class="adm-formulario" method="post" autocomplete="off">
+            <fieldset id="admNotificacionCancelarControles" disabled>
+                <legend>Confirmar cancelación</legend>
+                <p class="adm-nota adm-ancho">Esta acción no cambia el pedido ni revierte un correo ya enviado. Los resultados inciertos deben revisarse, no reenviarse automáticamente.</p>
+                <label class="adm-confirmacion" for="admNotificacionCancelarConfirmar"><input id="admNotificacionCancelarConfirmar" name="confirmar" type="checkbox" required><span>Confirmo que deseo cancelar esta notificación pendiente.</span></label>
+                <div class="adm-form-acciones"><button id="admNotificacionCancelarGuardar" type="submit" disabled><i class="fa-solid fa-check" aria-hidden="true"></i> Confirmar cancelación</button><button id="admNotificacionCancelarCancelar" type="button" class="adm-secundario">Volver</button></div>
+                <p id="admNotificacionCancelarMensaje" class="adm-mensaje" role="status" aria-live="polite" hidden></p>
+            </fieldset>
+        </form>
+    </section>
+</div>
+</dialog>
+        <noscript>Activa JavaScript para utilizar Administración comercial. Los controles de edición permanecen deshabilitados.</noscript>
+    </main>
+    <script src="/js/auth.js"></script>
+    <script src="/js/sidebar.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-api.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-utils.js"></script>
+    <script src="/tienda-recursos/compartidos/js/comercial-ui.js"></script>
+    <script src="/tienda-recursos/modulos/administracion/administracion.js"></script>
+</body>
+</html>
