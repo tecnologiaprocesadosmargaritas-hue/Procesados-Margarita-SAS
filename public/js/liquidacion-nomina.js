@@ -1674,7 +1674,7 @@ let valor = Number(digitos || 0);
         if (elemento) {
             elemento.textContent = moneda(valor);
         }
-    };
+    });
 
     actualizarTexto('valorDescuentoPrestamos', descuentoPrestamos);
     actualizarTexto('totalDeduccionesPreliquidacion', totalDeducciones);

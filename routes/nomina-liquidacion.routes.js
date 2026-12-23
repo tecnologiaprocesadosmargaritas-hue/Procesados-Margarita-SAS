@@ -395,15 +395,6 @@ const {
     fin,
     tramos
 } = validacion.datos;
-            const {
-                empleado_id,
-                contrato_id,
-                inicio,
-                fin,
-                tramos = []
-            } = req.body;
-
-
             if (
                 (!Number.isSafeInteger(Number(empleado_id)) || Number(empleado_id) <= 0) ||
                 (!Number.isSafeInteger(Number(contrato_id)) || Number(contrato_id) <= 0) ||
