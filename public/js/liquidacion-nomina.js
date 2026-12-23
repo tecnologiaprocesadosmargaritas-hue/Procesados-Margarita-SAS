@@ -22,6 +22,16 @@ const contenedorTramosEtapa = document.getElementById('contenedorTramosEtapa');
     let siguienteId = 1;
 
     // ==========================================
+// CONTROL DE VERSIONES DE CONSULTAS
+// ==========================================
+
+let revisionValores = 0;
+
+function invalidarValores() {
+    revisionValores++;
+}
+
+    // ==========================================
 // PRÉSTAMOS DEL COLABORADOR
 // ==========================================
 
