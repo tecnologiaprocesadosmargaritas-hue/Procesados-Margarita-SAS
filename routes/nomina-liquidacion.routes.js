@@ -395,6 +395,7 @@ const {
     fin,
     tramos
 } = validacion.datos;
+
             if (
                 (!Number.isSafeInteger(Number(empleado_id)) || Number(empleado_id) <= 0) ||
                 (!Number.isSafeInteger(Number(contrato_id)) || Number(contrato_id) <= 0) ||
@@ -557,13 +558,13 @@ let detalleEtapas = [];
     for (const tramo of tramos) {
 
         if (
-            !['lectiva', 'productiva'].includes(tramo.etapa) ||
-!fechaLiquidacionValida(tramo.desde || '') ||
-!fechaLiquidacionValida(tramo.hasta || '') ||
-tramo.desde < inicio ||
-tramo.hasta > fin ||
-tramo.desde > tramo.hasta
-        ) {
+    !['lectiva', 'productiva'].includes(tramo.etapa) ||
+    !fechaLiquidacionValida(tramo.desde) ||
+    !fechaLiquidacionValida(tramo.hasta) ||
+    tramo.desde < inicio ||
+    tramo.hasta > fin ||
+    tramo.desde > tramo.hasta
+) {
             return res.status(400).json({
                 ok: false,
                 mensaje: 'Hay un tramo de etapa inválido.'
